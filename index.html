@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agentic CAE Platform - 架构控制台与多场耦合编排系统</title>
+    <meta name="description" content="Agentic CAE 平台 - 统一工具网格、多物理场耦合自动化流编排、Sidecar 运行时与装箱调度中心" />
+    <meta property="og:title" content="Agentic CAE Platform - 架构控制台与多场耦合编排系统" />
+    <meta property="og:description" content="Agentic CAE 平台 - 统一工具网格、多物理场耦合自动化流编排、Sidecar 运行时与装箱调度中心" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      }
+      code, pre, .font-mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+    </style>
+    <script>
+      // Gracefully suppress benign Vite HMR WebSocket errors in sandbox where HMR is intentionally disabled
+      window.addEventListener('error', function (event) {
+        if (
+          (event.message && (event.message.includes('WebSocket') || event.message.includes('createWebSocketModuleRunnerTransport'))) ||
+          (event.filename && event.filename.includes('@vite/client'))
+        ) {
+          event.stopImmediatePropagation();
+        }
+      });
+      window.addEventListener('unhandledrejection', function (event) {
+        const reason = String(event.reason || '');
+        if (reason.includes('WebSocket') || reason.includes('vite')) {
+          event.stopImmediatePropagation();
+        }
+      });
+    </script>
+  </head>
+  <body class="bg-[#08090a] text-white/90 antialiased selection:bg-[#5e6ad2]/30 selection:text-white">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

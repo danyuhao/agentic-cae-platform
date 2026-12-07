@@ -1,0 +1,740 @@
+# Agentic CAE 平台架构设计
+
+术语见 `AGENTS.md` §2，核心概念见附录 A；决策见 `docs/adr/`。
+
+---
+
+## 1. 平台价值与目标
+
+### 1.1 现状
+
+某型号电机要做散热设计，工程师得串起三件事：用 Maxwell 算损耗分布，把它当热源传给 Fluent 算温度场，再把温度场传给 Abaqus 算热应力；温升超标就改设计重来，直到收敛。
+
+这一步今天通常已经有了自动化工作流：某个工作流平台把围绕三个工具长出的定制服务串起来跑，甚至给这些服务做了 BFF——服务之间并不直接互通，数据交接要绕回体验面的 FaaS 胶水脚本做格式转换。问题不在这条流上，而在流背后的底座。
+
+```mermaid
+flowchart TB
+  subgraph L1["体验面"]
+    ux[编排工作流 · 权限 · 数据耦合<br>BFF 以 FaaS 实现]
+    glue[FaaS 胶水脚本<br>点对点格式转换]
+  end
+  subgraph L2["控制面"]
+    wf[分配空闲机器 · 路由 · 结果轮询与上报]
+  end
+  subgraph L3["运行时面：烟囱式定制服务"]
+    se[电磁仿真定制服务]
+    sth[热仿真定制服务]
+    sst[结构仿真定制服务]
+  end
+  subgraph L4["工具供应 / 外部系统"]
+    em[Maxwell<br>Windows 工作站<br>node-locked]
+    th[Fluent<br>Linux 集群]
+    st[Abaqus<br>另一台专用机]
+    lic[(License 服务器<br>token 数量由外部采购决定)]
+  end
+  ux --> wf
+  wf --> se
+  wf --> sth
+  wf --> sst
+  se --- em
+  sth --- th
+  sst --- st
+  se -. 结果文件 .-> glue
+  glue -. 转换后提交 .-> sth
+  sth -. 温度场文件 .-> glue
+  glue -. 转换后提交 .-> sst
+  se -. 各自记账 .- lic
+  sth -. 各自记账 .- lic
+  sst -. 各自记账 .- lic
+```
+
+现状按层拆开看，每层的缺口如下：
+
+| 层           | 今天有什么                                 | 缺什么                                                                                                                                |
+| ----------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 体验面         | 编排工作流、定义权限、用 FaaS 实现的 BFF 与格式转换胶水脚本   | 权限的最小单位只能到整条流，拿不到能力级授权，未来 Agent 没法直接调用单个能力；服务之间的数据交接要靠这里的胶水脚本中转，每次新增一对协作就要再写一个                                                     |
+| 控制面         | 分配空闲机器、路由请求、轮询结果与上报                   | 没有队列、配额与优先级，只能看哪台机器空着；多人同时提交长作业时互相干扰，谁该先跑没有规则                                                                                      |
+| 运行时面        | 三个按能力命名的定制服务，各自封装一个工具                 | 烟囱式封装：接口互不通用、能力不可复用，服务彼此不连通，数据要绕回体验面转换；鉴权、审计、进度、产物、License 记账各写各的；产物与状态也各自持有，没有统一的 Artifact 与 Lineage。3 个工具是 3 根专用接线，10 个工具就是 45 根 |
+| 工具供应 / 外部系统 | Maxwell、Fluent、Abaqus 分别装在不同机器上，由外部供应 | 主机化挪不动、跨操作系统、格式各异；token 数量由采购决定，平台变不出更多 license                                                                                    |
+
+还有两条隐性约束：单次计算动辄数小时甚至数天，中途要能暂停与续算；一个模组多人参与，操作要能追溯到人。
+
+一句话概括这套复杂度：工具是异构、主机化、license 受限的，已建的服务是按能力命名的烟囱，控制面只能分配空闲机器而没有队列与配额，权限还绑在整条流上。异构指操作系统、文件格式、命令行各不相同；主机化指只能在特定机器上运行；license 受限指并发数被 token 数量卡住，必须排队。
+
+打个比方：今天像是一排自己拉电线、自己装电表的临时摊位，虽然已有了一张能把摊位串起来的排班表，但没有统一的接口标准、没有集中计量的电表，也没有排号机。平台要做的不是拆了重建，而是补上这三样。
+
+### 1.2 目标
+
+把硬件建模涉及的异构设计仿真工具能力，包装成微服务 API，为工程建模类 Web App 提供运行时。
+
+```mermaid
+graph LR
+  ops[运维团体] -->|部署| runtime[工具运行时]
+  ops -->|提供| guide[工具手册]
+  guide -->|描述能力| runtime
+  user[人 / Agent] -->|阅读| guide
+  user -->|依据手册封装| svc[工具微服务]
+  svc -->|调用| runtime
+  svc -->|固化为| api1[原子能力 API]
+  svc -->|经工作流编排| wf[多场耦合自动化流]
+  wf -->|固化为| api2[多场耦合自动化流 API]
+  app[Web APP]
+  app -->|消费| api1
+  app -->|消费| api2
+  app -. 平台提供运行时 .-> svc
+```
+
+对照 1.1 的四层缺口，目标状态是（分层视角见 §3.2）：服务仍由工具包出来，但遵守同一份契约、暴露同一组标准动作，接入统一的工具网格（§5.5）——治理沿两个维度统一，工具维管供应、装机、版本与 License，能力维管契约、权限、计量与审计；多个服务可编排成多场耦合自动化流，一次性发布成一条冻结契约的 API，平台提供队列、配额与 License 记账支撑的并发调度（做法见 §4.1）；权限下沉到能力级，由 PDP 按 ReBAC 加 ABAC 裁决，原子能力 API 与整条流 API 都能被独立授权，未来 Agent 可直接调用（见 §5.4）；Web APP 只消费这两类 API，运行时由平台提供。
+
+需要说明的是，License 那条线并没有被消灭：token 总量仍由外部采购决定，不是平台能供给的资源，平台只是把争抢变成排队、把口问变成账本。
+
+### 1.3 做法
+
+1. 契约逐级生成（[ADR-0007](adr/0007-contract-layering-and-generation-pipeline.md) / [ADR-0011](adr/0011-lightweight-tool-contract.md)）：链路是工具文档 → 微服务脚本 → 工作流契约，每一级都走生成、校验、评审门、注册四步，能力目录随之给出工具、服务、工作流三级视图。详见 §4.1。
+2. 发布即冻结契约：API 一经发布，输入输出契约冻结并纳入版本管理。对外有两类 API，一类是冻结后的运行时 API，按部署开放给 Web APP；另一类是编排与管理 API，供内置控制台使用。
+3. Agent 产出的是提案而不是结果：据手册生成的契约、服务与工作流都要过评审门，审批通过后才注册进能力目录。
+4. 横切治理收进 Sidecar：每个工具微服务各挂一个 Sidecar，鉴权、审计、配额、License、进度上报、产物归档都由它统一承担（构成见 §5）。其中的 License 交互只做申请、归还与排队，token 总量仍由外部采购决定。授权的最小粒度从整条工作流下沉到能力级，每次调用都经 PDP 按 ReBAC 加 ABAC 裁决（§5.4），原子能力 API 与整条流 API 可以分别授权。
+5. 并发调度补齐：任务队列、配额与 License 记账联动装箱调度（§4.1），取代现状里只看哪台机器空着的分配方式。
+6. 边界：平台内置编排控制台并提供运行时，执行、Artifact、权限与审计都在平台侧，Web APP 属于外部应用（ADR-0009）；安装与 license 绑定归外部运维团体，分工见 §4.1。
+
+工具治理贯穿全程，落在四条线上：运行，统一生命周期、长时任务与 checkpoint；容量，Host Profile、装箱调度、弹性伸缩；版本，工具版本、契约冻结、Artifact 加 Lineage；权限与审计，ReBAC 加 ABAC、全链路审计。
+
+---
+
+## 2. L1 系统上下文（C4）
+
+```mermaid
+flowchart TD
+    User([仿真工程师 / 工作流作者 / 管理员 / 审批者]) -->|"自然语言 / 拖拉拽 / 操作"| Platform[Agentic CAE 平台<br>编排 / 调试运行 / 审核发布仿真 API]
+    WebApp([WebApp]) -->|"REST API"| Platform
+
+    Platform -->|"1. 借助大模型理解意图 / 生成契约与代码"| LLM[(MaaS 大模型服务)]
+    Platform -->|"2. 访问磐石数据"| BaaS[(磐石 BaaS<br>DB / 对象存储 / 权限)]
+    Platform -->|"3. 穿越防火墙授权"| Lic[(License 服务器)]
+    Platform -->|"4a. 驱动磐石算力"| Cloud[(HIS 云主机 / HPC)]
+    Platform -->|"4b. 提交仿真作业"| Provider[(外部仿真系统)]
+    Platform -->|"SSO 单点登录 / 续约"| IdP[(IDaaS 身份服务)]
+    Platform -->|"导入外部 PLM 数据"| PLM[(外部 PLM 系统)]
+    Provider -->|"经 IdP 认证"| IdP
+    PLM -->|"经 IdP 认证"| IdP
+    BaaS -->|"经 IdP 认证"| IdP
+
+    style Platform fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    style User fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
+    style WebApp fill:#fff9c4,stroke:#fbc02d,stroke-width:2px
+```
+
+### 2.1 用户
+
+| 角色           | 主要动作（均经平台内置编排控制台）           |
+| ------------ | --------------------------- |
+| 仿真工程师        | 建模、组装、提交仿真、跟踪进度、查看与对比结果     |
+| 工作流作者 / 领域专家 | 编写多物理场工作流模板、调试、送审           |
+| 平台管理员        | 接入工具、管理能力目录、配额、策略、租户        |
+| 运维工程师        | 主机、容器与供应（镜像、主机池、容量、license） |
+| 审批者          | 批准工作流发布、生产运行与 Agent 提案      |
+
+### 2.2 外部系统
+
+| 外部系统          | 交互                                        |
+| ------------- | ----------------------------------------- |
+| WebApp        | 外部应用，调用平台 API（编排与运行时按部署开放），BaaS 也可按部署对外暴露 |
+| MaaS 大模型服务    | 供 Agent 做意图理解、契约与代码生成，由平台内置 Agent 调用      |
+| 磐石 BaaS       | 数据与文档与权限（DB / 对象存储），是权限的事实来源（ADR-0004）    |
+| HIS 云主机 / HPC | 执行后端（`k8s` / `vm` / `hpc`），承载求解器作业        |
+| 外部仿真系统        | `external` 执行后端，提交、查询、回收作业（ADR-0010）      |
+| License 服务器   | 申请与归还 token、排队，需穿越防火墙                     |
+| 外部 PLM 系统     | 导入几何、材料库与上游数据                             |
+| IDaaS 身份服务    | OIDC 登录、用户与组同步、SSO 续约                     |
+
+术语说明：磐石指内部数据与算力底座，HIS 指云厂商，MaaS 指外部大模型服务。
+
+## 3. L2 容器（C4）
+
+```mermaid
+flowchart TB
+    subgraph Users ["用户"]
+        User([仿真工程师 / 作者 / 审批者])
+        Ops([运维人员：主机 / 容器 / 供应])
+        WebApp([WebApp])
+    end
+
+    subgraph Exp ["体验面（平台内置）"]
+        Console[编排控制台 / BFF]
+        Agent[Agent 服务]
+        Review[调试 / 审批 / 发布 UI]
+        Console --> Agent
+        Console --> Review
+    end
+
+    subgraph Ctrl ["控制面"]
+        Reg[(能力目录 / 契约)]
+        Approval[审批服务]
+        Wf[工作流引擎]
+        PDP[(PDP / ReBAC + ABAC)]
+        Cap[主机 / 容器 / 容量管理<br>登记 / 就绪 / drift / 弹性伸缩]
+        Agent --> Reg
+        Review --> Approval
+        Reg --- Wf
+        Cap --> Reg
+        Wf -->|"队列 / 容量信号"| Cap
+    end
+
+    subgraph Run ["运行时面：接入 + 主机 / 容器"]
+        Ingress[API 入口 / 网关]
+        GW[轻量网关 / PEP<br>Traefik / Caddy]
+        Svc[工具微服务<br>适配 shim / FastAPI]
+        SC[(Sidecar 运行时<br>精简构建块)]
+        Solver[(CAE 求解器<br>Abaqus / Ansys)]
+        Pool[主机池 / Host Class<br>工具 + 版本 + license]
+        HostAgent[host agent]
+        Ingress -->|"鉴权"| PDP
+        Ingress -->|"创建 / 查询实例"| Wf
+        GW -->|"鉴权后转发"| Svc
+        Svc -->|"Sidecar 构建块"| SC
+        Svc -->|"subprocess / 提交作业"| Solver
+        Solver --> Svc
+        Pool --> HostAgent
+    end
+
+    subgraph Data ["数据与基础设施面"]
+        Queue[(任务队列 / 消息总线)]
+        Dep[(BaaS / 对象存储 / MQ / 元数据)]
+    end
+
+    Wf --> Queue
+
+    subgraph Ext ["工具供应 / 外部系统"]
+        Supply[供应流水线<br>黄金镜像 / 安装 / license]
+        Cloud[EC2 / ASG / Launch Template]
+        Lic[License 服务器]
+        Supply -->|"产出 AMI"| Cloud
+        Lic -->|"授权"| Supply
+    end
+
+    User -->|"拖拉拽 / 自然语言"| Console
+    Ops -->|"管控主机 / 容器 / 容量"| Cap
+    Ops -->|"提供配方 / 镜像"| Supply
+    WebApp -->|"API"| Ingress
+    Queue -->|"HTTPS"| GW
+    GW -->|"授权裁决"| PDP
+    SC -->|"数据 / 产物 / 消息 / 密钥"| Dep
+    Pool -->|"由镜像启动 / 运行在其上"| Cloud
+    Cap -->|"调云 API 启停 / 扩缩"| Cloud
+    HostAgent -->|"注册 / 心跳 / drift"| Cap
+
+    style Agent fill:#e1f5fe,stroke:#01579b
+    style Console fill:#e1f5fe,stroke:#01579b
+    style Svc fill:#e8f5e9,stroke:#2e7d32
+    style GW fill:#ffebee,stroke:#c62828
+    style Ingress fill:#ffebee,stroke:#c62828
+    style Queue fill:#fff9c4,stroke:#fbc02d
+    style SC fill:#f3e5f5,stroke:#7b1fa2
+    style Cap fill:#fff3e0,stroke:#e65100
+    style Ops fill:#fff9c4,stroke:#fbc02d
+```
+
+四个平面是：体验面（平台内置）、控制面、运行时面、数据与基础设施面，容器清单与职责见 §3.2；WebApp 与 LLM 属于外部系统。
+
+边界：工具供应，包括供应流水线、EC2 / ASG / Launch Template 与 License 服务器，都处于系统边界之外，是工具与 Sidecar 的运行底座。容量管理属于平台，供应属于外部，分工详见 §4.1。
+
+运维人员负责主机、容器与供应，即管控主机与容量，提供配方与镜像。
+
+### 3.2 容器清单（四平面）
+
+体验面（平台内置）
+
+| 容器                   | 职责                                         |
+| -------------------- | ------------------------------------------ |
+| 编排控制台（Console / BFF） | 面向用户的可视化编排（文本 DSL + 画布双模，或自然语言）、调试、提交与查看结果（ADR-0016）            |
+| Agent 服务             | 意图理解、查能力目录、生成契约 / 服务 / 工作流提案，以代理身份运行（铁律 4）；实现框架为 LangGraph（ADR-0015） |
+| 审批 / 发布 UI           | 展示提案校验结果、人工审批、发布与契约冻结                      |
+
+控制面
+
+
+| 容器             | 职责                                                                                                                                                                                             |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 工作流引擎（协调）      | 解析工作流 DSL，作为实例状态权威，负责跨服务调度与耦合循环；与目录、审批、配额、PDP 集成                                                                                                                                               |
+| 能力目录 Registry  | 注册与索引各层契约，供 Agent 与引擎检索；提供工具 / 服务 / 工作流三级视图，其中工具视图显示为「工具名：手册（docs URI）」（[ADR-0007](adr/0007-contract-layering-and-generation-pipeline.md) / [ADR-0011](adr/0011-lightweight-tool-contract.md)） |
+| 授权裁决 PDP       | 裁决层，查询作为事实来源的 BaaS 权限，并结合 ABAC                                                                                                                                                                 |
+| 服务身份           | 签发服务身份（SPIFFE / mTLS）；用户身份由外部 IdP 签发与认证                                                                                                                                                        |
+| 配额与 License 服务 | 算力配额、License 池、排队                                                                                                                                                                              |
+| 审批服务           | 工作流发布、生产运行、Agent 提案的审批门                                                                                                                                                                        |
+| 主机 / 容器 / 容量管理 | 主机池与容器、登记、就绪与 drift、弹性伸缩（调云 API 启停与扩缩）；与调度联动（ADR-0013）                                                                                                                                         |
+
+运行时面
+
+| 容器                    | 职责                                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 工具微服务                 | 统一生命周期（prepare / run / status / control / collect），不必承载二进制，按 `runtime` 适配执行后端（ADR-0003）；实现可以是本地适配 shim，例如 FastAPI |
+| 主机执行后端                | Windows 与 node-locked 工具的执行机（EC2），运行执行 agent 驱动本地二进制（ADR-0003）；主机来自黄金镜像与主机池（ADR-0012）                             |
+| host agent            | 主机侧执行 agent，负责注册、心跳、`ready / drift` 上报，按 desired state 收敛（mTLS 加命令白名单，ADR-0013）                                   |
+| 外部仿真系统（`external` 后端） | 作业提交给外部仿真系统（合作方 / SaaS），平台经外部 API 提交、查询、回收（ADR-0010）                                                              |
+| 工作流 Worker            | 执行工作流的编排与耦合逻辑，其 Sidecar 提供 durable 执行（§5.2）                                                                       |
+| Sidecar 运行时           | 旁挂组件，包含轻量网关（PEP）与精简构建块（§5、ADR-0008），与微服务同 Pod、同生命周期                                                               |
+
+数据与基础设施面
+
+| 容器           | 职责                               |
+| ------------ | -------------------------------- |
+| 对象存储         | Artifact，即网格、场、结果等大文件            |
+| 元数据库         | Lineage、平台元数据、审计索引，其中权限元组放在 BaaS |
+| 消息总线         | 进度与状态事件、任务分发                     |
+| 可观测栈         | Trace / Metric / Log、审计          |
+| HPC / K8s 调度 | 执行求解器作业                          |
+
+业务数据、文档与权限委托给外部 BaaS（ADR-0004）。
+
+### 3.3 L3 组件（C4）— 放大工具微服务
+
+这一层深入单个工具微服务内部，看它由哪些模块组成，也就是统一生命周期的内部实现。
+
+```mermaid
+flowchart TD
+    Req([网关 / Sidecar 入站请求]) --> Router[鉴权与路由<br>describe / 能力声明]
+
+    subgraph Svc ["工具微服务内部 / 统一生命周期"]
+        Router --> Param[参数校验与映射<br>prepare]
+        Param --> ScriptGen[输入 / 脚本生成<br>prepare]
+        ScriptGen --> ProcMgr[子进程 / 作业管理<br>run / control]
+        ProcMgr -->|"调用 CLI / 提交作业"| Solver[(本地 CAE 求解器<br>Abaqus / Ansys)]
+        Solver --> Parser[结果 / 进度解析<br>status / collect]
+    end
+
+    Parser --> Resp[归一化为 Artifact + JSON<br>经 Sidecar 落盘 / 记 Lineage]
+    Resp --> Req
+
+    style Svc fill:#f3e5f5,stroke:#7b1fa2
+    style Solver fill:#e8f5e9,stroke:#2e7d32
+```
+
+图中每个节点都标注了所属阶段，阶段定义见 §4.1。
+
+### 3.4 代码视图（仓库布局）
+
+C4 的 L3（§3.3）放大的是单个工具微服务；本节把容器进一步落到**仓库目录**，作为实现期的布局约定。除 `demo/` 外以下目录尚在规划中，落地时以此为准。
+
+```
+tool-mesh/
+├── tools/                 # 工具契约：tools/<tool>/tool.yaml + docs 快照（手册 URI 接入时冻结）
+├── capabilities/          # 微服务契约：capabilities/<service>.yaml（由工具契约生成，含 API/测试集/桩）
+├── workflows/             # 工作流契约 = 文本 DSL：workflows/<wf>.yaml（唯一编辑事实来源，ADR-0016）
+├── services/              # 工具微服务：services/tool-*/（Go；适配 shim，按 runtime 适配执行后端）
+├── sidecar/               # Sidecar 运行时（Go）：PEP 配置 + 精简构建块 component（ADR-0008）
+├── control/               # 控制面薄域服务（Go）：能力目录 / 审批 / 配额与 License / 容量管理 / PDP 裁决壳
+├── experience/            # 体验面（Python）：编排控制台 BFF / Agent 服务（LangGraph，ADR-0015）
+├── worker/                # 工作流 Worker（Python）：Temporal worker + 内联算子（ADR-0001）
+├── apps/                  # App 层生成物：SDK / BFF handler / 前端组件（Agent 生成，可重复生成）
+├── deploy/                # 部署：compose / k8s manifests / 网关配置
+└── demo/                  # 可运行参考实现（自包含；与设计的差异见 demo/README.md「简化清单」）
+```
+
+平面 ↔ 目录对照：体验面 = `experience/`；控制面 = `control/`（工作流权威协调复用 Temporal server，不在仓内自研）；运行时面 = `services/` + `sidecar/` + `worker/`；数据与基础设施面 = `deploy/` 编排的现成件（Postgres / 对象存储 / 消息总线 / Redis / OTel）。契约目录（`tools/`、`capabilities/`、`workflows/`）是各平面共同依赖的事实来源。
+
+布局规则三条：语言按目录收敛（ADR-0015），`services/`、`sidecar/`、`control/` 用 Go，`experience/`、`worker/` 用 Python；业务代码只经 `sidecar/` 构建块访问数据 / 密钥 / 消息 / 产物 / BaaS（铁律 1）；`apps/` 只依赖冻结的契约版本（铁律 7）。
+
+---
+
+## 4. 编排层级（微服务层 · 工作流层 · App 层）
+
+
+### 4.1 微服务层（工具微服务）
+
+Agent 的行为是据工具生成服务，因此存在两份契约：工具契约是输入，可以很轻；微服务契约是产物，结构化且受校验。
+
+工具契约位于 `tools/<tool>/`，对用户而言就是一份多模态手册：
+
+- 用户或厂商只需要提供一个 `docs` URI，指向面向用户的多模态手册，Markdown、网站、PDF、图片、视频都可以；
+- `tool.yaml` 只是平台内部登记（`tool` / `version` / `docs` / `owner`），不是用户需要维护的契约；
+- 在能力目录里显示为 `thermal-solver-x: 手册如下`，可打开或预览该 URI。
+
+```yaml
+# tool.yaml（平台内部，最小）
+tool: thermal-solver-x
+version: 3.2.1
+docs: https://vendor.example.com/thermal-solver-x/manual   # 多模态手册（URL 接入时快照冻结）
+owner: team:thermal
+```
+
+用户不需要写端口、类型、单位、资源、进度等 schema，这些内容由 Agent 读手册（含图与视频）并结合需求生成到微服务契约里。外部 URI 在接入时快照冻结，以保证可复现与可审计。
+
+微服务契约为 `capabilities/<service>.yaml`，结构化并由工具契约生成，是平台真正依赖的严格契约，见下文。
+
+逐级生成与评审流水线（[ADR-0007](adr/0007-contract-layering-and-generation-pipeline.md)）如下，每一级都按同一节奏推进：
+
+```
+契约 ──生成──▶ 产物(API + 测试集 + 桩) ──校验(桩应答 + 测试集 + schema/接口) ──▶ 评审门 ──▶ 注册
+```
+
+- 工具契约（多模态手册 URI）经 Agent 读取、抽取与生成，得到结构化微服务契约，连同 API、测试集与桩一起校验，过评审门后注册进服务视图；
+- 微服务 API 与业务诉求经 Agent 或作者生成工作流与一条龙 API，同样校验、过评审门，再发布进工作流视图。
+
+这里的评审门是铁律 4 中提案加审批门向每一级的推广，所有生成物（含 API、测试集、桩）都是提案。
+
+#### 微服务契约与统一生命周期
+
+统一生命周期如下：
+
+```
+prepare  → 编排输入：校验参数、由模组/参数生成工具输入文件
+run      → 提交作业（本地/容器/HPC）
+status   → 进度跟踪：解析求解器日志得到百分比/迭代数
+control  → cancel / pause / resume / checkpoint
+collect  → 结果收集：归一化输出为 Artifact
+describe → 返回微服务契约（与 capabilities/<service>.yaml 一致）
+```
+
+微服务契约 `capabilities/<service>.yaml` 由工具契约生成，比工具契约多了 `service`、`tier`、`runtime`、`lifecycle` 这些服务侧字段：
+
+```yaml
+tool: thermal-solver-x          # 引用工具契约
+version: 3.2.1
+domain: thermal                 # thermal | structural | fluid | em | ...
+tier: solver                    # 工具档位（ADR-0002）
+service: thermal-tool           # 工具微服务名（服务发现用）
+runtime: vm                     # k8s | vm | hpc（执行后端，ADR-0003）
+os: windows                     # linux | windows（vm 后端必填，license 绑其 IP/MAC）
+host: ec2-cae-win-07            # vm 后端的执行主机（Host）
+inputs:
+  - { name: geometry,      type: artifact }
+  - { name: conductivity,  type: float }
+outputs:
+  - { name: temp_field,    type: artifact }
+resources: { cpu: 16, mem: 64Gi, license: solver-x-token, gpu: false }
+progress: { parser: regex, pattern: "Iteration\\s+(\\d+)/(\\d+)" }
+lifecycle: { prepare: /v1/prepare, run: /v1/run, status: /v1/status,
+             control: /v1/control, collect: /v1/collect }
+```
+
+要点：长时任务是常态，因此需要异步作业加状态机（`submitted → running → collecting → done|failed`），并把进度与错误解析隔离在适配器内。
+
+工具档位分三层（ADR-0002）：
+
+| 档位       | 是什么        | 跑在哪                |
+| -------- | ---------- | ------------------ |
+| 内联算子     | 纯数据变换与耦合胶水 | 工作流 Worker 内，无独立服务 |
+| 轻量工具微服务  | 自定义脚本与小工具  | 独立微服务加 Sidecar     |
+| 求解器工具微服务 | 重内核        | 容器或 HPC，加 Sidecar  |
+
+- 统一契约：三者共用微服务契约与生命周期，Agent 编排时无差别对待。
+- 放置判据：与求解器强绑定的并入其适配器，通用可复用的做成轻量工具，纯函数无副作用的做成内联算子。
+- 升级规则：内联算子在需要发布、复用、独立授权或计量时，升级为轻量工具微服务，所以最小形态的服务可以只是一个边缘函数。
+
+工具接入（纳管）按上面的流水线分两级：先登记工具契约，再由 Agent 读手册生成微服务（契约 + API + 测试集 + 桩），校验后过评审门，注册进能力目录的服务视图；`vm` 后端由 host agent 自动注册。供应与容量编排的分工见下一节。
+
+#### 供应与容量编排（外部供应 + 平台容量管理，ADR-0012 / ADR-0013）
+
+正式架构图见 [`docs/supply-pipeline.md`](supply-pipeline.md)。
+
+分工是：镜像、安装与 license 的供应在外部，登记、管控与弹性伸缩的容量编排在平台（[ADR-0013](adr/0013-capacity-orchestration.md)）。
+
+工程化链路为：供应配方 → 黄金镜像（AMI）→ Launch Template → 平台容量管理调云 API 启停与扩缩 → 主机池 → 首启绑定 → host agent 注册。
+
+要点如下：
+
+- 分工：黄金镜像、安装与 license 绑定在外部，平台不安装也不绑 license；登记、管控与弹性伸缩在平台，负责维护主机池与 `ready / drift`，并按队列、配额与 license 调云 API 启停扩缩，与调度联动。
+- 闲时回收（缩容到零）：没有排队、没有在跑作业且 license 空闲超过阈值时，自动缩到零。做法是 k8s 副本归零，vm 停机但不销毁，保留 EBS 与固定 ENI / 弹性 IP，这样 node-locked 绑定不会失效，license token 也能归还回池。代价是再次调用时会有分钟级冷启动，好在这一回收是自动可逆的运行行为。
+- 黄金镜像、主机池与供应配方的定义见附录 A：镜像不烤入密钥、license 绑定与业务数据，版本化且可回滚；调度只选择 `ready` 主机；配方不进运行时，也不进微服务契约。
+- host agent：负责注册、心跳与收敛；安装与升级走审批（铁律 4），平台只做记录与审计。
+- License：License Server 型可中央化与弹性伸缩；node-locked 型依靠固定 ENI / 弹性 IP 加首启绑定或 re-host；无法自动化时由人工兜底。平台只做池化、余量校验与排队。
+- 平台不持有主机 root 凭据。
+
+#### 端到端：首版镜像 → 工具登记 → 服务发布 → 扩缩
+
+```mermaid
+sequenceDiagram
+    participant Ops as 运维
+    participant Cloud as EC2 / Image Builder / AMI
+    participant HostAgent as host agent
+    participant Catalog as 能力目录
+    participant Dev as 内部开发者
+    participant Agent as 平台 Agent
+    participant Review as 审批门
+    participant Cap as 容量管理
+    participant Wf as 工作流引擎 / 调度
+    participant Svc as 工具微服务 / 求解器
+
+    Note over Ops,Svc: ① 供应：首版镜像（可手工，之后沉淀为配方）
+    Ops->>Cloud: 模板机安装工具 / 配防火墙 / 绑 license / 装 host agent
+    Ops->>Cloud: 制作并版本化黄金镜像（AMI v1）
+
+    Note over Ops,Catalog: ② 工具登记（工具视图）
+    Ops->>Catalog: 登记工具契约（docs URI + 内部登记）
+    Ops->>Cloud: 从 AMI 启动主机（主机池）
+    Cloud->>HostAgent: 启动 host agent
+    HostAgent->>Catalog: 注册主机 / 工具版本 / license / ready
+    Catalog-->>Dev: 工具视图出现「工具：手册」
+
+    Note over Dev,Review: ③ 服务发布（服务视图）
+    Dev->>Agent: 为该工具发布微服务（+ 业务诉求）
+    Agent->>Catalog: 读取工具契约 / 多模态手册
+    Agent->>Review: 提案：微服务契约 + API + 测试集 + 桩
+    Review->>Review: 校验（测试集 / 桩 / schema）+ 评审
+    Review->>Catalog: 发布服务（冻结契约）
+    Catalog-->>Dev: 服务视图出现该服务
+
+    Note over Dev,Svc: ④ 弹性扩缩 + 调度
+    Dev->>Wf: 提交运行 / 工作流
+    Wf->>Cap: 队列 / 容量信号
+    Cap->>Cloud: 调云 API 从 AMI 扩缩主机（受 license 约束）
+    Cloud->>HostAgent: 新主机启动
+    HostAgent->>Cap: 注册 / ready / drift
+    Wf->>Svc: 派发作业到 ready 主机
+    Svc->>Svc: prepare / run / status / collect
+    Svc-->>Catalog: 状态 / Artifact / Lineage
+```
+
+需要分清三个视图：工具视图是工具加手册，服务视图是微服务契约，主机就绪是 `ready / drift`。工具登记不等于服务发布；弹性扩缩扩的是主机池（vm）或微服务副本（k8s），受 license 与配额约束。
+
+#### 主机多工具共存与 Host Profile（ADR-0014）
+
+一台主机可以装多个工具，关键是把安装共存与运行并发分开看：
+
+| 维度   | 取值                             | 依据                              |
+| ---- | ------------------------------ | ------------------------------- |
+| 安装共存 | `shared` / `exclusive`         | 依赖冲突、租户隔离、license 绑定            |
+| 运行并发 | `concurrent` / `exclusive`     | CPU、内存、GPU、IO、license token、稳定性 |
+| 隔离形态 | `process` / `container` / `vm` | 可容器化程度                          |
+
+重型工具在依赖不冲突时也可以同机安装，运行时默认是 `exclusive`，即一次一个作业；只有在依赖冲突、多租户或 node-locked 时才设为 `install: exclusive`；可以容器化的则用 requests 与 limits 允许 `concurrent`。
+
+Host Profile（主机画像）是这样一个组合：OS 与资源 + 已装工具（tool@version）+ license + 端口与目录 + install / runtime 策略 + 隔离形态。Host Class 则是相同画像的主机组。
+
+| 主机         | 已装工具                     | 资源                | license   | install / runtime / 形态          |
+| ---------- | ------------------------ | ----------------- | --------- | ------------------------------- |
+| win-cae-01 | solver-x@3.2.1, post@1.0 | 32C / 128G        | x-token   | shared / concurrent / process   |
+| win-cae-02 | heavy-y@2.0, heavy-z@1.5 | 64C / 256G        | y/z-token | shared / exclusive / process    |
+| k8s-node-1 | 容器 solver-x / solver-y   | requests / limits | 按 token   | shared / concurrent / container |
+
+调度按工具、资源、license 与冲突做装箱：
+
+```mermaid
+flowchart LR
+    Job[作业请求<br>tool@version + 资源 + license] --> F0[运行策略<br>exclusive 主机锁 / concurrent 资源预留]
+    F0 --> F1[过滤：已装该工具 + ready]
+    F1 --> F2[资源账本：CPU / 内存 / GPU / 磁盘]
+    F2 --> F3[license 账本：token 余量]
+    F3 --> F4[冲突检查：同机作业 / 端口 / 目录]
+    F4 --> Pack[装箱：选最合适的主机]
+    Pack --> Run[派发到该主机]
+```
+
+资源与 license 一起记账，并发能力由 token 余量与剩余资源共同约束；`runtime: exclusive` 的工具不参与并发装箱；`install: shared` 只表示可以安装在同一台机器上，不代表可以并发运行。
+
+黄金镜像按 Host Profile 构建，推荐采用基础镜像加工具层的做法，避免巨型镜像，也避免升级粒度变粗。
+
+#### 部署并激活一个微服务（按需起机）
+
+这一节聚焦部署微服务时没有 ready 主机、需要按需起机并激活的片段，端到端全流程见上一节。
+
+```mermaid
+sequenceDiagram
+    participant Dev as 用户（开发者）
+    participant Catalog as 能力目录 / 目录服务
+    participant Cap as 容量管理
+    participant Cloud as EC2 / ASG（黄金镜像）
+    participant HostAgent as host agent
+    participant Svc as 工具微服务（适配 shim）
+
+    Dev->>Catalog: 请求部署微服务（选工具 X + 版本 + 资源 / license）
+    Catalog->>Cap: 查询就绪主机（Host Profile 匹配）
+    alt 已有 ready 主机
+        Cap-->>Catalog: 返回 ready 主机
+    else 没有 ready 主机
+        Cap->>Cloud: 调云 API 从黄金镜像启动主机（受 license 约束）
+        Cloud->>HostAgent: 启动主机 + host agent
+        HostAgent->>Cap: 注册（主机 + 已装工具实例 + license）
+        Cap-->>Catalog: 就绪视图更新（ready）
+    end
+    Catalog->>Svc: 部署 / 激活微服务（适配 shim）
+    Svc-->>Cap: 绑定 ready 主机上的工具实例
+    Svc-->>Catalog: 服务状态 = ready
+    Catalog-->>Dev: 微服务已激活（可被工作流 / App 调用）
+```
+
+装工具实例有两种方式，推荐 A：
+
+| 方式        | 怎么装                               | 特点      |
+| --------- | --------------------------------- | ------- |
+| A. 黄金镜像预装 | 工具随 AMI 装好，起机即装完                  | 快且一致，推荐 |
+| B. 按需安装   | 基础镜像起机后，host agent 按供应配方装工具实例，需审批 | 灵活，首次慢  |
+
+这里的按需起机对应 L2 图中的容量管理 → EC2/ASG → 主机池这条链。
+
+### 4.2 工作流层
+
+| 耦合类型      | 例子       | 工作流形态      |
+| --------- | -------- | ---------- |
+| 单向 / 顺序   | 热 → 结构   | 链式 DAG     |
+| 迭代 / 双向   | 流固耦合 FSI | 带收敛判据的循环节点 |
+| 并行 + 数据交换 | 电磁-热-结构  | 多子图加同步点    |
+
+循环节点不是普通 DAG 节点，迭代耦合需要引擎原生支持循环，因此执行面不用 Airflow、Argo 这类以无环 DAG 为一等模型的引擎，而直接采用 Temporal。选型统一说明见 §6。
+
+要点三则：Artifact 版本化并带 Lineage；模组是一等公民，工作流即作用在模组上的算子；断点续算按档位处理（铁律 5，ADR-0006）。
+
+工作流的**编辑事实来源是文本 DSL**（ADR-0016）：它就是工作流契约 `workflows/<wf>.yaml` 的序列化形态，先定 JSON Schema 再写实现，发布即冻结（铁律 7）。DSL 必须能表达上表三种耦合形态——顺序 DAG、带收敛判据的循环节点、并行子图加同步点。编排控制台为双模：文本编辑与画布（拖拉拽）round-trip 同一份 DSL，坐标等视图状态不进契约。Agent（ADR-0015）与作者产出的都是 DSL 提案，经校验与评审门后注册（ADR-0007），再编译为 Temporal 工作流执行。
+
+工作流引擎的分层（ADR-0001）如下：
+
+| 部分    | 放哪                        | 职责                                            |
+| ----- | ------------------------- | --------------------------------------------- |
+| 权威协调  | 控制面                       | 流程解析（含 DAG 段）、实例状态权威、跨服务调度、定时器                |
+| 执行运行时 | Temporal worker 加 Sidecar | durable 执行：活动与算子、循环与收敛判据、定时器、重试与补偿、checkpoint |
+| 状态存储  | 数据面                       | 实例状态与历史，单一事实来源                                |
+
+原则是执行可下沉、权威不复制。这一层不自研，统一采用 Temporal（选型见 §6）；控制面保留上表中的权威协调职责，工作流的可执行代码由 Agent 或作者按契约生成后交给 Temporal 执行。
+
+### 4.3 App 层
+
+- 发布等于固化为 API：工作流发布后冻结输入与输出契约，成为稳定 API，也就是平台的对外契约或一条龙 API，要注意它不是 BFF。
+- App Agent 生成调用代码，包括 SDK、BFF handler 与前端组件，并且可重复生成。契约稳定加上调用代码可再生成，就等于稳定的 App。
+- WebApp 是外部应用，平台内置编排控制台属于体验面（ADR-0009）。
+- 多人协作由外部 Web App 侧承担，包括 presence、乐观并发、评论与审批、操作审计。
+
+---
+
+## 5. Sidecar 运行时
+
+### 5.1 定位
+
+Sidecar 挂在每一个工具微服务与工作流 Worker 旁，让业务做到零横切侵入，让治理做到不可绕过。
+
+实现方案（[ADR-0008](adr/0008-sidecar-lightweight-runtime.md)）保持组合式且精简：PEP 由轻量网关（Traefik / Caddy）通过 forward-auth 或 middleware 调用 PDP；构建块是精简的自研 component，不再使用 Dapr；durable 执行交给 Temporal worker；队列表允许使用 Redis。自研面因此很小，只需要写少量 component。选型统一说明见 §6。
+
+### 5.2 构建块清单
+
+带 → BaaS 标记的构建块实际对接 BaaS 提供的数据、文档与权限能力（ADR-0004）。
+
+| 构建块        | 能力                                         | 类比                |
+| ---------- | ------------------------------------------ | ----------------- |
+| 服务调用       | 服务发现 + mTLS + 重试 + 超时                      | 网关加构建块契约          |
+| 授权拦截       | 入站请求调 PDP，由 PDP 查 BaaS 裁决，拒绝即返回 403 并记审计   | 轻量网关 forward-auth |
+| 数据库访问      | → BaaS 数据：连接池、只读代理、结果写回                    | state store       |
+| 密钥与解密      | 取密钥、解密、签发用于访问 BaaS 的短时凭据                   | secrets           |
+| 消息队列       | Pub/Sub、进度与状态事件                            | pub/sub           |
+| 工作流执行块     | durable 执行：活动与算子、循环与收敛判据、定时器、重试、checkpoint | Temporal worker   |
+| 产物挂载       | → BaaS 文档 / Artifact：按权限挂载与落盘              | bindings          |
+| 可观测        | OTel trace / metric / log 加审计              | —                 |
+| License 交互 | 申请与归还 token、排队                             | —                 |
+
+### 5.3 为什么放 Sidecar
+
+理由不是为了省数量级，因为每个服务自建统一中间件同样是 O(N)，O(N²) 只对点对点定制集成才成立。Sidecar 的价值体现在三条质量与运维维度上：
+
+| 维度    | 服务内中间件 / 共享库   | Sidecar    |
+| ----- | -------------- | ---------- |
+| 不可绕过  | 位于进程内，可能漏写或被跳过 | 在网络层强制     |
+| 多语言   | L 种语言需要 L 份库   | 一份实现通吃     |
+| 配置与运维 | 各自升级，容易漂移      | 同构、集中、统一审计 |
+
+代价是 Sidecar 进入了关键路径，降级方案见 §5.6。
+
+### 5.4 授权拦截流程
+
+```mermaid
+sequenceDiagram
+  participant C as 调用方（工作流 / App）
+  participant S as Sidecar（入站）
+  participant P as PDP（ReBAC + ABAC）
+  participant M as 工具微服务
+  participant A as 审计
+
+  C->>S: 请求（run / prepare）
+  S->>S: 1. 校验身份（JWT / SPIFFE + mTLS）
+  S->>P: 2. Check(subject, action, resource, context)
+  P-->>S: 3. allow / deny
+  alt allow
+    S->>M: 4. 转发（注入授权上下文）
+    M-->>S: 响应
+    S->>A: 记录审计
+    S-->>C: 200
+  else deny
+    S->>A: 记录拒绝
+    S-->>C: 403
+  end
+```
+
+### 5.5 网格视图（东西向 / 南北向）
+
+先说为什么叫网格。mesh 指的是网状拓扑，不是二维格子。节点是服务，边是服务间的东西向调用，形如 A → A 的 Sidecar → B 的 Sidecar → B；各 Sidecar 互联即成网。作为对照，ESB 与 API Gateway 属于星型或总线结构。
+
+| 方向  | 是什么                                              | 经谁                          |
+| --- | ------------------------------------------------ | --------------------------- |
+| 东西向 | 服务到服务调用，包括工具微服务之间、Worker 与工具之间                   | 各自 Sidecar 的服务调用块           |
+| 南北向 | 外部进出，包括 WebApp 到平台、平台到求解器 / HPC / License / 对象存储 | 入口 Gateway 与 Sidecar egress |
+
+```mermaid
+graph LR
+  app[WebApp]
+  sys[求解器 / HPC / License / 对象存储]
+
+  subgraph MESH["工具网格：服务 ↔ 服务（东西向，经 Sidecar）"]
+    tma[工具微服务 A] --- sa[Sidecar A]
+    tmb[工具微服务 B] --- sb[Sidecar B]
+    wk[工作流 Worker] --- sw[Sidecar W]
+    sa ---|东西向| sb
+    sb ---|东西向| sw
+    sa ---|东西向| sw
+  end
+
+  app -->|南北向 入| sa
+  sw -.->|南北向 出| sys
+```
+
+判断是不是网格，看有没有经 Sidecar 的服务到服务这种边。中心的裁决点，例如 PDP、身份、配额与目录，不算网格边。
+
+### 5.6 降级策略（默认 fail-closed）
+
+当 PDP、BaaS 或 Sidecar 不可达时一律拒绝。同时用短时的授权缓存或令牌，让已经在运行的长任务在窗口内继续执行，而所有新请求一律 fail-closed。低敏感资源可以按需配置 fail-open，默认关闭（ADR-0006）。
+
+---
+
+## 6. 技术栈
+
+全文涉及的选型集中列在这里，各处的理由不再重复说明。原则是能买或用现成的就不自研，自研只保留小面：Sidecar 精简构建块，以及控制面薄域服务（能力目录 / 审批 / 配额与 License / 容量管理）。
+
+| 层 / 面           | 选型                                     | 说明                                                                                                                   |
+| --------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| 工作流与 durable 执行 | Temporal                               | 支持原生循环、信号与 continue-as-new，覆盖 §4.2 的迭代耦合与 §4.1 的长时任务 checkpoint；Airflow、Argo Workflows 以无环 DAG 为一等模型，不满足要求（ADR-0001） |
+| Sidecar 网关 PEP  | Traefik / Caddy                        | 通过 forward-auth 或 middleware 调用 PDP（ADR-0008）                                                                        |
+| Sidecar 构建块     | 精简自研 component                         | 不使用 Dapr，自研面控制在少量 component                                                                                          |
+| 队列表             | Redis                                  | 允许作为 Sidecar 队列实现（ADR-0008）                                                                                          |
+| 服务身份与鉴权         | SPIFFE / mTLS + PDP（ReBAC + ABAC）      | 服务身份平台签发，用户身份由外部 IdP 签发（ADR-0004）                                                                                    |
+| 工具微服务实现         | 本地适配 shim，例如 FastAPI                   | 不承担二进制，按 `runtime` 适配执行后端（ADR-0003）                                                                                  |
+| 执行后端            | k8s / vm / hpc / external              | 由微服务契约的 `runtime` 声明；vm 后端经 host agent 纳管（ADR-0010、ADR-0013）                                                         |
+| 主机与镜像           | 黄金镜像（AMI）+ EC2 / ASG / Launch Template | 主机按 Host Profile 构建与克隆（ADR-0012、ADR-0014）                                                                            |
+| 数据、文档与权限        | 磐石 BaaS                                | 权限的事实来源，业务数据委托给外部（ADR-0004）                                                                                          |
+| 对象存储与元数据        | 磐石对象存储 + 平台元数据库                        | Artifact、Lineage、审计索引；权限元组在 BaaS                                                                                     |
+| 消息总线            | 平台消息总线                                 | 进度与状态事件、任务分发                                                                                                         |
+| 可观测             | OpenTelemetry trace / metric / log     | 与审计同源输出                                                                                                              |
+| 身份与登录           | 外部 IDaaS（OIDC / SSO）                   | 用户与组同步、SSO 续约                                                                                                        |
+| 大模型             | 外部 MaaS                                | 供平台 Agent 做意图理解与契约代码生成                                                                                               |
+| License         | License Server / node-locked 并存        | 前者可池化弹性，后者靠固定 ENI 或弹性 IP 与首启绑定                                                                                       |
+| 语言             | Go + Python                            | Go：Sidecar / 控制面 / 工具微服务；Python：Agent / 工作流 SDK 与 worker（ADR-0015）                                                                  |
+| Agent 框架        | LangGraph                              | 体验面 Agent 服务的意图理解与契约 / 服务 / 工作流提案生成；不取代 Temporal 的执行职责（ADR-0015）                                                   |
+| 工作流编排 DSL     | 文本 DSL（= 工作流契约）                     | 唯一编辑事实来源；控制台文本 + 画布双模 round-trip，坐标不进契约；编译为 Temporal 工作流执行（ADR-0016）                                        |
+| 控制面域服务        | 薄自建                                  | 能力目录 / 审批 / 配额与 License / 容量管理为薄域服务；底座用现成件（Temporal / OpenFGA 或 BaaS 权限引擎 / SPIFFE / Redis / Postgres / 云 API） |
+
+---
+
+## 附录 A. 核心概念
+
+全文共用的概念定义集中在这里，正文首次出现时可直接引用本附录。
+
+| 概念                     | 说明                                                                                                           |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 模组 Module              | 仿真对象：几何 + 网格 + 材料 + 边界 + 工况，也是授权的天然边界                                                                        |
+| 能力 Capability          | 面向使用者的仿真能力，如电磁仿真、热仿真；能力由工具承载，同一个能力可对应一个或多个工具                                                                 |
+| 工具 Tool                | 承载能力的商业或自研软件，如 Maxwell、Fluent、Abaqus；多为主机化安装，license 受限                                                      |
+| 工具档位                   | 内联算子 / 轻量工具 / 求解器工具，共用同一份微服务契约                                                                               |
+| 执行后端                   | 二进制的运行位置：`k8s` / `vm` / `hpc`，由微服务契约的 `runtime` 字段声明（ADR-0003）                                               |
+| 主机 Host                | 承载一个或多个工具的常驻执行机（EC2 / Windows）；容量固定，按主机计量，由 Host Profile 描述                                                  |
+| Host Profile（主机画像）     | OS 与资源 + 已装工具（tool@version）+ license 绑定 + 端口与目录 + install / runtime 策略 + 隔离形态。Host Class 指相同画像的主机组（ADR-0014） |
+| 黄金镜像 Golden Image（AMI） | 一次构建的标准机模板，包含 OS、依赖、工具、License 客户端与 host agent，主机由它克隆而来；版本化管理，不烤入密钥与绑定（ADR-0012）                             |
+| 供应配方 Supply Recipe     | 运维侧的版本化安装配方，含 installer、静默参数、依赖、后检与 license 步骤；不进运行时，也不进契约（ADR-0012）                                         |
+| BaaS                   | 外部后端，提供数据、文档与权限，是权限的事实来源；对接方式见 §3.2 与 §5.2（ADR-0004）                                                         |
+| Sidecar                | 挂在工具微服务与 Worker 旁的组合式运行时，构成与构建块清单见 §5（ADR-0008）                                                              |
+| Artifact / Lineage     | 产物与血缘                                                                                                        |
+| PDP                    | 授权裁决层，查询 BaaS 权限并结合 ABAC 做裁决（ADR-0004）                                                                       |

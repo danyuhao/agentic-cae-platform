@@ -1,0 +1,6 @@
+{
+  "name": "Agentic CAE Platform",
+  "description": "Agentic CAE 平台 - 统一工具网格、多物理场耦合自动化流编排、Sidecar 运行时与装箱调度中心",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
