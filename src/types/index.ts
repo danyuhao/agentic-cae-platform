@@ -373,6 +373,10 @@ export interface DigitalEmployee {
   avatarCode: string;
   status: 'active' | 'idle';
   capabilities: string[];
+  /** SDLC 交付维度：需求 / 开发 / 测试 / 检视 / 交付 */
+  phase: '需求' | '开发' | '测试' | '检视' | '交付';
+  /** 权限边界说明（业务仓可写；平台核心仓人主导、agent 只读消费） */
+  scopeNote: string;
 }
 
 export interface TaskActivityItem {

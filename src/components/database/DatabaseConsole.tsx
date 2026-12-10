@@ -174,12 +174,12 @@ export const DatabaseConsole: React.FC = () => {
   ];
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#121316]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#13131c]">
       {/* Edge-to-Edge Header with Underline Sub-Tabs */}
       <div className="px-8 pt-4 border-b border-white/[0.06] flex flex-col gap-3 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-[15px] font-medium text-[#f4f5f7] tracking-tight">
+            <h1 className="text-[15px] font-medium text-[#e5e5ee] tracking-tight">
               元数据与多模态仿真数据中心 (BaaS Data Hub)
             </h1>
             <p className="text-xs text-white/45 mt-1">
@@ -209,8 +209,8 @@ export const DatabaseConsole: React.FC = () => {
             onClick={() => setActiveDbTab('tables')}
             className={`pb-2.5 border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
               activeDbTab === 'tables'
-                ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
             }`}
           >
             <Table className="w-3.5 h-3.5" />
@@ -223,8 +223,8 @@ export const DatabaseConsole: React.FC = () => {
             onClick={() => setActiveDbTab('sql')}
             className={`pb-2.5 border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
               activeDbTab === 'sql'
-                ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
             }`}
           >
             <Terminal className="w-3.5 h-3.5" />
@@ -237,8 +237,8 @@ export const DatabaseConsole: React.FC = () => {
             onClick={() => setActiveDbTab('decoupled-matrix')}
             className={`pb-2.5 border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
               activeDbTab === 'decoupled-matrix'
-                ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
             }`}
           >
             <GitBranch className="w-3.5 h-3.5" />
@@ -252,7 +252,7 @@ export const DatabaseConsole: React.FC = () => {
         {/* TAB 1: TABLE EXPLORER (Edge-to-Edge Split Pane) */}
         {activeDbTab === 'tables' && (
           <div className="flex-1 flex overflow-hidden">
-            <div className="w-60 bg-[#101114]/60 border-r border-white/[0.06] p-4 flex flex-col justify-between shrink-0">
+            <div className="w-60 bg-[#13131c]/60 border-r border-white/[0.06] p-4 flex flex-col justify-between shrink-0">
               <div className="space-y-1">
                 <div className="text-[11px] font-medium text-white/35 px-2 py-1.5">
                   数据模型 (5)
@@ -270,8 +270,8 @@ export const DatabaseConsole: React.FC = () => {
                       }}
                       className={`w-full flex items-center justify-between px-2.5 py-2 rounded-[6px] text-left text-xs cursor-pointer transition-colors ${
                         active
-                          ? 'bg-white/[0.08] text-white font-medium'
-                          : 'text-white/60 hover:text-white hover:bg-white/[0.04]'
+                          ? 'bg-white/[0.075] text-white font-medium'
+                          : 'text-white/60 hover:text-white hover:bg-white/[0.035]'
                       }`}
                     >
                       <div className="flex items-center gap-2 truncate">
@@ -298,7 +298,7 @@ export const DatabaseConsole: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col bg-[#121316] overflow-hidden">
+            <div className="flex-1 flex flex-col bg-[#13131c] overflow-hidden">
               <div className="px-6 py-3 border-b border-white/[0.06] flex items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-md">
                   <Search className="w-3.5 h-3.5 text-white/35 absolute left-2.5 top-2" />
@@ -307,7 +307,7 @@ export const DatabaseConsole: React.FC = () => {
                     placeholder={`在 ${selectedTable} 中搜索...`}
                     value={searchQuery}
                     onChange={e => setSearchQuery(e.target.value)}
-                    className="w-full bg-[#0e0f11] border border-white/[0.07] rounded-md pl-8 pr-3 py-1.5 text-xs text-white/90 placeholder-white/35 focus:outline-none focus:border-[#5e6ad2]/60"
+                    className="w-full bg-[#13131c] border border-white/[0.07] rounded-md pl-8 pr-3 py-1.5 text-xs text-white/90 placeholder-white/35 focus:outline-none focus:border-[#5e6ad2]/60"
                   />
                 </div>
 
@@ -339,7 +339,7 @@ export const DatabaseConsole: React.FC = () => {
               <div className="flex-1 overflow-auto">
                 {selectedTable === 'workflow_runs' && (
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#131417] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
+                    <thead className="bg-[#13131c] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
                       <tr>
                         <th className="p-3 font-medium whitespace-nowrap">run_id</th>
                         <th className="p-3 font-medium whitespace-nowrap">模组</th>
@@ -355,14 +355,14 @@ export const DatabaseConsole: React.FC = () => {
                         <tr
                           key={run.runId}
                           onClick={() => setSelectedRowDetail(run)}
-                          className={`hover:bg-white/[0.03] cursor-pointer transition-colors ${
+                          className={`hover:bg-white/[0.035] cursor-pointer transition-colors ${
                             selectedRowDetail?.runId === run.runId ? 'bg-white/[0.05]' : ''
                           }`}
                         >
                           <td className="p-3 text-white/90 font-medium whitespace-nowrap">{run.runId}</td>
                           <td className="p-3 text-white/75 font-sans">
                             <div>{run.moduleName}</div>
-                            <div className="text-[10px] font-mono text-white/40">{run.moduleId}</div>
+                            <div className="text-[11px] font-mono text-white/40">{run.moduleId}</div>
                           </td>
                           <td className="p-3 text-white/65 font-sans">{run.workflowName}</td>
                           <td className="p-3 whitespace-nowrap">
@@ -415,7 +415,7 @@ export const DatabaseConsole: React.FC = () => {
 
                 {selectedTable === 'modules' && (
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#131417] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
+                    <thead className="bg-[#13131c] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
                       <tr>
                         <th className="p-3 font-medium">module_id</th>
                         <th className="p-3 font-medium">模组名称与领域</th>
@@ -431,14 +431,14 @@ export const DatabaseConsole: React.FC = () => {
                         <tr
                           key={m.id}
                           onClick={() => setSelectedRowDetail(m)}
-                          className={`hover:bg-white/[0.03] cursor-pointer transition-colors ${
+                          className={`hover:bg-white/[0.035] cursor-pointer transition-colors ${
                             selectedRowDetail?.id === m.id ? 'bg-white/[0.05]' : ''
                           }`}
                         >
                           <td className="p-3 text-white/90 font-medium">{m.id}</td>
                           <td className="p-3 font-sans">
                             <div className="text-white/85">{m.name}</div>
-                            <div className="text-[10px] text-white/40">{m.domain}</div>
+                            <div className="text-[11px] text-white/40">{m.domain}</div>
                           </td>
                           <td className="p-3 text-white/50 truncate max-w-xs">{m.geometryAsset.uri}</td>
                           <td className="p-3 text-white/75">{m.meshAsset.elementCount}</td>
@@ -468,7 +468,7 @@ export const DatabaseConsole: React.FC = () => {
 
                 {selectedTable === 'workflow_templates' && (
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#131417] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
+                    <thead className="bg-[#13131c] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
                       <tr>
                         <th className="p-3 font-medium">template_id</th>
                         <th className="p-3 font-medium">工作流模板名称</th>
@@ -483,7 +483,7 @@ export const DatabaseConsole: React.FC = () => {
                         <tr
                           key={wf.id}
                           onClick={() => setSelectedRowDetail(wf)}
-                          className={`hover:bg-white/[0.03] cursor-pointer transition-colors ${
+                          className={`hover:bg-white/[0.035] cursor-pointer transition-colors ${
                             selectedRowDetail?.id === wf.id ? 'bg-white/[0.05]' : ''
                           }`}
                         >
@@ -505,7 +505,7 @@ export const DatabaseConsole: React.FC = () => {
 
                 {selectedTable === 'simulation_artifacts' && (
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#131417] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
+                    <thead className="bg-[#13131c] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
                       <tr>
                         <th className="p-3 font-medium">artifact_id</th>
                         <th className="p-3 font-medium">产物名称</th>
@@ -520,7 +520,7 @@ export const DatabaseConsole: React.FC = () => {
                         <tr
                           key={art.id}
                           onClick={() => setSelectedRowDetail(art)}
-                          className={`hover:bg-white/[0.03] cursor-pointer transition-colors ${
+                          className={`hover:bg-white/[0.035] cursor-pointer transition-colors ${
                             selectedRowDetail?.id === art.id ? 'bg-white/[0.05]' : ''
                           }`}
                         >
@@ -548,7 +548,7 @@ export const DatabaseConsole: React.FC = () => {
 
                 {selectedTable === 'audit_records' && (
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#131417] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
+                    <thead className="bg-[#13131c] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
                       <tr>
                         <th className="p-3 font-medium">时间</th>
                         <th className="p-3 font-medium">主体</th>
@@ -564,7 +564,7 @@ export const DatabaseConsole: React.FC = () => {
                         <tr
                           key={log.id}
                           onClick={() => setSelectedRowDetail(log)}
-                          className={`hover:bg-white/[0.03] cursor-pointer transition-colors ${
+                          className={`hover:bg-white/[0.035] cursor-pointer transition-colors ${
                             selectedRowDetail?.id === log.id ? 'bg-white/[0.05]' : ''
                           }`}
                         >
@@ -591,7 +591,7 @@ export const DatabaseConsole: React.FC = () => {
               </div>
 
               {selectedRowDetail && (
-                <div className="border-t border-white/[0.06] bg-[#131417] p-4 space-y-2 max-h-56 overflow-auto">
+                <div className="border-t border-white/[0.06] bg-[#13131c] p-4 space-y-2 max-h-56 overflow-auto">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs text-white/75 font-medium">
                       <Code2 className="w-3.5 h-3.5 text-white/50" />
@@ -612,7 +612,7 @@ export const DatabaseConsole: React.FC = () => {
                       </button>
                     </div>
                   </div>
-                  <pre className="text-[11px] font-mono text-white/75 bg-[#0e0f11] border border-white/[0.05] p-3 rounded-lg overflow-x-auto">
+                  <pre className="text-[11px] font-mono text-white/75 bg-[#13131c] border border-white/[0.05] p-3 rounded-lg overflow-x-auto">
                     {JSON.stringify(selectedRowDetail, null, 2)}
                   </pre>
                 </div>
@@ -624,7 +624,7 @@ export const DatabaseConsole: React.FC = () => {
         {/* TAB 2: INTERACTIVE SQL */}
         {activeDbTab === 'sql' && (
           <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="px-8 py-5 border-b border-white/[0.06] space-y-4 bg-[#101114]/40 shrink-0">
+            <div className="px-8 py-5 border-b border-white/[0.06] space-y-4 bg-[#13131c]/40 shrink-0">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs text-white/45 mr-1">常用查询:</span>
                 {PRESET_QUERIES.map(q => (
@@ -639,8 +639,8 @@ export const DatabaseConsole: React.FC = () => {
                 ))}
               </div>
 
-              <div className="border border-white/[0.06] rounded-[8px] overflow-hidden flex flex-col bg-[#0e0f11]">
-                <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-[#121316]">
+              <div className="border border-white/[0.06] rounded-[8px] overflow-hidden flex flex-col bg-[#13131c]">
+                <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-[#13131c]">
                   <span className="text-xs font-medium text-white/80">
                     PostgreSQL 只读查询终端
                   </span>
@@ -667,11 +667,11 @@ export const DatabaseConsole: React.FC = () => {
                     }
                   }}
                   rows={5}
-                  className="w-full bg-[#0e0f11] p-4 font-mono text-xs text-white/85 focus:outline-none resize-none leading-relaxed border-b border-white/[0.06]"
+                  className="w-full bg-[#13131c] p-4 font-mono text-xs text-white/85 focus:outline-none resize-none leading-relaxed border-b border-white/[0.06]"
                   spellCheck={false}
                 />
 
-                <div className="px-4 py-2 bg-[#121316] text-[11px] font-mono tabular-nums text-white/45 flex items-center justify-between">
+                <div className="px-4 py-2 bg-[#13131c] text-[11px] font-mono tabular-nums text-white/45 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <span className="text-[#27a66b]">命中 {queryExecutionState.rowsCount} 行</span>
                     <span>耗时 {queryExecutionState.durationMs}ms</span>
@@ -689,7 +689,7 @@ export const DatabaseConsole: React.FC = () => {
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col overflow-hidden bg-[#121316]">
+            <div className="flex-1 flex flex-col overflow-hidden bg-[#13131c]">
               <div className="px-8 py-2.5 border-b border-white/[0.06] text-xs font-medium text-white/75 flex items-center justify-between">
                 <span>查询结果</span>
                 <span className="text-[11px] font-normal text-white/40">
@@ -699,7 +699,7 @@ export const DatabaseConsole: React.FC = () => {
 
               <div className="flex-1 overflow-auto px-4">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-[#121316] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
+                  <thead className="bg-[#13131c] text-white/45 font-mono sticky top-0 border-b border-white/[0.06]">
                     <tr>
                       <th className="p-3 font-medium">run_id</th>
                       <th className="p-3 font-medium">workflow_name</th>
@@ -715,7 +715,7 @@ export const DatabaseConsole: React.FC = () => {
                     {workflowRuns.map(run => {
                       const mod = modules.find(m => m.id === run.moduleId);
                       return (
-                        <tr key={run.runId} className="hover:bg-white/[0.03]">
+                        <tr key={run.runId} className="hover:bg-white/[0.035]">
                           <td className="p-3 text-white/90">{run.runId}</td>
                           <td className="p-3 text-white/75 font-sans">{run.workflowName}</td>
                           <td className="p-3 text-white/65">{run.moduleId}</td>
@@ -745,7 +745,7 @@ export const DatabaseConsole: React.FC = () => {
           <div className="flex-1 overflow-y-auto">
             <div className="max-w-[980px] mx-auto px-8 lg:px-12 py-9 space-y-9">
               <div className="pb-6 border-b border-white/[0.06] space-y-1.5">
-                <h2 className="text-[14px] font-medium text-white">
+                <h2 className="text-[15px] font-medium text-white">
                   工作流与模组严格解耦原则
                 </h2>
                 <p className="text-xs text-white/55 leading-relaxed max-w-2xl">
@@ -834,10 +834,10 @@ export const DatabaseConsole: React.FC = () => {
                     <select
                       value={simWorkflowId}
                       onChange={e => setSimWorkflowId(e.target.value)}
-                      className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md p-2 text-xs text-white/90 focus:outline-none cursor-pointer"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-md p-2 text-xs text-white/90 focus:outline-none cursor-pointer"
                     >
                       {workflows.map(w => (
-                        <option key={w.id} value={w.id} className="bg-[#16171b]">
+                        <option key={w.id} value={w.id} className="bg-[#191a23]">
                           {w.name} ({w.id})
                         </option>
                       ))}
@@ -849,10 +849,10 @@ export const DatabaseConsole: React.FC = () => {
                     <select
                       value={simModuleId}
                       onChange={e => setSimModuleId(e.target.value)}
-                      className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md p-2 text-xs text-white/90 focus:outline-none cursor-pointer"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-md p-2 text-xs text-white/90 focus:outline-none cursor-pointer"
                     >
                       {modules.map(m => (
-                        <option key={m.id} value={m.id} className="bg-[#16171b]">
+                        <option key={m.id} value={m.id} className="bg-[#191a23]">
                           {m.name} ({m.id})
                         </option>
                       ))}
@@ -860,7 +860,7 @@ export const DatabaseConsole: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-4 bg-[#0e0f11] rounded-lg border border-white/[0.06] space-y-2">
+                <div className="p-4 bg-[#13131c] rounded-lg border border-white/[0.06] space-y-2">
                   <div className="text-[11px] font-mono text-white/45 flex items-center justify-between">
                     <span>POST /api/v1/workflows/{simWorkflowId}/execute</span>
                     <span className="text-[#27a66b]">Decoupled</span>

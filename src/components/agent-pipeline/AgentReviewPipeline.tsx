@@ -39,10 +39,10 @@ export const AgentReviewPipeline: React.FC = () => {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-100">
+              <h2 className="text-[15px] font-bold text-slate-100">
                 Agent 提案与评审门流水线 (Review Gate)
               </h2>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800/60 font-semibold">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800/60 font-semibold">
                 ADR-0007 / 铁律 4
               </span>
             </div>
@@ -68,7 +68,7 @@ export const AgentReviewPipeline: React.FC = () => {
         <div className="w-1/3 bg-slate-900/60 border border-slate-800 rounded-xl p-4 overflow-y-auto space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-2 px-1">
             <span>Agent 抽取生成的待审提案</span>
-            <span className="text-[10px] font-mono text-cyan-400">LangGraph Pipeline</span>
+            <span className="text-[11px] font-mono text-cyan-400">LangGraph Pipeline</span>
           </div>
 
           {proposals.map(prop => (
@@ -84,7 +84,7 @@ export const AgentReviewPipeline: React.FC = () => {
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-bold text-xs text-white">{prop.generatedContract.service}</span>
                 <span
-                  className={`text-[10px] font-mono px-2 py-0.5 rounded border ${
+                  className={`text-[11px] font-mono px-2 py-0.5 rounded border ${
                     prop.status === 'approved'
                       ? 'bg-emerald-950 text-emerald-300 border-emerald-800'
                       : prop.status === 'rejected'
@@ -100,7 +100,7 @@ export const AgentReviewPipeline: React.FC = () => {
                 源工具: {prop.toolName}
               </div>
 
-              <div className="flex items-center justify-between text-[10px] text-slate-400">
+              <div className="flex items-center justify-between text-[11px] text-slate-400">
                 <span className="flex items-center gap-1">
                   <TestTube2 className="w-3 h-3 text-cyan-400" />
                   <span>测试集: {prop.testSuites.length} 组全部通过</span>
@@ -211,7 +211,7 @@ export const AgentReviewPipeline: React.FC = () => {
                     <FileCode2 className="w-4 h-4 text-cyan-400" />
                     <span>生成的微服务契约 (capabilities/{selectedProposal.generatedContract.service}.yaml):</span>
                   </span>
-                  <span className="text-[10px] font-mono text-slate-400">只读草稿提案</span>
+                  <span className="text-[11px] font-mono text-slate-400">只读草稿提案</span>
                 </div>
                 <pre className="p-3 bg-slate-900 rounded font-mono text-xs text-cyan-200 overflow-x-auto leading-relaxed">
                   {`tool: ${selectedProposal.generatedContract.tool}

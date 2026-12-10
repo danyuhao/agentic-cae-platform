@@ -70,7 +70,7 @@ export interface HostPivotRow {
 
 export interface HomeInboxItem {
   id: string;
-  group: 'attention' | 'in_progress' | 'completed';
+  group: 'attention' | 'in_progress' | 'completed' | 'message';
   code: string;
   title: string;
   subtitle: string;
@@ -83,12 +83,19 @@ export interface HomeInboxItem {
   actionLabel: string;
   artifactId?: string;
   workflowId?: string;
+  /** 用户消息类条目（Linear 通知形态：actor + 动作 + 消息摘要 + 相对时间） */
+  actorKind?: 'human' | 'agent';
+  actorName?: string;
+  message?: string;
+  timeAgo?: string;
 }
 
 export interface HomeWorkbenchData {
   needsAttention: HomeInboxItem[];
   inProgress: HomeInboxItem[];
   completed: HomeInboxItem[];
+  /** 用户（工程师/数字员工）发来的消息通知 —— Linear inbox 的核心形态 */
+  messages: HomeInboxItem[];
   summary: {
     totalApis: number;
     totalRunningSlots: number;
@@ -638,10 +645,66 @@ export function buildHomeInboxData({
   const totalColdSlots = apiRows.reduce((acc, r) => acc + r.coldCount, 0);
   const totalQueued = apiRows.reduce((acc, r) => acc + r.queuedCount, 0);
 
+  // 6. Human/agent messages —— 通知 = actor + 动作 + 消息摘要 + 相对时间（Linear inbox 实测形态）
+  const messages: HomeInboxItem[] = [
+    {
+      id: 'msg-01',
+      group: 'message',
+      code: 'MSG-01',
+      title: '余浩 回复了 CAE-104',
+      subtitle: '边界条件建议先用固定支承跑一版，载荷谱数据我下午同步到对象存储，跑完把云图链接发我。',
+      roleTag: 'engineer',
+      statusLabel: '新消息',
+      tone: 'neutral',
+      metaRight: '3min',
+      targetTab: 'my-issues',
+      actionLabel: '查看关联任务',
+      actorKind: 'human',
+      actorName: '余浩',
+      message: '边界条件建议先用固定支承跑一版，载荷谱数据我下午同步到对象存储，跑完把云图链接发我。',
+      timeAgo: '3min'
+    },
+    {
+      id: 'msg-02',
+      group: 'message',
+      code: 'MSG-02',
+      title: '余浩 委托给数字员工 mesh-01',
+      subtitle: '收到：本周内完成曲面后视镜网格收敛性验证，先出 3 组网格密度的对比表，完成后直接提 PR。',
+      roleTag: 'engineer',
+      statusLabel: '新消息',
+      tone: 'neutral',
+      metaRight: '1h',
+      targetTab: 'my-issues',
+      actionLabel: '查看关联任务',
+      actorKind: 'human',
+      actorName: '余浩',
+      message: '收到：本周内完成曲面后视镜网格收敛性验证，先出 3 组网格密度的对比表，完成后直接提 PR。',
+      timeAgo: '1h'
+    },
+    {
+      id: 'msg-03',
+      group: 'message',
+      code: 'MSG-03',
+      title: '数字员工 mesh-01 汇报完成',
+      subtitle: '网格收敛性验证已完成：3 组密度误差分别 5.1% / 2.3% / 1.8%，PR #14 已提待检视。',
+      roleTag: 'engineer',
+      statusLabel: '新消息',
+      tone: 'neutral',
+      metaRight: '8d',
+      targetTab: 'my-issues',
+      actionLabel: '查看关联任务',
+      actorKind: 'agent',
+      actorName: 'mesh-01',
+      message: '网格收敛性验证已完成：3 组密度误差分别 5.1% / 2.3% / 1.8%，PR #14 已提待检视。',
+      timeAgo: '8d'
+    }
+  ];
+
   return {
     needsAttention,
     inProgress,
     completed,
+    messages,
     summary: {
       totalApis: apiRows.length,
       totalRunningSlots,

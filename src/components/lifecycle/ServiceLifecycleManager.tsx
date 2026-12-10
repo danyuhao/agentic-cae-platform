@@ -36,6 +36,7 @@ export const ServiceLifecycleManager: React.FC = () => {
     runSandboxTest,
     setActiveTab,
     setApisSubTab,
+    setDocumentsSubTab,
     setActiveNavId
   } = useApp();
 
@@ -98,19 +99,19 @@ export const ServiceLifecycleManager: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#121316]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
       {/* Top Bar: Git Repo Binding + Agent PR Sync */}
       <div className="px-8 py-4 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-[16px] font-medium text-[#f7f8f8] tracking-tight">
+            <h1 className="text-[16px] font-medium text-[#e5e5ee] tracking-tight">
               微服务与函数检视 · Git Reviews
             </h1>
-            <span className="text-[12px] font-mono text-[#8a8f98] tabular-nums">
+            <span className="text-[12px] font-mono text-[#9a9aa2] tabular-nums">
               {pendingCount} 待检视 · {approvedCount} 已合并
             </span>
           </div>
-          <p className="text-[12px] text-[#8a8f98] mt-0.5">
+          <p className="text-[12px] text-[#9a9aa2] mt-0.5">
             代码在本地 IDE 与 Git 仓开发，数字员工自动同步提交 6-Hook 微服务与函数算子 PR，研发人员在此完成 Diff 检视与准入冻结。
           </p>
         </div>
@@ -119,14 +120,14 @@ export const ServiceLifecycleManager: React.FC = () => {
           <button
             type="button"
             onClick={() => setWorkspaceModalMode('git')}
-            className="px-2.5 py-1.5 rounded-[6px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-[12px] text-[#d0d6e0] flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
+            className="px-2.5 py-1.5 rounded-[6px] bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.06] text-[12px] text-[#e5e5ee] flex items-center gap-2 cursor-pointer transition-colors whitespace-nowrap"
           >
-            <GitBranch className="w-3.5 h-3.5 text-[#8a8f98] shrink-0" />
+            <GitBranch className="w-3.5 h-3.5 text-[#9a9aa2] shrink-0" />
             <span className="font-mono max-w-[200px] truncate">
               {currentWorkspace.gitRepo.repoName.replace(/^git@internal:/, '').replace(/\.git$/, '')}
             </span>
             <span className="text-[#5e636e]">·</span>
-            <span className="font-mono text-[#8a8f98]">{currentWorkspace.gitRepo.branch}</span>
+            <span className="font-mono text-[#9a9aa2]">{currentWorkspace.gitRepo.branch}</span>
           </button>
 
           <button
@@ -143,7 +144,7 @@ export const ServiceLifecycleManager: React.FC = () => {
       {/* Main Split View: PR Queue + Selected PR Review Workbench */}
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Left Queue */}
-        <div className="w-[320px] border-r border-white/[0.06] bg-[#101114]/60 flex flex-col shrink-0 overflow-hidden">
+        <div className="w-[320px] border-r border-white/[0.06] bg-[#13131c]/60 flex flex-col shrink-0 overflow-hidden">
           <div className="p-3 border-b border-white/[0.06] space-y-2.5 shrink-0">
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-[#5e636e] absolute left-2.5 top-1/2 -translate-y-1/2" />
@@ -153,7 +154,7 @@ export const ServiceLifecycleManager: React.FC = () => {
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="搜索 #PR、代码仓或数字员工..."
                 aria-label="搜索 PR 检视队列"
-                className="w-full bg-[#15161a] border border-white/[0.07] rounded-[6px] pl-8 pr-3 py-1.5 text-[12px] text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-white/[0.16]"
+                className="w-full bg-[#191a23] border border-white/[0.07] rounded-[6px] pl-8 pr-3 py-1.5 text-[12px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-white/[0.16]"
               />
             </div>
 
@@ -170,8 +171,8 @@ export const ServiceLifecycleManager: React.FC = () => {
                   onClick={() => setFilter(tab.id)}
                   className={`px-2 py-1 rounded-[5px] transition-colors cursor-pointer whitespace-nowrap ${
                     filter === tab.id
-                      ? 'bg-white/[0.09] text-[#f7f8f8] font-medium'
-                      : 'text-[#8a8f98] hover:text-[#d0d6e0] hover:bg-white/[0.03]'
+                      ? 'bg-white/[0.09] text-[#e5e5ee] font-medium'
+                      : 'text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.035]'
                   }`}
                 >
                   {tab.label}
@@ -199,13 +200,13 @@ export const ServiceLifecycleManager: React.FC = () => {
                     className={`w-full px-4 py-3 text-left transition-colors cursor-pointer ${
                       isSelected
                         ? 'bg-white/[0.06]'
-                        : 'hover:bg-white/[0.03]'
+                        : 'hover:bg-white/[0.035]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <div className="flex items-center gap-2 min-w-0">
                         {renderStatusDot(pr.status)}
-                        <span className="font-mono text-[12px] text-[#8a8f98] tabular-nums">
+                        <span className="font-mono text-[12px] text-[#9a9aa2] tabular-nums">
                           #{pr.prNumber}
                         </span>
                         <span className="text-[11px] font-mono text-[#5e636e]">
@@ -219,7 +220,7 @@ export const ServiceLifecycleManager: React.FC = () => {
 
                     <div
                       className={`text-[13px] leading-snug line-clamp-2 ${
-                        isSelected ? 'text-[#f7f8f8] font-medium' : 'text-[#d0d6e0]'
+                        isSelected ? 'text-[#e5e5ee] font-medium' : 'text-[#e5e5ee]'
                       }`}
                     >
                       {pr.title}
@@ -246,23 +247,23 @@ export const ServiceLifecycleManager: React.FC = () => {
             <div className="px-8 py-5 border-b border-white/[0.06] flex flex-wrap items-start justify-between gap-4 shrink-0">
               <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="flex items-center gap-2.5 flex-wrap text-[12px]">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[#d0d6e0]">
-                    <GitPullRequest className="w-3.5 h-3.5 text-[#8a8f98]" />
+                  <span className="inline-flex items-center gap-1.5 font-mono text-[#e5e5ee]">
+                    <GitPullRequest className="w-3.5 h-3.5 text-[#9a9aa2]" />
                     <span>PR #{selectedPr.prNumber}</span>
                   </span>
                   <span className="text-white/20">·</span>
                   {renderStatusLabel(selectedPr.status)}
                   <span className="text-white/20">·</span>
-                  <span className="font-mono text-[#8a8f98]">
+                  <span className="font-mono text-[#9a9aa2]">
                     {selectedPr.kind === 'microservice' ? '6-Hook 微服务' : 'Inline 函数算子'}
                   </span>
                 </div>
 
-                <h2 className="text-[15px] font-medium text-[#f7f8f8] leading-snug">
+                <h2 className="text-[15px] font-medium text-[#e5e5ee] leading-snug">
                   {selectedPr.title}
                 </h2>
 
-                <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono text-[#8a8f98]">
+                <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono text-[#9a9aa2]">
                   <span>{selectedPr.authorAgent}</span>
                   <span className="text-white/20">·</span>
                   <span className="flex items-center gap-1">
@@ -302,8 +303,9 @@ export const ServiceLifecycleManager: React.FC = () => {
                     type="button"
                     onClick={() => {
                       setApisSubTab('pivot');
-                      setActiveNavId('apis');
-                      setActiveTab('registry');
+                      setDocumentsSubTab('apis');
+                      setActiveNavId('documents');
+                      setActiveTab('documents');
                     }}
                     className="px-3 py-1.5 rounded-[6px] bg-[#27a66b]/15 border border-[#27a66b]/30 text-[#27a66b] hover:bg-[#27a66b]/20 text-[12px] font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap transition-colors"
                   >
@@ -331,8 +333,8 @@ export const ServiceLifecycleManager: React.FC = () => {
                     onClick={() => setDetailTab(tab.id)}
                     className={`py-2.5 border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                       active
-                        ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                        : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                        ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                        : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
                     }`}
                   >
                     <Icon className="w-3.5 h-3.5" />
@@ -347,16 +349,16 @@ export const ServiceLifecycleManager: React.FC = () => {
               {detailTab === 'diff' && (
                 <div className="max-w-[820px] space-y-6">
                   <div className="space-y-1.5">
-                    <div className="text-[12px] font-medium text-[#8a8f98]">
+                    <div className="text-[12px] font-medium text-[#9a9aa2]">
                       数字员工提交说明
                     </div>
-                    <p className="text-[13px] text-[#d0d6e0] leading-relaxed">
+                    <p className="text-[13px] text-[#e5e5ee] leading-relaxed">
                       {selectedPr.summary}
                     </p>
                   </div>
 
                   <div className="border border-white/[0.07] rounded-[8px] overflow-hidden bg-[#0e0f12]">
-                    <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between text-[12px] font-mono text-[#8a8f98]">
+                    <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between text-[12px] font-mono text-[#9a9aa2]">
                       <span>
                         {selectedPr.diffStats.filesChanged} 个文件变更 · commit {selectedPr.commitSha}
                       </span>
@@ -373,7 +375,7 @@ export const ServiceLifecycleManager: React.FC = () => {
                           ? 'text-[#e57373] bg-[#e57373]/[0.07] block px-2 -mx-2'
                           : line.startsWith('@@')
                           ? 'text-[#7c87e6] block'
-                          : 'text-[#8a8f98] block';
+                          : 'text-[#9a9aa2] block';
                         return (
                           <span key={i} className={cls}>
                             {line || ' '}
@@ -391,10 +393,10 @@ export const ServiceLifecycleManager: React.FC = () => {
                     <>
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
-                          <div className="text-[13px] font-medium text-[#f7f8f8]">
+                          <div className="text-[13px] font-medium text-[#e5e5ee]">
                             5 维准入门禁与沙箱验证 ({linkedLifecycle.serviceContract.service})
                           </div>
-                          <div className="text-[12px] text-[#8a8f98] mt-0.5">
+                          <div className="text-[12px] text-[#9a9aa2] mt-0.5">
                             执行环境: {linkedLifecycle.serviceContract.runtime.toUpperCase()} · 宿主节点: {linkedLifecycle.serviceContract.hostRequirement}
                           </div>
                         </div>
@@ -423,11 +425,11 @@ export const ServiceLifecycleManager: React.FC = () => {
                         {linkedLifecycle.validationResults.map(rule => (
                           <div key={rule.ruleId} className="py-3 flex items-start justify-between gap-4">
                             <div className="space-y-0.5 min-w-0">
-                              <div className="text-[13px] text-[#d0d6e0] flex items-center gap-2">
+                              <div className="text-[13px] text-[#e5e5ee] flex items-center gap-2">
                                 <span className="font-mono text-[12px] text-[#5e636e]">{rule.ruleId}</span>
                                 <span>{rule.title}</span>
                               </div>
-                              <div className="text-[12px] text-[#8a8f98] font-mono">
+                              <div className="text-[12px] text-[#9a9aa2] font-mono">
                                 {rule.details}
                               </div>
                             </div>
@@ -456,16 +458,16 @@ export const ServiceLifecycleManager: React.FC = () => {
 
                       <div className="space-y-2">
                         <div className="flex items-center justify-between text-[12px]">
-                          <span className="font-medium text-[#d0d6e0] flex items-center gap-1.5">
-                            <Terminal className="w-3.5 h-3.5 text-[#8a8f98]" />
+                          <span className="font-medium text-[#e5e5ee] flex items-center gap-1.5">
+                            <Terminal className="w-3.5 h-3.5 text-[#9a9aa2]" />
                             <span>沙箱冒烟终端回显</span>
                           </span>
-                          <span className="font-mono text-[#8a8f98]">
+                          <span className="font-mono text-[#9a9aa2]">
                             状态: {linkedLifecycle.sandboxTest.status.toUpperCase()}
                             {linkedLifecycle.sandboxTest.durationSec ? ` (${linkedLifecycle.sandboxTest.durationSec}s)` : ''}
                           </span>
                         </div>
-                        <div className="p-3.5 bg-[#0e0f12] border border-white/[0.06] rounded-[8px] font-mono text-[11px] text-[#8a8f98] space-y-1">
+                        <div className="p-3.5 bg-[#0e0f12] border border-white/[0.06] rounded-[8px] font-mono text-[11px] text-[#9a9aa2] space-y-1">
                           {linkedLifecycle.sandboxTest.logSample?.length ? (
                             linkedLifecycle.sandboxTest.logSample.map((logLine, idx) => (
                               <div key={idx}>{logLine}</div>
@@ -478,20 +480,20 @@ export const ServiceLifecycleManager: React.FC = () => {
                     </>
                   ) : (
                     <div className="space-y-4">
-                      <div className="text-[13px] font-medium text-[#f7f8f8]">
+                      <div className="text-[13px] font-medium text-[#e5e5ee]">
                         代码仓 CI 自动化单测与 Schema 校验
                       </div>
                       <div className="divide-y divide-white/[0.05] border-y border-white/[0.06] text-[13px]">
                         <div className="py-3 flex items-center justify-between">
-                          <span className="text-[#d0d6e0]">静态类型与无状态纯函数签名检查 (mypy / ruff)</span>
+                          <span className="text-[#e5e5ee]">静态类型与无状态纯函数签名检查 (mypy / ruff)</span>
                           <span className="font-mono text-[12px] text-[#27a66b]">PASS</span>
                         </div>
                         <div className="py-3 flex items-center justify-between">
-                          <span className="text-[#d0d6e0]">容器化沙箱集成单测 (pytest · 3/3 cases)</span>
+                          <span className="text-[#e5e5ee]">容器化沙箱集成单测 (pytest · 3/3 cases)</span>
                           <span className="font-mono text-[12px] text-[#27a66b]">PASS</span>
                         </div>
                         <div className="py-3 flex items-center justify-between">
-                          <span className="text-[#d0d6e0]">Zero-License 隔离与只读 Artifact 访问审计</span>
+                          <span className="text-[#e5e5ee]">Zero-License 隔离与只读 Artifact 访问审计</span>
                           <span className="font-mono text-[12px] text-[#27a66b]">PASS</span>
                         </div>
                       </div>
@@ -507,34 +509,34 @@ export const ServiceLifecycleManager: React.FC = () => {
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pb-4 border-b border-white/[0.06] text-[12px] font-mono">
                         <div>
                           <div className="text-[#5e636e] mb-1">Service</div>
-                          <div className="text-[#f7f8f8]">{linkedLifecycle.serviceContract.service}</div>
+                          <div className="text-[#e5e5ee]">{linkedLifecycle.serviceContract.service}</div>
                         </div>
                         <div>
                           <div className="text-[#5e636e] mb-1">Tool Binary</div>
-                          <div className="text-[#d0d6e0]">{linkedLifecycle.serviceContract.tool}</div>
+                          <div className="text-[#e5e5ee]">{linkedLifecycle.serviceContract.tool}</div>
                         </div>
                         <div>
                           <div className="text-[#5e636e] mb-1">Resources</div>
-                          <div className="text-[#d0d6e0]">
+                          <div className="text-[#e5e5ee]">
                             {linkedLifecycle.serviceContract.resources.cpu}C / {linkedLifecycle.serviceContract.resources.mem}
                           </div>
                         </div>
                         <div>
                           <div className="text-[#5e636e] mb-1">License</div>
-                          <div className="text-[#d0d6e0] truncate">{linkedLifecycle.serviceContract.resources.license}</div>
+                          <div className="text-[#e5e5ee] truncate">{linkedLifecycle.serviceContract.resources.license}</div>
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <div className="text-[12px] font-medium text-[#8a8f98] flex items-center gap-1.5">
+                        <div className="text-[12px] font-medium text-[#9a9aa2] flex items-center gap-1.5">
                           <Server className="w-3.5 h-3.5" />
                           <span>6 大标准生命周期钩子 (§4.1)</span>
                         </div>
                         <div className="divide-y divide-white/[0.05] border-y border-white/[0.06] font-mono text-[12px]">
                           {Object.entries(linkedLifecycle.serviceContract.lifecycle).map(([hook, route]) => (
                             <div key={hook} className="py-2 flex items-center justify-between">
-                              <span className="text-[#8a8f98]">{hook}</span>
-                              <span className="text-[#d0d6e0]">{route}</span>
+                              <span className="text-[#9a9aa2]">{hook}</span>
+                              <span className="text-[#e5e5ee]">{route}</span>
                             </div>
                           ))}
                         </div>
@@ -559,7 +561,7 @@ export const ServiceLifecycleManager: React.FC = () => {
                     </>
                   ) : (
                     <div className="space-y-4">
-                      <div className="text-[13px] text-[#d0d6e0]">
+                      <div className="text-[13px] text-[#e5e5ee]">
                         该 PR 属于无状态内联函数算子，由数字员工从代码仓同步注册进 APIs → 函数算子清单，无需独立 6-Hook 宿主机生命周期。
                       </div>
                       <button

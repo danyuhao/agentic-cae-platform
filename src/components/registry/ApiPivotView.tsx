@@ -145,16 +145,16 @@ export const ApiPivotView: React.FC = () => {
               setTestResult(null);
             }}
             className={`w-full px-3 -mx-3 py-3 rounded-[7px] flex items-center justify-between gap-4 text-left transition-colors cursor-pointer group ${
-              isSelected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.03]'
+              isSelected ? 'bg-white/[0.06]' : 'hover:bg-white/[0.035]'
             }`}
           >
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className={`text-[14px] truncate transition-colors ${
+                  className={`text-[15px] truncate transition-colors ${
                     isSelected
-                      ? 'text-[#f7f8f8] font-medium'
-                      : 'text-[#d0d6e0] group-hover:text-[#f7f8f8]'
+                      ? 'text-[#e5e5ee] font-medium'
+                      : 'text-[#e5e5ee] group-hover:text-[#e5e5ee]'
                   }`}
                 >
                   {row.name}
@@ -169,12 +169,12 @@ export const ApiPivotView: React.FC = () => {
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
-              <div className="font-mono text-[12px] tabular-nums text-[#8a8f98] whitespace-nowrap flex items-center gap-2">
+              <div className="font-mono text-[12px] tabular-nums text-[#9a9aa2] whitespace-nowrap flex items-center gap-2">
                 <span>{row.kind === 'workflow' ? 'Workflow POST' : 'Service 6-Hook'}</span>
                 <span className="text-[#5e636e]">·</span>
                 <span>{row.serviceDependencies.length} 契约</span>
               </div>
-              <ChevronRight className="w-3.5 h-3.5 text-[#5e636e] group-hover:text-[#d0d6e0] transition-colors" />
+              <ChevronRight className="w-3.5 h-3.5 text-[#5e636e] group-hover:text-[#e5e5ee] transition-colors" />
             </div>
           </button>
         );
@@ -183,7 +183,7 @@ export const ApiPivotView: React.FC = () => {
   );
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-[#121316]">
+    <div className="flex-1 min-h-0 overflow-y-auto bg-[#13131c]">
       <div className="max-w-[1040px] mx-auto px-8 lg:px-14 py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
         {/* Left/Center Main Calm Workspace */}
         <div className="lg:col-span-8 min-w-0 space-y-9">
@@ -193,11 +193,11 @@ export const ApiPivotView: React.FC = () => {
               <div className="w-7 h-7 rounded-[7px] bg-[#5e6ad2] flex items-center justify-center text-white shrink-0">
                 <FolderKanban className="w-4 h-4" />
               </div>
-              <h1 className="text-[22px] font-medium text-[#f7f8f8] tracking-tight">
+              <h1 className="text-[22px] font-medium text-[#e5e5ee] tracking-tight">
                 APIs
               </h1>
             </div>
-            <p className="text-[14px] text-[#8a8f98] mt-2 leading-relaxed">
+            <p className="text-[15px] text-[#9a9aa2] mt-2 leading-relaxed">
               静态接口契约与 Schema 参考文档，供外部应用、自动化仿真流与数字员工按标准契约无头接入。
             </p>
           </div>
@@ -210,8 +210,8 @@ export const ApiPivotView: React.FC = () => {
                 onClick={() => setPivotDimension('api')}
                 className={`transition-colors cursor-pointer whitespace-nowrap ${
                   pivotDimension === 'api'
-                    ? 'text-[#f7f8f8] font-medium'
-                    : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+                    ? 'text-[#e5e5ee] font-medium'
+                    : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 能力接口
@@ -221,8 +221,8 @@ export const ApiPivotView: React.FC = () => {
                 onClick={() => setPivotDimension('host')}
                 className={`transition-colors cursor-pointer whitespace-nowrap ${
                   pivotDimension === 'host'
-                    ? 'text-[#f7f8f8] font-medium'
-                    : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+                    ? 'text-[#e5e5ee] font-medium'
+                    : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 宿主机反查
@@ -241,8 +241,8 @@ export const ApiPivotView: React.FC = () => {
                       onClick={() => setKindFilter(f.id as any)}
                       className={`transition-colors cursor-pointer whitespace-nowrap ${
                         kindFilter === f.id
-                          ? 'text-[#f7f8f8]'
-                          : 'text-[#5e636e] hover:text-[#8a8f98]'
+                          ? 'text-[#e5e5ee]'
+                          : 'text-[#5e636e] hover:text-[#9a9aa2]'
                       }`}
                     >
                       {f.label}
@@ -260,7 +260,7 @@ export const ApiPivotView: React.FC = () => {
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="搜索接口或主机..."
-                className="w-40 pl-7 pr-2 py-1 bg-transparent hover:bg-white/[0.03] focus:bg-white/[0.04] rounded-[6px] text-[13px] text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none transition-colors"
+                className="w-40 pl-7 pr-2 py-1 bg-transparent hover:bg-white/[0.035] focus:bg-white/[0.04] rounded-[6px] text-[13px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none transition-colors"
               />
             </div>
           </div>
@@ -272,10 +272,10 @@ export const ApiPivotView: React.FC = () => {
                 <section aria-label="工作流一条龙 API">
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div>
-                      <h2 className="text-[15px] font-medium text-[#f7f8f8]">
+                      <h2 className="text-[15px] font-medium text-[#e5e5ee]">
                         工作流一条龙 API
                       </h2>
-                      <p className="text-[13px] text-[#8a8f98] mt-0.5">
+                      <p className="text-[13px] text-[#9a9aa2] mt-0.5">
                         冻结发布的多物理场编排接口，自动调度异构求解器与 Temporal 作业队列。
                       </p>
                     </div>
@@ -284,7 +284,7 @@ export const ApiPivotView: React.FC = () => {
                       onClick={() => setApisSubTab('workflows')}
                       title="前往工作流 API 调试台"
                       aria-label="前往工作流 API 调试台"
-                      className="w-7 h-7 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] flex items-center justify-center text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer shrink-0"
+                      className="w-7 h-7 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] flex items-center justify-center text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
@@ -298,10 +298,10 @@ export const ApiPivotView: React.FC = () => {
                 <section aria-label="原子微服务 API">
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div>
-                      <h2 className="text-[15px] font-medium text-[#f7f8f8]">
+                      <h2 className="text-[15px] font-medium text-[#e5e5ee]">
                         原子微服务 API
                       </h2>
-                      <p className="text-[13px] text-[#8a8f98] mt-0.5">
+                      <p className="text-[13px] text-[#9a9aa2] mt-0.5">
                         6-Hook 标准化求解器微服务契约，供工作流编排节点与数字员工按需复用。
                       </p>
                     </div>
@@ -310,7 +310,7 @@ export const ApiPivotView: React.FC = () => {
                       onClick={() => setApisSubTab('tools')}
                       title="前往微服务 6-Hook 契约清单"
                       aria-label="前往微服务 6-Hook 契约清单"
-                      className="w-7 h-7 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] flex items-center justify-center text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer shrink-0"
+                      className="w-7 h-7 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] flex items-center justify-center text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer shrink-0"
                     >
                       <Layers className="w-3.5 h-3.5" />
                     </button>
@@ -324,10 +324,10 @@ export const ApiPivotView: React.FC = () => {
                 <section aria-label="算子函数 API (设计中)">
                   <div className="flex items-start justify-between gap-4 mb-3">
                     <div>
-                      <h2 className="text-[15px] font-medium text-[#f7f8f8]">
-                        算子函数 API <span className="text-[#8a8f98] font-normal">· 设计中</span>
+                      <h2 className="text-[15px] font-medium text-[#e5e5ee]">
+                        算子函数 API <span className="text-[#9a9aa2] font-normal">· 设计中</span>
                       </h2>
-                      <p className="text-[13px] text-[#8a8f98] mt-0.5">
+                      <p className="text-[13px] text-[#9a9aa2] mt-0.5">
                         无状态轻量化科学计算函数（网格插值、收敛判据），无需独立宿主机与 License。
                       </p>
                     </div>
@@ -336,7 +336,7 @@ export const ApiPivotView: React.FC = () => {
                       onClick={() => setApisSubTab('functions')}
                       title="查看函数 API 设计详情"
                       aria-label="查看函数 API 设计详情"
-                      className="w-7 h-7 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] flex items-center justify-center text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer shrink-0"
+                      className="w-7 h-7 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.08] flex items-center justify-center text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer shrink-0"
                     >
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
@@ -364,17 +364,17 @@ export const ApiPivotView: React.FC = () => {
                         key={fn.name}
                         type="button"
                         onClick={() => setApisSubTab('functions')}
-                        className="w-full px-3 -mx-3 py-2.5 rounded-[7px] hover:bg-white/[0.03] flex items-center justify-between gap-4 text-left transition-colors cursor-pointer group"
+                        className="w-full px-3 -mx-3 py-2.5 rounded-[7px] hover:bg-white/[0.035] flex items-center justify-between gap-4 text-left transition-colors cursor-pointer group"
                       >
                         <div className="min-w-0">
-                          <div className="font-mono text-[13px] text-[#d0d6e0] group-hover:text-[#f7f8f8] truncate">
+                          <div className="font-mono text-[13px] text-[#e5e5ee] group-hover:text-[#e5e5ee] truncate">
                             {fn.name}
                           </div>
                           <div className="text-[12px] text-[#5e636e] truncate mt-0.5">
                             {fn.desc}
                           </div>
                         </div>
-                        <span className="font-mono text-[12px] text-[#8a8f98] shrink-0">
+                        <span className="font-mono text-[12px] text-[#9a9aa2] shrink-0">
                           {fn.stage}
                         </span>
                       </button>
@@ -392,8 +392,8 @@ export const ApiPivotView: React.FC = () => {
           ) : (
             <section aria-label="按宿主机透视" className="space-y-3">
               <div>
-                <h2 className="text-[15px] font-medium text-[#f7f8f8]">宿主机挂载能力反查</h2>
-                <p className="text-[13px] text-[#8a8f98] mt-0.5">
+                <h2 className="text-[15px] font-medium text-[#e5e5ee]">宿主机挂载能力反查</h2>
+                <p className="text-[13px] text-[#9a9aa2] mt-0.5">
                   查看每台计算主机当前承载的 API 列表、独占策略与实时资源余量。
                 </p>
               </div>
@@ -405,8 +405,8 @@ export const ApiPivotView: React.FC = () => {
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-[14px] font-medium text-[#f7f8f8]">{hr.hostId}</span>
-                        <span className="font-mono text-[12px] text-[#8a8f98]">
+                        <span className="text-[15px] font-medium text-[#e5e5ee]">{hr.hostId}</span>
+                        <span className="font-mono text-[12px] text-[#9a9aa2]">
                           {hr.os} · {hr.runtimeConcurrency}
                         </span>
                       </div>
@@ -415,7 +415,7 @@ export const ApiPivotView: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 shrink-0 font-mono text-[12px] tabular-nums text-[#8a8f98]">
+                    <div className="flex items-center gap-4 shrink-0 font-mono text-[12px] tabular-nums text-[#9a9aa2]">
                       <span>
                         {hr.cpuUsed}/{hr.cpuTotal}C · {hr.availableTokens}/{hr.totalTokens} Token
                       </span>
@@ -424,9 +424,9 @@ export const ApiPivotView: React.FC = () => {
                         onClick={() => {
                           setCapacitySubTab('resources');
                           setActiveTab('capacity');
-                          setActiveNavId('ops-tasks');
+                          setActiveNavId('ops-capacity');
                         }}
-                        className="text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                        className="text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer"
                       >
                         任务与主机 →
                       </button>
@@ -443,50 +443,50 @@ export const ApiPivotView: React.FC = () => {
           {!inspectedApi ? (
             <>
               <div>
-                <h3 className="text-[12px] font-medium text-[#8a8f98] mb-2.5">
+                <h3 className="text-[12px] font-medium text-[#9a9aa2] mb-2.5">
                   接口目录文档 Specs
                 </h3>
-                <div className="space-y-1.5 text-[13px] font-mono tabular-nums text-[#d0d6e0]">
+                <div className="space-y-1.5 text-[13px] font-mono tabular-nums text-[#e5e5ee]">
                   <div>
                     {globalSummary.workflowCount} 工作流契约 · {globalSummary.serviceCount} 微服务契约
                   </div>
-                  <div className="text-[#8a8f98]">
+                  <div className="text-[#9a9aa2]">
                     {globalSummary.inlineActiveCount}+{globalSummary.functionsInDesignCount} 算子函数 · Registry 已冻结
                   </div>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-[12px] font-medium text-[#8a8f98] mb-2.5">
+                <h3 className="text-[12px] font-medium text-[#9a9aa2] mb-2.5">
                   调用方 Consumers
                 </h3>
                 <div className="flex items-center gap-2.5">
                   <div
                     title="外部 WebApp / 业务客户端 (Headless API Consumer)"
-                    className="w-6 h-6 rounded-full bg-[#3b82f6] text-[10px] font-medium text-white flex items-center justify-center"
+                    className="w-6 h-6 rounded-full bg-[#3b82f6] text-[11px] font-medium text-white flex items-center justify-center"
                   >
                     App
                   </div>
                   <div
                     title="数字员工 Agent (LangGraph MCP / Tool Caller)"
-                    className="w-6 h-6 rounded-full bg-[#5e6ad2] text-[10px] font-medium text-white flex items-center justify-center"
+                    className="w-6 h-6 rounded-full bg-[#5e6ad2] text-[11px] font-medium text-white flex items-center justify-center"
                   >
                     Ag
                   </div>
                   <div
                     title="自动化仿真工作流调测引擎"
-                    className="w-6 h-6 rounded-full bg-white/[0.12] text-[10px] font-medium text-[#d0d6e0] flex items-center justify-center"
+                    className="w-6 h-6 rounded-full bg-white/[0.12] text-[11px] font-medium text-[#e5e5ee] flex items-center justify-center"
                   >
                     Sim
                   </div>
-                  <span className="text-[12px] text-[#8a8f98]">
+                  <span className="text-[12px] text-[#9a9aa2]">
                     免界面调用
                   </span>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-[12px] font-medium text-[#8a8f98] mb-2">
+                <h3 className="text-[12px] font-medium text-[#9a9aa2] mb-2">
                   前往 Go to
                 </h3>
                 <div className="space-y-0.5 text-[13px]">
@@ -495,9 +495,9 @@ export const ApiPivotView: React.FC = () => {
                     onClick={() =>
                       setPivotDimension(prev => (prev === 'api' ? 'host' : 'api'))
                     }
-                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                   >
-                    <Server className="w-4 h-4 text-[#8a8f98]" strokeWidth={1.6} />
+                    <Server className="w-4 h-4 text-[#9a9aa2]" strokeWidth={1.6} />
                     <span>
                       {pivotDimension === 'api' ? '按宿主机槽位反查' : '返回 APIs 列表'}
                     </span>
@@ -505,17 +505,17 @@ export const ApiPivotView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setApisSubTab('workflows')}
-                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                   >
-                    <Terminal className="w-4 h-4 text-[#8a8f98]" strokeWidth={1.6} />
+                    <Terminal className="w-4 h-4 text-[#9a9aa2]" strokeWidth={1.6} />
                     <span>工作流 API 试调台</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setApisSubTab('tools')}
-                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                   >
-                    <Layers className="w-4 h-4 text-[#8a8f98]" strokeWidth={1.6} />
+                    <Layers className="w-4 h-4 text-[#9a9aa2]" strokeWidth={1.6} />
                     <span>微服务 6-Hook 契约</span>
                   </button>
                   <button
@@ -524,9 +524,9 @@ export const ApiPivotView: React.FC = () => {
                       setActiveTab('service-lifecycle');
                       setActiveNavId('service-lifecycle');
                     }}
-                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                   >
-                    <PackageCheck className="w-4 h-4 text-[#8a8f98]" strokeWidth={1.6} />
+                    <PackageCheck className="w-4 h-4 text-[#9a9aa2]" strokeWidth={1.6} />
                     <span>代码检视 Reviews</span>
                   </button>
                   <button
@@ -534,22 +534,22 @@ export const ApiPivotView: React.FC = () => {
                     onClick={() => {
                       setCapacitySubTab('tasks');
                       setActiveTab('capacity');
-                      setActiveNavId('ops-tasks');
+                      setActiveNavId('ops-capacity');
                     }}
-                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                   >
-                    <Wrench className="w-4 h-4 text-[#8a8f98]" strokeWidth={1.6} />
+                    <Wrench className="w-4 h-4 text-[#9a9aa2]" strokeWidth={1.6} />
                     <span>视图 · 任务视图</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       setActiveTab('mesh-security');
-                      setActiveNavId('ops-audit');
+                      setActiveNavId('ops-mesh');
                     }}
-                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                    className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                   >
-                    <ServerCog className="w-4 h-4 text-[#8a8f98]" strokeWidth={1.6} />
+                    <ServerCog className="w-4 h-4 text-[#9a9aa2]" strokeWidth={1.6} />
                     <span>视图 · 审计视图</span>
                   </button>
                 </div>
@@ -565,7 +565,7 @@ export const ApiPivotView: React.FC = () => {
                     setInspectedApiId(null);
                     setTestResult(null);
                   }}
-                  className="text-[#8a8f98] hover:text-[#f7f8f8] flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="text-[#9a9aa2] hover:text-[#e5e5ee] flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>返回概览</span>
@@ -576,8 +576,8 @@ export const ApiPivotView: React.FC = () => {
               </div>
 
               <div>
-                <h3 className="text-[15px] font-medium text-[#f7f8f8]">{inspectedApi.name}</h3>
-                <p className="font-mono text-[12px] text-[#8a8f98] break-all mt-1">
+                <h3 className="text-[15px] font-medium text-[#e5e5ee]">{inspectedApi.name}</h3>
+                <p className="font-mono text-[12px] text-[#9a9aa2] break-all mt-1">
                   {inspectedApi.endpoint}
                 </p>
               </div>
@@ -594,8 +594,8 @@ export const ApiPivotView: React.FC = () => {
                     onClick={() => setInspectorTab(tab.id as any)}
                     className={`pb-2 border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
                       inspectorTab === tab.id
-                        ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                        : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                        ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                        : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
                     }`}
                   >
                     {tab.label}
@@ -605,7 +605,7 @@ export const ApiPivotView: React.FC = () => {
 
               {inspectorTab === 'slots' && (
                 <div className="space-y-4">
-                  <div className="font-mono text-[12px] tabular-nums text-[#8a8f98]">
+                  <div className="font-mono text-[12px] tabular-nums text-[#9a9aa2]">
                     {inspectedApi.runningCount} 运行 · {inspectedApi.idleCount} 空闲 ·{' '}
                     {inspectedApi.coldCount + inspectedApi.queuedCount} 休眠/排队
                   </div>
@@ -613,7 +613,7 @@ export const ApiPivotView: React.FC = () => {
                     {inspectedApi.slots.map(slot => (
                       <div key={slot.slotId} className="py-2.5 space-y-1 text-[12px]">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[#d0d6e0] truncate">{slot.hostName}</span>
+                          <span className="font-mono text-[#e5e5ee] truncate">{slot.hostName}</span>
                           <span
                             className={`font-mono text-[11px] shrink-0 ${
                               slot.state === 'running'
@@ -622,13 +622,13 @@ export const ApiPivotView: React.FC = () => {
                                 ? 'text-[#27a66b]'
                                 : slot.state === 'queued'
                                 ? 'text-[#e59325]'
-                                : 'text-[#8a8f98]'
+                                : 'text-[#9a9aa2]'
                             }`}
                           >
                             {slot.state.toUpperCase()}
                           </span>
                         </div>
-                        <div className="text-[11px] text-[#8a8f98] leading-relaxed">
+                        <div className="text-[11px] text-[#9a9aa2] leading-relaxed">
                           {slot.moduleName ? `${slot.moduleName} — ` : ''}
                           {slot.note}
                         </div>
@@ -643,7 +643,7 @@ export const ApiPivotView: React.FC = () => {
                         setActiveTab('workflows');
                         setActiveNavId('workflows');
                       }}
-                      className="text-[12px] text-[#8a8f98] hover:text-[#f7f8f8] flex items-center gap-1.5 cursor-pointer"
+                      className="text-[12px] text-[#9a9aa2] hover:text-[#e5e5ee] flex items-center gap-1.5 cursor-pointer"
                     >
                       <GitBranch className="w-3.5 h-3.5" />
                       <span>在仿真编排流中调试</span>
@@ -654,7 +654,7 @@ export const ApiPivotView: React.FC = () => {
 
               {inspectorTab === 'test' && (
                 <div className="space-y-3 text-[12px]">
-                  <div className="text-[#8a8f98]">
+                  <div className="text-[#9a9aa2]">
                     依赖契约：{inspectedApi.serviceDependencies.join(' · ')}
                   </div>
                   <button
@@ -667,7 +667,7 @@ export const ApiPivotView: React.FC = () => {
                     <span>{testRunning ? '经由 PEP 路由试调中...' : '发起无头试调请求 (POST)'}</span>
                   </button>
                   {testResult && (
-                    <pre className="p-3 bg-[#0e0f11] border border-white/[0.06] rounded-[6px] font-mono text-[11px] text-[#27a66b] whitespace-pre-wrap break-all leading-relaxed">
+                    <pre className="p-3 bg-[#13131c] border border-white/[0.06] rounded-[6px] font-mono text-[11px] text-[#27a66b] whitespace-pre-wrap break-all leading-relaxed">
                       {JSON.stringify(testResult, null, 2)}
                     </pre>
                   )}
@@ -676,7 +676,7 @@ export const ApiPivotView: React.FC = () => {
 
               {inspectorTab === 'audit' && (
                 <div className="space-y-2 text-[12px]">
-                  <div className="flex items-center gap-1.5 text-[#8a8f98]">
+                  <div className="flex items-center gap-1.5 text-[#9a9aa2]">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#27a66b]" />
                     <span>最近 PEP 鉴权流水</span>
                   </div>
@@ -689,8 +689,8 @@ export const ApiPivotView: React.FC = () => {
                           </span>
                           <span className="text-[#5e636e]">{log.timestamp}</span>
                         </div>
-                        <div className="font-mono text-[11px] text-[#d0d6e0] truncate">{log.action}</div>
-                        <div className="text-[11px] text-[#8a8f98] line-clamp-2">{log.details}</div>
+                        <div className="font-mono text-[11px] text-[#e5e5ee] truncate">{log.action}</div>
+                        <div className="text-[11px] text-[#9a9aa2] line-clamp-2">{log.details}</div>
                       </div>
                     ))}
                   </div>

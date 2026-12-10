@@ -89,7 +89,7 @@ export const WorkflowStudio: React.FC = () => {
       {/* Edge-to-Edge Toolbar */}
       <div className="px-6 py-2.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[14px] font-medium text-[#f4f5f7] tracking-tight truncate">
+          <span className="text-[15px] font-medium text-[#e5e5ee] tracking-tight truncate">
             {selectedWorkflow.name}
           </span>
           <span className="text-white/20" aria-hidden="true">·</span>
@@ -103,7 +103,7 @@ export const WorkflowStudio: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <div className="flex p-0.5 bg-[#0e0f11] border border-white/[0.06] rounded-md text-xs">
+          <div className="flex p-0.5 bg-[#13131c] border border-white/[0.06] rounded-md text-xs">
             <button
               onClick={() => setEditorMode('canvas')}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded transition-colors cursor-pointer whitespace-nowrap ${
@@ -139,7 +139,7 @@ export const WorkflowStudio: React.FC = () => {
       </div>
 
       {/* Flat Hairline Module + Workspace Database Context Strip */}
-      <div className="px-6 py-2 border-b border-white/[0.06] bg-[#111216]/50 flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="px-6 py-2 border-b border-white/[0.06] bg-[#13131c]/50 flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex flex-wrap items-center gap-3 min-w-0">
           {workspaceWorkflows.length > 1 && (
             <>
@@ -152,16 +152,16 @@ export const WorkflowStudio: React.FC = () => {
                     const wf = workspaceWorkflows.find(w => w.id === e.target.value);
                     if (wf) setSelectedWorkflow(wf);
                   }}
-                  className="bg-transparent hover:bg-white/[0.04] border border-white/[0.07] rounded px-2 py-0.5 text-xs text-white/85 focus:outline-none cursor-pointer transition-colors max-w-[180px] truncate"
+                  className="bg-transparent hover:bg-white/[0.035] border border-white/[0.07] rounded px-2 py-0.5 text-xs text-white/85 focus:outline-none cursor-pointer transition-colors max-w-[180px] truncate"
                 >
                   {workspaceWorkflows.map(wf => (
-                    <option key={wf.id} value={wf.id} className="bg-[#16171b] text-white">
+                    <option key={wf.id} value={wf.id} className="bg-[#191a23] text-white">
                       {wf.name.split(' (')[0]}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="h-3 w-px bg-white/[0.08]" />
+              <div className="h-3 w-px bg-white/[0.075]" />
             </>
           )}
 
@@ -171,17 +171,17 @@ export const WorkflowStudio: React.FC = () => {
               aria-label="切换工程模组"
               value={selectedModule.id}
               onChange={e => setSelectedModuleId(e.target.value)}
-              className="bg-transparent hover:bg-white/[0.04] border border-white/[0.07] rounded px-2 py-0.5 text-xs text-white/85 focus:outline-none cursor-pointer transition-colors max-w-[210px] truncate"
+              className="bg-transparent hover:bg-white/[0.035] border border-white/[0.07] rounded px-2 py-0.5 text-xs text-white/85 focus:outline-none cursor-pointer transition-colors max-w-[210px] truncate"
             >
               {workspaceModules.map(mod => (
-                <option key={mod.id} value={mod.id} className="bg-[#16171b] text-white">
+                <option key={mod.id} value={mod.id} className="bg-[#191a23] text-white">
                   {mod.name} ({mod.id})
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="h-3 w-px bg-white/[0.08] hidden lg:block" />
+          <div className="h-3 w-px bg-white/[0.075] hidden lg:block" />
 
           <div className="hidden xl:flex items-center gap-3 text-[11px] font-mono tabular-nums text-white/45">
             {Object.entries(selectedModule.boundaryConditions).slice(0, 2).map(([key, item]) => (
@@ -202,7 +202,7 @@ export const WorkflowStudio: React.FC = () => {
           >
             <Database className="w-3.5 h-3.5 text-[#7c87e6]" />
             <span className="max-w-[170px] truncate">{currentWorkspace.dataSource.label}</span>
-            <span className="text-[10px] font-mono text-white/40 hidden md:inline">
+            <span className="text-[11px] font-mono text-white/40 hidden md:inline">
               · {currentWorkspace.dataSource.schemaNamespace}
             </span>
           </button>
@@ -311,10 +311,10 @@ export const WorkflowStudio: React.FC = () => {
                         onClick={() => setSelectedNodeId(node.id)}
                         className={`w-52 rounded-xl p-3.5 cursor-pointer transition-colors relative select-none border ${
                           isSelected
-                            ? 'bg-[#1b1d24] border-[#5e6ad2]/80'
+                            ? 'bg-[#191a23] border-[#5e6ad2]/80'
                             : isActiveExecuting
                             ? 'bg-[#1a1b20] border-[#e59325]/60'
-                            : 'bg-[#131417] hover:bg-[#191a20] border-white/[0.06] hover:border-white/[0.12]'
+                            : 'bg-[#13131c] hover:bg-[#191a20] border-white/[0.06] hover:border-white/[0.12]'
                         }`}
                       >
                         <div className="flex items-center justify-between mb-2">
@@ -331,13 +331,13 @@ export const WorkflowStudio: React.FC = () => {
                             </span>
                           </div>
 
-                          <span className="text-[10px] font-mono text-white/35">
+                          <span className="text-[11px] font-mono text-white/35">
                             {node.tier}
                           </span>
                         </div>
 
                         <div className="mb-3">
-                          <div className="text-[13px] font-medium text-[#f4f5f7] tracking-tight flex items-center gap-1.5">
+                          <div className="text-[13px] font-medium text-[#e5e5ee] tracking-tight flex items-center gap-1.5">
                             <NodeIcon className="w-3.5 h-3.5 text-white/55 shrink-0" />
                             <span className="truncate">{node.label}</span>
                           </div>
@@ -347,7 +347,7 @@ export const WorkflowStudio: React.FC = () => {
                         </div>
 
                         <div className="space-y-1.5 text-[11px] mb-2">
-                          <div className="flex justify-between items-center text-[10px] font-mono">
+                          <div className="flex justify-between items-center text-[11px] font-mono">
                             <span className="text-white/40">状态</span>
                             <span
                               className={
@@ -364,14 +364,14 @@ export const WorkflowStudio: React.FC = () => {
 
                           <div className="w-full h-1 bg-white/[0.06] rounded-full overflow-hidden">
                             <div
-                              className={`h-full transition-all duration-300 ${
+                              className={`h-full transition-all duration-[350ms] ${
                                 node.status === 'completed' ? 'bg-[#27a66b]' : 'bg-[#5e6ad2]'
                               }`}
                               style={{ width: `${node.progress || 0}%` }}
                             />
                           </div>
 
-                          <div className="flex justify-between text-[10px] text-white/40 font-mono tabular-nums">
+                          <div className="flex justify-between text-[11px] text-white/40 font-mono tabular-nums">
                             <span>{node.progress || 0}%</span>
                             {node.currentIteration && (
                               <span>步长 {node.currentIteration}/{node.maxIterations}</span>
@@ -381,7 +381,7 @@ export const WorkflowStudio: React.FC = () => {
 
                         {node.artifactRef && (
                           <div className="mt-2.5 pt-2 border-t border-white/[0.06] flex items-center justify-between gap-2">
-                            <span className="text-[10px] text-white/40 font-mono truncate">
+                            <span className="text-[11px] text-white/40 font-mono truncate">
                               {node.artifactRef}
                             </span>
                             <button
@@ -401,7 +401,7 @@ export const WorkflowStudio: React.FC = () => {
 
                       {index < selectedWorkflow.nodes.length - 1 && (
                         <div className="flex flex-col items-center justify-center px-0.5">
-                          <span className="text-[10px] font-mono text-white/40 whitespace-nowrap mb-1">
+                          <span className="text-[11px] font-mono text-white/40 whitespace-nowrap mb-1">
                             {edgeAfter?.label || '数据管道'}
                           </span>
                           <div className="flex items-center">
@@ -433,7 +433,7 @@ export const WorkflowStudio: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="flex-1 flex flex-col p-5 bg-[#101115] font-mono text-xs overflow-hidden">
+            <div className="flex-1 flex flex-col p-5 bg-[#13131c] font-mono text-xs overflow-hidden">
               <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] text-white/50 mb-3">
                 <span className="flex items-center gap-2">
                   <FileText className="w-3.5 h-3.5 text-white/50" />
@@ -445,20 +445,20 @@ export const WorkflowStudio: React.FC = () => {
                 value={selectedWorkflow.rawYaml}
                 onChange={e => setSelectedWorkflow({ ...selectedWorkflow, rawYaml: e.target.value })}
                 spellCheck={false}
-                className="flex-1 w-full bg-[#0e0f11] border border-white/[0.06] rounded-lg p-4 text-white/85 font-mono text-xs leading-relaxed resize-none focus:outline-none focus:border-[#5e6ad2]/60"
+                className="flex-1 w-full bg-[#13131c] border border-white/[0.06] rounded-lg p-4 text-white/85 font-mono text-xs leading-relaxed resize-none focus:outline-none focus:border-[#5e6ad2]/60"
               />
             </div>
           )}
         </div>
 
         {/* Right nTop-Style Flat Inspector Rail (Tabbed to cut simultaneous density) */}
-        <div className="w-[310px] border-l border-white/[0.06] bg-[#111216] flex flex-col justify-between shrink-0 overflow-hidden">
+        <div className="w-[310px] border-l border-white/[0.06] bg-[#13131c] flex flex-col justify-between shrink-0 overflow-hidden">
           <div className="px-4 py-3 border-b border-white/[0.06] shrink-0">
             <div className="flex items-center justify-between text-[11px] text-white/40 mb-1">
               <span>节点检查器</span>
               <span className="font-mono">{selectedNode.tier}</span>
             </div>
-            <h3 className="text-[13px] font-medium text-[#f4f5f7] truncate">
+            <h3 className="text-[13px] font-medium text-[#e5e5ee] truncate">
               {selectedNode.label}
             </h3>
             <p className="text-[11px] text-white/45 font-mono mt-0.5 truncate">
@@ -586,7 +586,7 @@ export const WorkflowStudio: React.FC = () => {
                   </span>
                   <span className="font-mono text-white/35">Mock Stream</span>
                 </div>
-                <div className="p-3 bg-[#0e0f11] border border-white/[0.06] rounded-md font-mono text-[10.5px] text-white/70 space-y-1.5 leading-relaxed">
+                <div className="p-3 bg-[#13131c] border border-white/[0.06] rounded-md font-mono text-[10.5px] text-white/70 space-y-1.5 leading-relaxed">
                   {selectedNode.executionLogs && selectedNode.executionLogs.length > 0 ? (
                     selectedNode.executionLogs.map((log, idx) => (
                       <div key={idx} className="border-b border-white/[0.04] pb-1 last:border-b-0">
@@ -627,10 +627,10 @@ export const WorkflowStudio: React.FC = () => {
       {/* Module Selection & Boundary Modal (Linear style) */}
       {showModuleModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#16171b] border border-white/[0.08] rounded-xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+          <div className="bg-[#191a23] border border-white/[0.08] rounded-xl w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
             <div className="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
               <div>
-                <h3 className="text-sm font-medium text-white">
+                <h3 className="text-[15px] font-medium text-white">
                   工程模组选择与工况边界配置
                 </h3>
                 <p className="text-xs text-white/45 mt-0.5">
@@ -663,8 +663,8 @@ export const WorkflowStudio: React.FC = () => {
                         onClick={() => setSelectedModuleId(mod.id)}
                         className={`p-3.5 rounded-lg border cursor-pointer transition-colors ${
                           isSelected
-                            ? 'bg-[#1b1d24] border-[#5e6ad2]/80'
-                            : 'bg-[#131417] border-white/[0.06] hover:border-white/[0.12]'
+                            ? 'bg-[#191a23] border-[#5e6ad2]/80'
+                            : 'bg-[#13131c] border-white/[0.06] hover:border-white/[0.12]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -694,7 +694,7 @@ export const WorkflowStudio: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 bg-[#131417] rounded-lg border border-white/[0.06] space-y-3">
+              <div className="p-4 bg-[#13131c] rounded-lg border border-white/[0.06] space-y-3">
                 <div className="flex items-center justify-between border-b border-white/[0.05] pb-2">
                   <span className="font-medium text-white/85">
                     模组资产概览 · {selectedModule.name}
@@ -705,15 +705,15 @@ export const WorkflowStudio: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
-                  <div className="p-2.5 bg-[#0e0f11] rounded-md border border-white/[0.05] space-y-1">
+                  <div className="p-2.5 bg-[#13131c] rounded-md border border-white/[0.05] space-y-1">
                     <span className="text-white/45 block">CAD 几何资产</span>
                     <p className="font-mono text-white/85 truncate">{selectedModule.geometryAsset.uri}</p>
-                    <p className="text-white/40 text-[10px]">{selectedModule.geometryAsset.description}</p>
+                    <p className="text-white/40 text-[11px]">{selectedModule.geometryAsset.description}</p>
                   </div>
-                  <div className="p-2.5 bg-[#0e0f11] rounded-md border border-white/[0.05] space-y-1">
+                  <div className="p-2.5 bg-[#13131c] rounded-md border border-white/[0.05] space-y-1">
                     <span className="text-white/45 block">有限元网格</span>
                     <p className="font-mono text-white/85">{selectedModule.meshAsset.elementCount}</p>
-                    <p className="text-white/40 text-[10px]">{selectedModule.meshAsset.qualityMetrics}</p>
+                    <p className="text-white/40 text-[11px]">{selectedModule.meshAsset.qualityMetrics}</p>
                   </div>
                 </div>
               </div>
@@ -733,11 +733,11 @@ export const WorkflowStudio: React.FC = () => {
                     const min = config.step ? config.value * 0.2 : 0;
                     const max = config.step ? config.value * 2.5 : config.value * 2;
                     return (
-                      <div key={paramKey} className="p-3 bg-[#131417] rounded-lg border border-white/[0.06] space-y-2">
+                      <div key={paramKey} className="p-3 bg-[#13131c] rounded-lg border border-white/[0.06] space-y-2">
                         <div className="flex items-center justify-between">
                           <div>
                             <span className="text-xs font-medium text-white block">{config.label}</span>
-                            <span className="text-[10px] text-white/40 font-mono">{paramKey}</span>
+                            <span className="text-[11px] text-white/40 font-mono">{paramKey}</span>
                           </div>
                           <div className="flex items-center gap-1.5 font-mono text-xs">
                             <input
@@ -748,13 +748,13 @@ export const WorkflowStudio: React.FC = () => {
                                 const num = parseFloat(e.target.value) || 0;
                                 setTempBoundaryValues(prev => ({ ...prev, [paramKey]: num }));
                               }}
-                              className="w-20 px-2 py-1 bg-[#0e0f11] border border-white/[0.08] rounded text-white/90 tabular-nums text-right focus:outline-none focus:border-[#5e6ad2]/70"
+                              className="w-20 px-2 py-1 bg-[#13131c] border border-white/[0.08] rounded text-white/90 tabular-nums text-right focus:outline-none focus:border-[#5e6ad2]/70"
                             />
                             <span className="text-white/45 text-[11px]">{config.unit}</span>
                           </div>
                         </div>
 
-                        <p className="text-[10px] text-white/40">{config.description}</p>
+                        <p className="text-[11px] text-white/40">{config.description}</p>
 
                         <input
                           type="range"

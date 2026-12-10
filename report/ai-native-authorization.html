@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面向 AI 原生工程的新权限模型</title>
+<style>
+/* === THEME TOKENS: hardware R&D minimal industrial V1.1 === */
+:root {
+    --stage-bg: #E0E0E0;
+    --slide-bg: #FFFFFF;
+    --paper: #FFFFFF;
+    --ink: #1A1A1A;
+    --red: #B22222;
+    --line: #E0E0E0;
+    --muted: #888888;
+    --safe: 88px;
+    --font-body: "Microsoft YaHei", "微软雅黑", "Noto Sans SC", "Noto Sans CJK SC", sans-serif;
+    --title-size: 32px;      /* 24pt equivalent at 96dpi */
+    --body-size: 21.333px;  /* 16pt equivalent at 96dpi */
+    --tech-size: 16px;      /* 12pt equivalent at 96dpi */
+    --ease-out: cubic-bezier(.16,1,.3,1);
+}
+* { box-sizing: border-box; }
+body { font-family: var(--font-body); color: var(--ink); }
+button { font-family: var(--font-body); }
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   Slides are authored at 1920×1080 and scaled as a whole.
+   =========================================== */
+
+/* 1. Lock the browser viewport */
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 2. Full-window deck viewport */
+.deck-viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: var(--stage-bg, #000);
+}
+
+/* 3. Fixed 16:9 design canvas.
+   JavaScript sets transform: translate(...) scale(...). */
+.deck-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: var(--slide-bg, #fff);
+}
+
+/* 4. Slides stack inside the fixed stage.
+   Content must be laid out at 1920×1080, not reflowed per device. */
+.slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    display: block;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--slide-bg, #fff);
+}
+
+.slide.active,
+.slide.visible {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 1;
+}
+
+/* 5. Keep media inside authored slide bounds */
+img,
+video,
+canvas,
+svg {
+    max-width: 100%;
+    max-height: 100%;
+}
+
+/* 6. Presentation chrome stays outside the slide design system */
+.deck-controls {
+    position: fixed;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+/* 7. Print one fixed-size slide per page */
+@media print {
+    html,
+    body {
+        width: 1920px;
+        height: auto;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-viewport {
+        position: static;
+        overflow: visible;
+        background: #fff;
+    }
+
+    .deck-stage {
+        position: static;
+        width: auto;
+        height: auto;
+        transform: none !important;
+        background: none;
+    }
+
+    .slide {
+        position: relative;
+        display: block !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        width: 1920px;
+        height: 1080px;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .slide:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    .deck-controls {
+        display: none !important;
+    }
+}
+
+/* 8. Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+}
+
+/* === SHARED INDUSTRIAL DESIGN SYSTEM === */
+.slide { background: #FFFFFF; color: var(--ink); }
+.slide-header {
+    position: absolute;
+    left: var(--safe);
+    right: var(--safe);
+    top: 80px;
+    z-index: 6;
+}
+.topline { display: flex; justify-content: space-between; align-items: center; min-height: 22px; }
+.kicker, .page { font-size: var(--tech-size); line-height: 1.35; color: var(--muted); letter-spacing: .6px; }
+.page { color: var(--ink); font-variant-numeric: tabular-nums; }
+.page span { color: var(--muted); }
+h2 { margin: 18px 0 0; font-size: var(--title-size); line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+.title-rule { width: 100%; height: 1.333px; margin-top: 14px; background: var(--red); }
+.lede { margin: 12px 0 0; font-size: var(--body-size); line-height: 1.3; font-weight: 400; color: var(--muted); }
+.lede strong { color: var(--ink); font-weight: 600; }
+p { margin: 0; }
+h3 { margin: 0; font-size: 22px; line-height: 1.3; font-weight: 600; }
+.tech { font-size: var(--tech-size); line-height: 1.35; color: var(--muted); }
+.red { color: var(--red); }
+.node {
+    position: absolute;
+    z-index: 3;
+    padding: 18px 20px;
+    border: 1.5px solid var(--line);
+    background: #FFFFFF;
+}
+.node.important { border-color: var(--ink); }
+.node.warning { border-color: var(--red); }
+.node.dashed { border-style: dashed; }
+.node h3 { margin-bottom: 9px; }
+.node p { font-size: var(--body-size); line-height: 1.3; }
+.node .tech { margin-top: 8px; }
+.diagram { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 1; pointer-events: none; }
+.diagram path, .diagram line, .diagram polyline { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.diagram .quiet { stroke: var(--muted); }
+.diagram .light { stroke: var(--line); }
+.diagram .dash { stroke-dasharray: 7 7; }
+.diagram .accent { stroke: var(--red); }
+.clean { list-style: none; margin: 0; padding: 0; }
+.clean li { position: relative; margin: 0 0 12px; padding-left: 18px; font-size: var(--body-size); line-height: 1.3; }
+.clean li::before { content: ""; position: absolute; left: 0; top: .55em; width: 5px; height: 5px; background: var(--red); }
+.ww-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.ww-head b { color: var(--red); font-size: 20px; line-height: 1.2; letter-spacing: .8px; }
+.ww-head span { font-size: 22px; line-height: 1.25; font-weight: 600; }
+.closing {
+    position: absolute;
+    left: var(--safe);
+    right: var(--safe);
+    bottom: 80px;
+    z-index: 5;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-size: var(--body-size);
+    line-height: 1.3;
+}
+.closing b { color: var(--red); font-weight: 600; }
+.reference { position: absolute; left: var(--safe); right: var(--safe); bottom: 80px; z-index: 5; font-size: var(--tech-size); line-height: 1.35; color: var(--muted); }
+.statement { border-left: 3px solid var(--red); padding-left: 18px; font-size: var(--body-size); line-height: 1.35; }
+.goal { position: absolute; left: var(--safe); width: 205px; z-index: 4; }
+.goal b { display: block; margin-bottom: 7px; color: var(--red); font-size: var(--body-size); line-height: 1.3; }
+.goal span { display: block; font-size: var(--tech-size); line-height: 1.4; color: var(--muted); }
+
+/* === ENTRANCE MOTION: restrained, readable and reduced-motion aware === */
+.reveal, .reveal-left, .reveal-scale { opacity: 0; transition: opacity .38s var(--ease-out), transform .38s var(--ease-out); }
+.reveal { transform: translateY(8px); }
+.reveal-left { transform: translateX(-10px); }
+.reveal-scale { transform: scale(.992); }
+.slide.visible .reveal, .slide.visible .reveal-left, .slide.visible .reveal-scale { opacity: 1; transform: none; }
+.slide.visible .d1 { transition-delay: .05s; }
+.slide.visible .d2 { transition-delay: .10s; }
+.slide.visible .d3 { transition-delay: .15s; }
+.slide.visible .d4 { transition-delay: .20s; }
+.slide.visible .d5 { transition-delay: .25s; }
+
+/* === BROWSER CONTROLS, PROGRESS AND INLINE EDITING === */
+.deck-controls {
+    left: auto; right: 18px; bottom: 16px; transform: none;
+    display: flex; align-items: center; gap: 7px; padding: 6px 8px;
+    background: rgba(255,255,255,.96); border: 1px solid var(--line);
+}
+.deck-controls button { width: 34px; height: 32px; border: 0; background: #FFFFFF; color: var(--ink); font-size: 20px; cursor: pointer; }
+.deck-controls button:hover { color: var(--red); outline: 1px solid var(--red); }
+.deck-controls button:disabled { color: var(--line); cursor: default; outline: 0; }
+.control-count { min-width: 58px; text-align: center; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.deck-progress { position: fixed; left: 0; bottom: 0; width: 100%; height: 2px; background: var(--line); z-index: 1001; }
+.deck-progress span { display: block; height: 100%; width: 10%; background: var(--red); transition: width .3s var(--ease-out); }
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle { position: fixed; top: 16px; left: 16px; z-index: 10001; opacity: 0; pointer-events: none; transition: opacity .25s ease; border: 1px solid var(--ink); background: #FFFFFF; color: var(--ink); padding: 9px 13px; font-weight: 600; cursor: pointer; }
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-toggle.active { color: var(--red); border-color: var(--red); }
+.edit-toolbar { position: fixed; top: 16px; left: 16px; z-index: 10002; display: flex; gap: 10px; align-items: center; padding: 9px 12px; background: #FFFFFF; color: var(--ink); border: 1px solid var(--ink); font-size: 13px; opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-6px); transition: .2s var(--ease-out); }
+.edit-toolbar.show { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+.edit-toolbar button { border: 1px solid var(--line); background: #FFFFFF; color: var(--ink); padding: 5px 9px; cursor: pointer; }
+.editing [data-edit] { outline: 1px dashed var(--red); outline-offset: 3px; cursor: text; }
+.editing [data-edit]:focus { outline-style: solid; background: rgba(178,34,34,.04); }
+.toast { position: fixed; left: 50%; top: 22px; transform: translate(-50%,-8px); z-index: 11000; background: #FFFFFF; color: var(--ink); border: 1px solid var(--ink); padding: 10px 18px; font-size: 14px; opacity: 0; visibility: hidden; transition: .2s; }
+.toast.show { opacity: 1; visibility: visible; transform: translate(-50%,0); }
+@media (prefers-reduced-motion: reduce) {
+    .reveal, .reveal-left, .reveal-scale { opacity: 1 !important; transform: none !important; transition: none !important; }
+    .deck-progress span { transition: none; }
+}
+
+/* === P01: one identity-to-resource access path === */
+.p01-subject { left: 88px; top: 420px; width: 200px; height: 150px; }
+.p01-auth { left: 370px; top: 420px; width: 250px; height: 150px; }
+.p01-token { left: 700px; top: 435px; width: 200px; height: 120px; }
+.p01-gate { left: 990px; top: 420px; width: 180px; height: 150px; }
+.p01-pdp { left: 880px; top: 255px; width: 400px; height: 140px; }
+.p01-workspace { position: absolute; left: 1430px; top: 350px; width: 390px; height: 330px; z-index: 2; border: 1px solid var(--ink); }
+.p01-workspace > span { position: absolute; left: 20px; top: 18px; font-size: var(--tech-size); color: var(--muted); }
+.p01-resource { left: 1510px; top: 440px; width: 250px; height: 150px; }
+.p01-note { position: absolute; left: var(--safe); right: var(--safe); top: 745px; display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 38px; z-index: 4; }
+.p01-note > div { border-top: 1px solid var(--line); padding-top: 12px; font-size: var(--body-size); line-height: 1.35; }
+.p01-note b { display: block; margin-bottom: 7px; color: var(--muted); font-size: var(--tech-size); font-weight: 500; letter-spacing: .5px; }
+
+/* === P02: explicit enterprise identity and departmental issuance chain === */
+.p02-idp { left: 88px; top: 400px; width: 240px; height: 150px; }
+.p02-cookie { left: 400px; top: 415px; width: 190px; height: 120px; text-align: center; }
+.p02-backend { left: 660px; top: 400px; width: 270px; height: 150px; }
+.p02-person { left: 1010px; top: 400px; width: 240px; height: 150px; }
+.p02-center { left: 1320px; top: 370px; width: 250px; height: 200px; }
+.p02-apps { position: absolute; left: 1630px; top: 350px; width: 200px; height: 330px; z-index: 3; border: 1px solid var(--ink); background: #FFFFFF; }
+.p02-apps h3 { padding: 15px 16px; border-bottom: 1px solid var(--line); font-size: 20px; }
+.p02-apps div { padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: var(--body-size); line-height: 1.3; }
+.p02-apps div:last-child { border: 0; }
+.p02-loop-label { position: absolute; left: 355px; top: 280px; width: 510px; text-align: center; z-index: 4; }
+.p02-points { position: absolute; left: var(--safe); right: var(--safe); top: 735px; display: grid; grid-template-columns: repeat(3,1fr); gap: 44px; z-index: 4; }
+.p02-points > div { border-top: 1px solid var(--line); padding-top: 12px; font-size: var(--body-size); line-height: 1.35; }
+.p02-points b { display: block; margin-bottom: 6px; font-size: var(--body-size); color: var(--red); }
+.p02-risk { position: absolute; left: var(--safe); right: var(--safe); top: 885px; z-index: 4; }
+
+/* === P03: define AI-native engineering, then derive four challenges === */
+.p03-definition { position: absolute; left: var(--safe); right: var(--safe); top: 248px; min-height: 132px; z-index: 4; display: grid; grid-template-columns: 255px 1fr; gap: 28px; padding: 18px 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); }
+.p03-definition > b { color: var(--red); font-size: 22px; line-height: 1.35; }
+.p03-definition p { font-size: 20px; line-height: 1.45; }
+.p03-grid { position: absolute; left: var(--safe); right: var(--safe); top: 410px; display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; z-index: 4; }
+.p03-challenge { min-height: 552px; padding: 16px 18px 14px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); background: #FFFFFF; }
+.p03-challenge > h3 { min-height: 60px; margin-bottom: 12px; font-size: 22px; line-height: 1.35; }
+.p03-challenge > h3 span { display: block; margin-bottom: 5px; color: var(--red); font-size: 16px; font-weight: 600; letter-spacing: .6px; }
+.p03-challenge section { margin-top: 13px; }
+.p03-challenge section > b { display: block; margin-bottom: 4px; color: var(--muted); font-size: 16px; line-height: 1.3; font-weight: 600; }
+.p03-challenge section > p { font-size: 19px; line-height: 1.38; }
+.p03-challenge section.requirement { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); }
+.p03-challenge section.requirement > b { color: var(--red); }
+
+/* === P04: three-step progression with deliberate whitespace; no audit or trace chain === */
+.p04-progress { position: absolute; left: var(--safe); right: var(--safe); top: 300px; z-index: 4; display: grid; grid-template-columns: 1fr 72px 1fr 72px 1fr; align-items: stretch; }
+.p04-card { min-height: 390px; padding: 26px 26px 24px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); background: #FFFFFF; }
+.p04-card.current { border-top-color: var(--red); }
+.p04-status { display: block; margin-bottom: 24px; color: var(--red); font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: .4px; }
+.p04-card h3 { margin-bottom: 26px; font-size: 32px; line-height: 1.35; }
+.p04-card .p04-copy { font-size: 21px; line-height: 1.5; }
+.p04-mechanism { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 20px; line-height: 1.45; font-weight: 600; }
+.p04-arrow { display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 38px; }
+.p04-gaps { display: grid; gap: 12px; margin-top: 6px; }
+.p04-gaps span { padding: 11px 0; border-top: 1px solid var(--line); font-size: 23px; line-height: 1.3; font-weight: 600; }
+.p04-gaps span:last-child { border-bottom: 1px solid var(--line); }
+#slide-4 .closing { bottom: 116px; font-size: 23px; }
+
+/* === P05: Workspace binding, front-desk access card metaphor and direct cross-domain denial === */
+.p05-domain { position: absolute; left: 88px; top: 278px; width: 1080px; height: 510px; z-index: 3; border: 1.5px solid var(--ink); background: #FFFFFF; }
+.p05-domain-label { position: absolute; left: 24px; top: 20px; font-size: 18px; line-height: 1.35; color: var(--muted); }
+.p05-bindings { position: absolute; left: 24px; right: 24px; top: 78px; display: grid; grid-template-columns: 1fr 42px 1.12fr 42px 1.22fr; align-items: center; }
+.p05-bind { min-height: 172px; padding: 18px 14px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.p05-bind h3 { margin-bottom: 13px; font-size: 24px; line-height: 1.35; }
+.p05-bind p { font-size: 18px; line-height: 1.45; }
+.p05-bind-arrow { text-align: center; color: var(--muted); font-size: 26px; }
+.p05-future { position: absolute; left: 24px; right: 24px; bottom: 24px; min-height: 112px; padding: 16px 18px; border: 1px dashed var(--muted); font-size: 18px; line-height: 1.45; }
+.p05-future b { display: block; margin-bottom: 7px; color: var(--red); font-size: 19px; }
+.p05-gate { position: absolute; left: 1240px; top: 350px; width: 250px; height: 280px; z-index: 4; padding: 18px 20px; border: 1.5px solid var(--ink); background: #FFFFFF; }
+.p05-gate > span { display: block; margin-bottom: 10px; color: var(--red); font-size: 16px; font-weight: 600; }
+.p05-gate h3 { margin-bottom: 15px; font-size: 23px; line-height: 1.35; }
+.p05-gate-row { padding: 10px 0; border-top: 1px solid var(--line); }
+.p05-gate-row b { display: block; margin-bottom: 4px; font-size: 19px; }
+.p05-gate-row p { font-size: 16px; line-height: 1.4; color: var(--muted); }
+.p05-gate-note { position: absolute; left: 1210px; top: 642px; width: 310px; z-index: 4; font-size: 18px; line-height: 1.45; }
+.p05-target { position: absolute; left: 1582px; top: 360px; width: 250px; height: 250px; z-index: 4; padding: 20px; border: 1.5px solid var(--ink); background: #FFFFFF; }
+.p05-target h3 { margin-bottom: 13px; font-size: 22px; line-height: 1.4; }
+.p05-target p { font-size: 18px; line-height: 1.45; }
+.p05-target .denied-copy { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--red); font-weight: 600; }
+.p05-deny { position: absolute; left: 1510px; top: 425px; width: 54px; height: 54px; z-index: 5; border: 1.5px solid var(--red); color: var(--red); text-align: center; font-size: 36px; line-height: 49px; background: #FFFFFF; }
+.p05-deny-label { position: absolute; left: 1500px; top: 492px; width: 72px; z-index: 5; color: var(--red); text-align: center; font-size: 16px; line-height: 1.35; }
+#slide-5 .closing { bottom: 96px; font-size: 22px; }
+
+/* === P06: authoritative rules, flexible PDP placement and unbypassable resource-side PEP === */
+.p06-foundation { position: absolute; left: var(--safe); right: var(--safe); top: 238px; z-index: 4; display: grid; grid-template-columns: 260px 1fr; gap: 24px; padding: 13px 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); }
+.p06-foundation b { color: var(--red); font-size: 20px; line-height: 1.4; }
+.p06-foundation p { font-size: 19px; line-height: 1.4; }
+.p06-center { position: absolute; left: 88px; top: 348px; width: 400px; height: 312px; z-index: 4; padding: 20px 22px; border: 1.5px solid var(--ink); border-top: 3px solid var(--red); background: #FFFFFF; }
+.p06-center .p06-state, .p06-gateway .p06-state { display: block; margin-bottom: 9px; color: var(--red); font-size: 16px; font-weight: 600; }
+.p06-center h3 { margin-bottom: 15px; font-size: 23px; line-height: 1.4; }
+.p06-center p { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); font-size: 18px; line-height: 1.42; }
+.p06-revoke { position: absolute; left: 88px; top: 680px; width: 400px; z-index: 4; padding: 15px 0 15px 18px; border-left: 3px solid var(--red); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.p06-revoke h3 { margin-bottom: 9px; color: var(--red); font-size: 21px; }
+.p06-revoke p { font-size: 18px; line-height: 1.45; }
+.p06-revoke .tech { margin-top: 8px; }
+.p06-runtime { position: absolute; left: 570px; top: 385px; width: 320px; height: 190px; z-index: 4; padding: 20px; border: 1.5px dashed var(--red); background: #FFFFFF; }
+.p06-runtime h3 { margin-bottom: 12px; font-size: 23px; line-height: 1.4; }
+.p06-runtime p { font-size: 18px; line-height: 1.45; }
+.p06-gateway { position: absolute; left: 980px; top: 345px; width: 430px; height: 320px; z-index: 4; padding: 18px 22px; border: 2px solid var(--ink); background: #FFFFFF; }
+.p06-gateway h3 { margin-bottom: 15px; font-size: 23px; line-height: 1.4; }
+.p06-gateway-map { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.p06-gateway-map > div { padding-top: 11px; border-top: 1px solid var(--line); }
+.p06-gateway-map b { display: block; margin-bottom: 7px; color: var(--red); font-size: 20px; }
+.p06-gateway-map p { font-size: 17px; line-height: 1.42; }
+.p06-gateway > .tech { margin-top: 15px; }
+.p06-resource { position: absolute; left: 1500px; top: 385px; width: 332px; height: 190px; z-index: 4; padding: 20px; border: 1.5px solid var(--ink); background: #FFFFFF; }
+.p06-resource h3 { margin-bottom: 10px; font-size: 23px; }
+.p06-resource p { font-size: 18px; line-height: 1.45; }
+.p06-resource .tech { margin-top: 9px; }
+.p06-direct-label { position: absolute; left: 970px; top: 686px; width: 500px; z-index: 4; color: var(--red); text-align: center; font-size: 16px; line-height: 1.35; background: #FFFFFF; }
+.p06-platform-fact { position: absolute; left: 570px; right: 88px; top: 758px; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.p06-platform-fact > div { padding-top: 12px; border-top: 1px solid var(--line); }
+.p06-platform-fact b { display: block; margin-bottom: 7px; color: var(--red); font-size: 20px; }
+.p06-platform-fact p { font-size: 18px; line-height: 1.42; }
+#slide-6 .closing { bottom: 80px; font-size: 20px; }
+
+/* === P07: Why / What / How; OBO and task Token constrain blast radius === */
+.p07-why { position: absolute; left: 88px; top: 250px; width: 430px; z-index: 4; }
+.p07-what { position: absolute; left: 88px; top: 585px; width: 430px; z-index: 4; }
+.p07-what p { margin-bottom: 12px; font-size: 20px; line-height: 1.38; }
+.p07-source { left: 580px; top: 300px; width: 220px; height: 155px; text-align: center; }
+.p07-pass { position: absolute; left: 870px; top: 250px; width: 600px; height: 282px; z-index: 4; border: 1.5px solid var(--ink); border-left: 4px solid var(--red); padding: 18px 24px; background: #FFFFFF; }
+.p07-pass h3 { margin: 7px 0 13px; }
+.pass-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; font-size: var(--tech-size); line-height: 1.3; }
+.pass-tag { display: inline-block; margin-top: 12px; color: var(--red); font-size: 20px; font-weight: 600; }
+.p07-local { left: 1540px; top: 290px; width: 290px; height: 180px; }
+.p07-no-sso { position: absolute; left: 580px; top: 480px; width: 230px; color: var(--red); font-size: var(--tech-size); line-height: 1.4; z-index: 4; }
+.p07-distinct { position: absolute; left: 580px; right: 88px; top: 555px; z-index: 4; display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+.p07-distinct > div { padding-top: 10px; border-top: 1px solid var(--line); }
+.p07-distinct b { display: block; margin-bottom: 5px; color: var(--red); font-size: 19px; }
+.p07-distinct p { font-size: 18px; line-height: 1.35; }
+.p07-how { position: absolute; left: 580px; right: 88px; top: 680px; z-index: 4; }
+.how-steps { display: grid; grid-template-columns: repeat(5,1fr); gap: 20px; }
+.how-step { border-top: 1px solid var(--line); padding-top: 12px; }
+.how-step b { display: block; margin-bottom: 8px; color: var(--red); font-size: 20px; }
+.how-step p { font-size: 18px; line-height: 1.36; }
+
+/* === P08: permission DFX diagnostic loop from one request to PDP reason and PEP result === */
+.p08-why { position: absolute; left: var(--safe); right: var(--safe); top: 232px; z-index: 4; display: grid; grid-template-columns: 1fr 1.25fr 1.2fr; gap: 28px; }
+.p08-why > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.p08-why b { display: block; margin-bottom: 6px; color: var(--red); font-size: 19px; line-height: 1.35; }
+.p08-why p { font-size: 18px; line-height: 1.38; }
+.p08-case-label { position: absolute; left: var(--safe); top: 390px; z-index: 4; color: var(--red); font-size: 18px; font-weight: 600; }
+.p08-case { position: absolute; left: var(--safe); right: var(--safe); top: 425px; z-index: 4; display: grid; grid-template-columns: repeat(5,1fr); gap: 28px; }
+.p08-case-node { position: relative; min-height: 120px; padding: 14px 16px; border: 1px solid var(--ink); background: #FFFFFF; }
+.p08-case-node:not(:last-child)::after { content: "→"; position: absolute; right: -25px; top: 43px; width: 22px; text-align: center; font-size: 21px; }
+.p08-case-node.result { border-color: var(--red); }
+.p08-case-node h3 { margin-bottom: 8px; font-size: 20px; line-height: 1.35; }
+.p08-case-node p { font-size: 17px; line-height: 1.4; }
+.p08-case-node .tech { margin-top: 6px; }
+.p08-panels { position: absolute; left: var(--safe); right: var(--safe); top: 580px; z-index: 4; display: grid; grid-template-columns: .95fr 1.25fr; gap: 32px; }
+.p08-panel { min-height: 226px; padding: 15px 18px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.p08-panel h3 { margin-bottom: 12px; font-size: 21px; }
+.p08-context-row { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.35; }
+.p08-context-row b { color: var(--red); }
+.p08-evidence { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+.p08-evidence span { padding: 8px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.35; }
+.p08-evidence b { color: var(--red); font-weight: 600; }
+.p08-capabilities { position: absolute; left: var(--safe); right: var(--safe); top: 836px; z-index: 4; display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+.p08-capabilities > div { padding: 10px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.38; }
+.p08-capabilities b { display: block; margin-bottom: 4px; color: var(--red); font-size: 19px; }
+.p08-footer { position: absolute; left: var(--safe); right: var(--safe); bottom: 80px; z-index: 4; padding-top: 9px; border-top: 1px solid var(--line); }
+.p08-footer p { margin-bottom: 4px; font-size: 16px; line-height: 1.35; color: var(--muted); }
+.p08-footer b { color: var(--red); font-weight: 600; }
+
+/* === P09: five-stage contextual egress control with a synchronous release gate === */
+.p09-role { position: absolute; left: var(--safe); right: var(--safe); top: 252px; z-index: 4; padding: 14px 18px; border-left: 3px solid var(--red); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.p09-role h3 { margin-bottom: 6px; font-size: 21px; }
+.p09-role p { font-size: 18px; line-height: 1.4; color: var(--muted); }
+.p09-flow-label { position: absolute; left: var(--safe); top: 370px; z-index: 4; color: var(--red); font-size: 18px; font-weight: 600; }
+.p09-flow { position: absolute; left: var(--safe); right: var(--safe); top: 405px; z-index: 4; display: grid; grid-template-columns: repeat(5,1fr); gap: 24px; }
+.p09-stage { position: relative; min-height: 380px; padding: 14px 15px; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); background: #FFFFFF; }
+.p09-stage:not(:last-child)::after { content: "→"; position: absolute; right: -22px; top: 17px; width: 20px; text-align: center; font-size: 20px; }
+.p09-stage > b { display: block; margin-bottom: 8px; color: var(--red); font-size: 16px; letter-spacing: .3px; }
+.p09-stage h3 { min-height: 59px; margin-bottom: 10px; font-size: 20px; line-height: 1.35; }
+.p09-stage p { font-size: 17px; line-height: 1.42; }
+.p09-actions { position: absolute; left: var(--safe); right: var(--safe); top: 810px; z-index: 4; padding: 11px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; font-size: 21px; font-weight: 600; }
+.p09-actions span { color: var(--red); padding: 0 13px; }
+.p09-limits { position: absolute; left: var(--safe); right: var(--safe); top: 876px; z-index: 4; display: grid; grid-template-columns: 1.25fr 1fr; gap: 36px; }
+.p09-limits > div { padding-left: 15px; border-left: 2px solid var(--red); font-size: 17px; line-height: 1.4; }
+.p09-limits b { color: var(--red); }
+
+/* === P10: four-phase engineering route with bounded pilot effort estimates === */
+.phase-route { position: absolute; left: var(--safe); right: var(--safe); top: 250px; z-index: 4; }
+.phase { display: grid; grid-template-columns: 70px 450px 1fr; align-items: start; min-height: 112px; padding: 14px 0; border-top: 1px solid var(--line); }
+.phase:last-child { border-bottom: 1px solid var(--line); }
+.phase-no { color: var(--red); font-size: 20px; font-weight: 600; }
+.phase h3 { font-size: 22px; line-height: 1.35; }
+.phase p { font-size: 20px; line-height: 1.4; }
+.phase-effort { display: block; margin-top: 7px; color: var(--muted); font-size: 16px; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.phase-effort b { color: var(--red); font-weight: 600; }
+.effort-summary { position: absolute; left: var(--safe); right: var(--safe); top: 714px; z-index: 4; display: flex; align-items: baseline; gap: 22px; padding: 10px 0 12px; border-bottom: 1px solid var(--line); font-size: 20px; line-height: 1.35; }
+.effort-summary > b { color: var(--red); font-weight: 600; }
+.effort-summary > strong { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.effort-summary > span { margin-left: auto; color: var(--muted); }
+.balances { position: absolute; left: var(--safe); right: var(--safe); top: 790px; display: grid; grid-template-columns: repeat(4,1fr); gap: 26px; z-index: 4; }
+.balance { border-top: 1px solid var(--line); padding-top: 12px; }
+.balance b { display: block; margin-bottom: 6px; font-size: var(--body-size); line-height: 1.35; }
+.balance b span { color: var(--red); padding: 0 3px; }
+.balance > span { font-size: var(--tech-size); line-height: 1.35; color: var(--muted); }
+#slide-10 .closing { bottom: 112px; line-height: 1.3; }
+#slide-10 .effort-note { margin-top: 8px; font-size: 16px; line-height: 1.35; color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#1A1A1A"/></marker>
+<marker id="arrowMuted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#888888"/></marker>
+<marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#B22222"/></marker>
+</defs></svg>
+<div class="deck-viewport"><main class="deck-stage" id="deckStage">
+
+<!-- P01｜完整身份认证通常发生在凭证签发前；每次访问验证凭证并由 PDP 决策、PEP 执行、审计记录。 -->
+<section class="slide active visible" id="slide-1" aria-label="P01 权限到底管什么">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p01-eyebrow">01 / 身份 · 权限 · 边界</span><span class="page">01 <span>/ 10</span></span></div><h2 data-edit="p01-title">权限到底管什么？——谁能以什么方式拿到什么</h2><div class="title-rule"></div><p class="lede" data-edit="p01-lede">让可信主体安全、可靠地获取<strong>「恰好所需」</strong>的资源。</p></header>
+<svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M288 495H370" marker-end="url(#arrow)"/><path d="M620 495H700" marker-end="url(#arrow)"/><path d="M900 495H990" marker-end="url(#arrow)"/><path d="M1170 495H1510" marker-end="url(#arrow)"/><path class="dash quiet" d="M1080 395V420" marker-end="url(#arrowMuted)"/></svg>
+<div class="node p01-subject reveal-left d1"><h3 data-edit="p01-subject">员工 / 服务</h3><p data-edit="p01-subject-sub">可信主体</p><p class="tech" data-edit="p01-subject-tech">先确认“你是谁”</p></div>
+<div class="node p01-auth reveal d1"><h3 data-edit="p01-auth-title">前台核验身份</h3><p data-edit="p01-auth-copy"><b>鉴真：</b>确认主体身份</p><p class="tech" data-edit="p01-auth-tech">完整认证通常在签发前完成</p></div>
+<div class="node warning p01-token reveal-scale d2"><h3 data-edit="p01-token">门禁卡 · Token</h3><p data-edit="p01-token-sub">可信凭证</p></div>
+<div class="node warning p01-gate reveal-scale d2"><h3 data-edit="p01-gate-title">PEP · 闸机</h3><p data-edit="p01-gate-copy">按决策执行放行</p><p class="tech" data-edit="p01-gate-tech">权限执行点</p></div>
+<div class="node p01-pdp reveal d2"><h3 data-edit="p01-pdp-title">权限中心 · PDP 决策点</h3><p data-edit="p01-pdp-copy"><b>事实：</b>身份、角色、归属、Workspace、环境<br><b>规则：</b>满足什么条件才允许</p></div>
+<div class="p01-workspace reveal-scale d2"><span data-edit="p01-boundary">Workspace / 资源逻辑边界</span></div>
+<div class="node important p01-resource reveal-left d3"><h3 data-edit="p01-resource">资源</h3><p data-edit="p01-resource-sub">数据 · 工具 · 应用</p><p class="tech" data-edit="p01-resource-tech">只拿到任务所需</p></div>
+<div class="p01-note reveal d3"><div><b>TOKEN ≠ PERMISSION</b><span data-edit="p01-note1">Token 是可信凭证，不是权限本身。</span></div><div><b>PDP DECIDES · PEP ENFORCES</b><span data-edit="p01-note2">PDP 决定，PEP 执行；闸机只按判断放行。</span></div><div><b>AUDIT THE OUTCOME</b><span data-edit="p01-note3">审计记录谁、按什么依据、访问了什么。</span></div></div>
+<div class="closing reveal d4" data-edit="p01-closing"><b>鉴真</b>回答“你是谁”；<b>鉴权</b>回答“你能不能做这件事”。</div>
+</section>
+
+<!-- P02｜企业 IdP 鉴真，部门权限中心签发内部 JWT，各子系统验证凭证并执行业务鉴权。 -->
+<section class="slide" id="slide-2" aria-label="P02 现有身份与凭证体系">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p02-eyebrow">02 / 当前体系 · 已有的信任基础</span><span class="page">02 <span>/ 10</span></span></div><h2 data-edit="p02-title">企业认身份，部门发证件，各平台与子系统守门</h2><div class="title-rule"></div><p class="lede" data-edit="p02-lede">统一可信身份与部门级凭证基础已经存在，业务授权仍由各平台与子系统完成。</p></header>
+<svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M328 475H400" marker-end="url(#arrow)"/><path d="M590 475H660" marker-end="url(#arrow)"/><path d="M930 475H1010" marker-end="url(#arrow)"/><path d="M1250 475H1320" marker-end="url(#arrow)"/><path d="M1570 475H1630" marker-end="url(#arrow)"/><path class="quiet" d="M760 400V330H210V400" marker-end="url(#arrowMuted)"/><path class="dash quiet" d="M210 385V355H700V400" marker-end="url(#arrowMuted)"/></svg>
+<div class="p02-loop-label tech" data-edit="p02-loop">业务后端向 IdP 服务端校验 / 凭证内省<br>返回可信员工身份，而不是只相信 Cookie</div>
+<div class="node important p02-idp reveal-left d1"><h3 data-edit="p02-idp">企业 IdP / SSO</h3><p data-edit="p02-idp-sub">统一确认员工身份</p><p class="tech" data-edit="p02-idp-tech">身份提供方 / 单点登录</p></div>
+<div class="node p02-cookie reveal d1"><h3 data-edit="p02-cookie">SSOID</h3><p data-edit="p02-cookie-sub">放在 Cookie 中</p></div>
+<div class="node p02-backend reveal d2"><h3 data-edit="p02-backend">业务后端</h3><p data-edit="p02-backend-sub">读取 Cookie 中 SSO 信息</p><p class="tech" data-edit="p02-backend-tech">发起服务端会话校验</p></div>
+<div class="node p02-person reveal d2"><h3 data-edit="p02-person">可信员工身份</h3><p data-edit="p02-person-sub">经过服务端确认</p></div>
+<div class="node important p02-center reveal d3"><h3 data-edit="p02-center">部门级权限中心</h3><p data-edit="p02-center-sub">统一签发各 App 子系统使用的内部 JWT</p><p class="tech" data-edit="p02-jwt">JWT：带签名的内部身份凭证</p></div>
+<div class="p02-apps reveal-left d3"><h3 data-edit="p02-apps">现有平台与子系统</h3><div data-edit="p02-app1">仿真平台 A</div><div data-edit="p02-app2">Agent 平台 B</div><div data-edit="p02-app3">用户 App / 流程平台</div><div data-edit="p02-app4">验证凭证 · 业务鉴权 · 放行</div></div>
+<div class="p02-points reveal d4"><div><b>01 / 企业统一身份</b><span data-edit="p02-point1">企业 IdP 统一确认员工身份。</span></div><div><b>02 / 部门统一凭证</b><span data-edit="p02-point2">权限中心统一签发子系统 JWT。</span></div><div><b>03 / 平台执行与 PDP 现状</b><span data-edit="p02-point3">Agent 平台 B 当前无本地 PDP，走集中 PDP；工具调用本地完成，不造成鉴权放大，与当前调用形态适配。</span></div></div>
+<div class="p02-risk statement reveal d4" data-edit="p02-risk"><b>信任仍较多依赖内网、开发者纪律和后端正确实现。</b> 过去风险被网络环境、专业门槛与变更速度暂时压低，而不是风险不存在。</div>
+</section>
+
+<!-- P03｜先定义 AI 原生工程，再按代码、任务、数据、协同四个变化逐项推导挑战。 -->
+<section class="slide" id="slide-3" aria-label="P03 AI 原生工程带来的四类挑战">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p03-eyebrow">03 / 定义 · 变化 · 问题 · 体系要求</span><span class="page">03 <span>/ 10</span></span></div><h2 data-edit="p03-title">AI 原生工程带来的挑战：四个变化，四类体系要求</h2><div class="title-rule"></div><p class="lede" data-edit="p03-lede">先定义新的工程方式，再从真实变化推导权限、委托、出口与协同问题。</p></header>
+<div class="p03-definition reveal d1"><b data-edit="p03-def-label">先定义｜AI 原生工程</b><p data-edit="p03-definition">AI／Agent 持续参与应用和 Agent 的生成、修改、测试、发布与运行；人负责提出目标、配置约束和验收。系统同时通过语义检索、模型和工具调用使用数据。</p></div>
+<div class="p03-grid">
+<article class="p03-challenge reveal d1"><h3 data-edit="p03-c1-title"><span>CHANGE / CODE</span>代码生产方式变了</h3><section><b>变化</b><p data-edit="p03-c1-change">用户与 AI 都能批量生成、修改代码，人工检查无法覆盖所有变更。</p></section><section><b>具体问题</b><p data-edit="p03-c1-problem">代码可能遗漏鉴权、读取密钥、绕过资源接口或增加异常出口。</p></section><section class="requirement"><b>对体系的要求</b><p data-edit="p03-c1-require">Workspace 逻辑权限之外，建立运行时外的独立权限网关；AI 代码检视数字人补充发布检查。</p></section></article>
+<article class="p03-challenge reveal d2"><h3 data-edit="p03-c2-title"><span>CHANGE / TASK</span>任务执行方式变了</h3><section><b>变化</b><p data-edit="p03-c2-change">Agent 代表用户自主完成多步任务，并调用多个后端和工具。</p></section><section><b>具体问题</b><p data-edit="p03-c2-problem">需要表达“谁委托、谁执行、权限来自谁、能做什么”。</p></section><section class="requirement"><b>对体系的要求</b><p data-edit="p03-c2-require">代表某人行事（OBO，On-Behalf-Of）委托、工作负载身份和任务级限域 Token。</p></section></article>
+<article class="p03-challenge reveal d3"><h3 data-edit="p03-c3-title"><span>CHANGE / DATA</span>数据使用方式变了</h3><section><b>变化</b><p data-edit="p03-c3-change">数据经过检索、切片、向量化、模型组合和流式输出。</p></section><section><b>具体问题</b><p data-edit="p03-c3-problem">固定接口字段检查覆盖不了所有披露路径；有权读取不等于适合外发。</p></section><section class="requirement"><b>对体系的要求</b><p data-edit="p03-c3-require">检索前权限、结合意图和上下文的出口风险判断、流式控制与最终敏感内容规则扫描。</p></section></article>
+<article class="p03-challenge reveal d4"><h3 data-edit="p03-c4-title"><span>CHANGE / SYSTEM</span>系统协同方式变了</h3><section><b>变化</b><p data-edit="p03-c4-change">后端、Agent、模型、工具与权限点增多；调用树按任务动态展开，不再预先固定。</p></section><section><b>具体问题</b><p data-edit="p03-c4-problem">问题定位、权限决策关联和责任还原更困难；集中逐请求鉴权也可能成为瓶颈。</p></section><section class="requirement"><b>对体系的要求</b><p data-edit="p03-c4-require">统一 Trace ID（一次端到端执行的统一关联号）、父子调用关系、权限 DFX、权威配置与不可绕过执行；决策可集中或本地。</p></section></article>
+</div>
+</section>
+
+<!-- P04｜已有总门禁、补齐禁区门禁、继续解决三个 Agent 原生 Gap。 -->
+<section class="slide" id="slide-4" aria-label="P04 目标方案总览">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p04-eyebrow">04 / 目标方案 · 已有基础 → 权限基建 → 三个 Gap</span><span class="page">04 <span>/ 10</span></span></div><h2 data-edit="p04-title">目标方案：从已有总门禁，到禁区门禁，再到三个 Gap</h2><div class="title-rule"></div></header>
+<div class="p04-progress">
+<article class="p04-card reveal-left d1"><span class="p04-status" data-edit="p04-s1-status">已有｜大楼总门禁</span><h3 data-edit="p04-s1-title">先管好能否进入</h3><p class="p04-copy" data-edit="p04-s1-copy">人员、团队角色与资源绑定到逻辑信任域，跨域访问直接拦截。</p><p class="p04-mechanism" data-edit="p04-s1-mechanism">Workspace＋现有网关＋权限中心</p></article>
+<div class="p04-arrow" aria-hidden="true">→</div>
+<article class="p04-card current reveal d2"><span class="p04-status" data-edit="p04-s2-status">补齐｜楼内禁区门禁</span><h3 data-edit="p04-s2-title">再管好进入后能碰什么</h3><p class="p04-copy" data-edit="p04-s2-copy">让权威规则在运行时真正生效，进入之后仍按资源与动作受控。</p><p class="p04-mechanism" data-edit="p04-s2-mechanism">统一权限底座＋不可绕过的资源／工具执行点</p></article>
+<div class="p04-arrow" aria-hidden="true">→</div>
+<article class="p04-card reveal-left d3"><span class="p04-status" data-edit="p04-s3-status">继续解决｜Agent 新增风险</span><h3 data-edit="p04-s3-title">三个 Gap</h3><p class="p04-copy" data-edit="p04-s3-copy">权限基建完成后，继续降低 Agent 场景的新增风险。</p><div class="p04-gaps"><span data-edit="p04-gap1">爆炸半径</span><span data-edit="p04-gap2">权限 DFX</span><span data-edit="p04-gap3">出口风险</span></div></article>
+</div>
+<div class="closing reveal d4" data-edit="p04-principle">先管好能否进入，再管好进入后能碰什么；随后降低 Agent 带来的新增风险。</div>
+</section>
+
+<!-- P05｜Workspace 绑定人员、团队角色、权限点与资源归属；现有网关和权限中心直接拒绝跨域访问。 -->
+<section class="slide" id="slide-5" aria-label="P05 Workspace 逻辑信任域与大楼总门禁">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p05-eyebrow">05 / WORKSPACE 价值 · 逻辑信任域 + 大楼总门禁</span><span class="page">05 <span>/ 10</span></span></div><h2 data-edit="p05-title">Workspace：把人员、团队角色和资源绑定到一个逻辑信任域</h2><div class="title-rule"></div><p class="lede" data-edit="p05-lede">它不是待重做的旧体系，而是后续权限底座与 Agent／数字人接入的现有基础。</p></header>
+<svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M1168 475H1240" marker-end="url(#arrow)"/><path class="accent" d="M1490 475H1510"/></svg>
+<div class="p05-domain reveal-scale d1"><span class="p05-domain-label" data-edit="p05-domain-label">Workspace / 大楼 A · 逻辑信任域</span><div class="p05-bindings"><div class="p05-bind"><h3 data-edit="p05-person-title">人员</h3><p data-edit="p05-person-copy">在特定 Workspace 中持有门禁卡，以该域内身份进入。</p></div><div class="p05-bind-arrow">→</div><div class="p05-bind"><h3 data-edit="p05-role-title">团队角色</h3><p data-edit="p05-role-copy">Owner · 管理员 · 成员 · 游客<br>角色决定域内可管理的资源与动作。</p></div><div class="p05-bind-arrow">→</div><div class="p05-bind"><h3 data-edit="p05-resource-title">权限点＋资源归属</h3><p data-edit="p05-resource-copy">App · 数据 · 工具<br>权限点与资源都归属于这个逻辑信任域。</p></div></div><div class="p05-future"><b data-edit="p05-future-title">未来｜Agent／数字人作为受管执行者加入</b><span data-edit="p05-future-copy">纳入同一 Workspace，复用人员、团队角色、权限点与资源归属模型，而不是另建孤立体系。</span></div></div>
+<div class="p05-gate reveal d2"><span data-edit="p05-gate-label">办公大楼 · 前台总门禁</span><h3 data-edit="p05-gate-title">现有网关＋权限中心</h3><div class="p05-gate-row"><b data-edit="p05-gateway-title">现有网关</b><p data-edit="p05-gateway-copy">刷卡入口，接收访问请求。</p></div><div class="p05-gate-row"><b data-edit="p05-center-title">权限中心</b><p data-edit="p05-center-copy">判断是否属于本大楼，以及是否允许进入。</p></div></div>
+<p class="p05-gate-note reveal d2" data-edit="p05-gate-note">前台先认门禁卡：刷卡通过，才能进入办公大楼。跨信任域访问由现有网关＋权限中心直接拦截。</p>
+<div class="p05-target reveal-left d3"><h3 data-edit="p05-target-title">Workspace / 大楼 B</h3><p data-edit="p05-target-copy">另一个逻辑信任域，拥有自己的成员、角色与资源。</p><p class="denied-copy" data-edit="p05-target-denied">拿 A 大楼的卡直接闯 B 大楼，前台拒绝。</p></div>
+<div class="p05-deny" aria-hidden="true">×</div><span class="p05-deny-label" data-edit="p05-deny-label">跨域直接拒绝</span>
+<div class="closing reveal d4" data-edit="p05-closing">但“能进大楼”不等于“能进所有房间”：楼内禁区还需要自己的门禁与检查。</div>
+</section>
+
+<!-- P06｜权限基建：权威规则、PDP 决策、PEP 执行、运行时外可信边界、防直连与撤销。 -->
+<section class="slide" id="slide-6" aria-label="P06 统一权限底座与禁区独立门禁">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p06-eyebrow">06 / 权限基建 · 权威规则 + 可信决策 + 不可绕过执行</span><span class="page">06 <span>/ 10</span></span></div><h2 data-edit="p06-title">统一权限底座：进入大楼之后，禁区仍有独立门禁</h2><div class="title-rule"></div><p class="lede" data-edit="p06-lede">“能进大楼”不等于能进财务室、机房或实验室；禁区不能只贴“禁止进入”，必须有实际检查与拦截。</p></header>
+<svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M488 410H535V320H1195V345" marker-end="url(#arrow)"/><path d="M890 480H980" marker-end="url(#arrow)"/><path d="M1410 480H1500" marker-end="url(#arrow)"/><path class="dash accent" d="M730 575V704H1666V575" marker-end="url(#arrowRed)"/></svg>
+<div class="p06-foundation reveal d1"><b data-edit="p06-foundation-title">复用已有事实与身份基础</b><p data-edit="p06-foundation-copy">Workspace · 仿真平台 A · Agent 平台 B · 企业 IdP · 部门 JWT · 现有权限中心；保留并承接，不推倒重建。</p></div>
+<div class="p06-center reveal-left d1"><span class="p06-state" data-edit="p06-center-state">补齐统一治理｜权威规则＝门禁规则</span><h3 data-edit="p06-center-title">权威权限配置中心</h3><p data-edit="p06-center-facts">汇聚 Workspace 与已有平台提供的权威事实。</p><p data-edit="p06-center-rules">管理规则、签名版本、发布、撤销与审计汇总。</p><p data-edit="p06-center-distribution">决策可按调用形态集中或本地，不把部署位置一刀切。</p></div>
+<div class="p06-revoke reveal-left d2"><h3 data-edit="p06-revoke-title">撤销与安全紧急停用</h3><p data-edit="p06-revoke-copy">中心保留独立撤销通道，可作用于员工、Agent、App、Token 和规则。</p><p class="tech" data-edit="p06-revoke-note">中心故障 ≠ 安全紧急停用；两者采用不同策略。</p></div>
+<div class="p06-runtime reveal d2"><h3 data-edit="p06-runtime-title">不可信 App／Agent 运行区</h3><p data-edit="p06-runtime-copy">运行用户或 AI 生成代码。<br>代码不能自授权，也不能修改权限逻辑。</p></div>
+<div class="p06-gateway reveal-scale d2"><span class="p06-state" data-edit="p06-gateway-state">补齐可信执行｜独立门禁与检查</span><h3 data-edit="p06-gateway-title">独立权限网关｜运行时之外</h3><div class="p06-gateway-map"><div><b data-edit="p06-pdp-title">PDP｜决定能否进入</b><p data-edit="p06-pdp-copy">集中或本地决策，依据权威事实与规则。</p></div><div><b data-edit="p06-pep-title">PEP｜实际放行或拒绝</b><p data-edit="p06-pep-copy">位于独立权限网关或可信宿主侧，贴近资源执行。</p></div></div><p class="tech" data-edit="p06-gateway-note">独立权限网关为不可信代码提供可信执行边界；用户／AI 生成代码不可修改 PDP／PEP。</p></div>
+<div class="p06-resource reveal-left d3"><h3 data-edit="p06-resource-title">禁区｜工具与资源</h3><p data-edit="p06-resource-copy">财务室 · 机房 · 实验室<br>工具 · 数据 · 服务</p><p class="tech" data-edit="p06-resource-note">资源侧网络策略仅允许来自可信网关的访问。</p></div>
+<div class="p06-direct-label" data-edit="p06-direct-label">× 绕过接口直连资源：资源侧拒绝</div>
+<div class="p06-platform-fact reveal d3"><div><b data-edit="p06-b-title">Agent 平台 B｜当前集中 PDP 可复用</b><p data-edit="p06-b-copy">当前无本地 PDP，继续走集中 PDP；工具调用在本地完成，不造成跨服务／跨平台调用的鉴权放大，与当前调用形态适配。</p></div><div><b data-edit="p06-local-title">本地决策｜后续按需引入</b><p data-edit="p06-local-copy">当跨服务调用增多，或时延、规模和可用性要求变化时，再引入本地 PDP／规则快照；PEP 始终贴近资源且不可绕过。</p></div></div>
+<div class="closing reveal d4" data-edit="p06-closing"><b>决策可以集中或本地；执行必须贴近资源且不可绕过。</b> 权限基建先补统一规则与可信执行，任务凭证设计见下一页。</div>
+</section>
+
+<!-- P07｜权限基建之后，用 OBO 委托和任务 Token 限制规则误配、凭证泄露或诱导误用的爆炸半径。 -->
+<section class="slide" id="slide-7" aria-label="P07 Gap 1 OBO 与任务 Token 限制爆炸半径">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p07-eyebrow">07 / GAP 1 · OBO 委托 + 工作负载身份 + 任务 Token</span><span class="page">07 <span>/ 10</span></span></div><h2 data-edit="p07-title">Gap 1：凭证做小——权限万一出问题，也要限制爆炸半径</h2><div class="title-rule"></div></header>
+<svg class="diagram" viewBox="0 0 1920 1080" aria-hidden="true"><path d="M800 378H870" marker-end="url(#arrow)"/><path d="M1470 378H1540" marker-end="url(#arrow)"/><path class="dash accent" d="M1740 290V245H1685V290" marker-end="url(#arrowRed)"/></svg>
+<div class="p07-why reveal-left d1"><div class="ww-head"><b>WHY</b><span data-edit="p07-why-title">权限基建完成，为什么还不够</span></div><ul class="clean"><li data-edit="p07-w1">规则可能配置错误，凭证可能泄露，Agent 也可能被诱导误用权限。</li><li data-edit="p07-w2">若直接继承完整员工权限，一次错误会扩大到员工可访问的全部资源。</li><li data-edit="p07-w3">不把员工 SSOID 或完整员工 JWT 直接交给 Agent；用任务级凭证限制爆炸半径。</li></ul></div>
+<div class="p07-what reveal-left d2"><div class="ww-head"><b>WHAT</b><span data-edit="p07-what-title">委托、身份、凭证各司其职</span></div><p data-edit="p07-what1"><b>代表某人行事（OBO）</b>同时保留委托人与实际执行者。</p><p data-edit="p07-what2"><b>工作负载身份</b>确认哪个 Agent 在执行；<b>任务 Token</b>限定本次行动范围。</p><p data-edit="p07-what3">任务 Token 绑定 Workspace、任务、资源、动作、目标子系统和有效期，规定这次最多能做什么。</p></div>
+<div class="node p07-source reveal d1"><h3 data-edit="p07-source-title">用户 / 委托人</h3><p data-edit="p07-source-copy">企业 SSO<br>部门 JWT</p><p class="tech" data-edit="p07-source-tech">身份基础继续保留</p></div>
+<div class="p07-pass reveal-scale d2"><span class="tech">OBO DELEGATION / TASK TOKEN</span><h3 data-edit="p07-pass-title">委托关系＋任务通行证</h3><div class="pass-fields"><span data-edit="p07-f1">委托人 / OBO subject</span><span data-edit="p07-f2">Agent 工作负载 / actor</span><span data-edit="p07-f3">Workspace</span><span data-edit="p07-f4">任务 / Task ID</span><span data-edit="p07-f5">目标资源</span><span data-edit="p07-f6">动作 / Scope</span><span data-edit="p07-f7">目标子系统 / Audience</span><span data-edit="p07-f8">有效期 / 可撤销</span></div><span class="pass-tag" data-edit="p07-stub">短时 · 限域 · 绑定委托与执行者</span></div>
+<div class="node important p07-local reveal d3"><h3 data-edit="p07-local-title">独立权限网关 / 可信宿主</h3><p data-edit="p07-local-copy">验证 OBO 与任务 Token<br>按 Workspace 与规则执行</p><p class="tech" data-edit="p07-stop-arrow">撤销 / 紧急停用</p></div>
+<div class="p07-no-sso" data-edit="p07-no-sso">权限出错时，影响最多落在本次任务范围，而不是员工全部资源。</div>
+<div class="p07-distinct reveal d3"><div><b data-edit="p07-d1t">OBO｜代表谁行动</b><p data-edit="p07-d1">保留“用户委托 Agent”的关系与审计主体。</p></div><div><b data-edit="p07-d2t">工作负载身份｜谁在执行</b><p data-edit="p07-d2">确认实际执行的 Agent，不与用户身份混为一谈。</p></div><div><b data-edit="p07-d3t">任务 Token｜能做什么</b><p data-edit="p07-d3">本次只能在指定 Workspace、资源、动作和有效期内行动。</p></div></div>
+<div class="p07-how reveal d4"><div class="ww-head"><b>HOW</b><span data-edit="p07-how-title">怎么做 / 签发、验证、复用、撤销</span></div><div class="how-steps"><div class="how-step"><b>01</b><p data-edit="p07-h1">可信组件确认委托人、OBO 关系与 Agent 工作负载身份。</p></div><div class="how-step"><b>02</b><p data-edit="p07-h2">按任务签发／换发绑定八类要素的限域 Token。</p></div><div class="how-step"><b>03</b><p data-edit="p07-h3">独立权限网关或可信宿主侧验证、决策并执行。</p></div><div class="how-step"><b>04</b><p data-edit="p07-h4">同任务合理复用；高风险时缩短有效期、撤销或紧急停用。</p></div><div class="how-step"><b>05</b><p data-edit="p07-h5">实例销毁后停止续发，并撤销任务凭证。</p></div></div></div>
+<div class="reference" data-edit="p07-ref"><b>边界：</b>OBO 说明“替谁做”，任务 Token 限定“这次最多能做什么”。业界参考：OAuth 2.0 Token Exchange（RFC 8693）、SPIFFE / SPIRE。</div>
+</section>
+
+<!-- P08｜权限 DFX 以一次误拒绝为例，从统一上下文定位到具体 PDP 决策原因与 PEP 执行结果。 -->
+<section class="slide" id="slide-8" aria-label="P08 Gap 2 权限 DFX 快速定位放行或拒绝">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p08-eyebrow">08 / GAP 2 · 权限 DFX · 可观测 + 可定位 + 可还原 + 可处置</span><span class="page">08 <span>/ 10</span></span></div><h2 data-edit="p08-title">Gap 2：权限 DFX——出了问题，快速定位为什么放行或拒绝</h2><div class="title-rule"></div><p class="lede" data-edit="p08-lede">权限 DFX 在这里指权限系统的<strong>可观测、可定位、可还原和可处置</strong>能力，而不是单纯多打日志。</p></header>
+<div class="p08-why reveal d1"><div><b data-edit="p08-w1t">调用树按任务动态展开</b><p data-edit="p08-w1">后端、Agent、模型和工具增多，同步请求、异步消息、重试和流式处理交错。</p></div><div><b data-edit="p08-w2t">决策与执行分布在不同点</b><p data-edit="p08-w2">权限判断可能发生在权限中心、集中 PDP、未来的本地 PDP 和不同 PEP。</p></div><div><b data-edit="p08-w3t">当前尚未统一落地 Trace ID</b><p data-edit="p08-w3">各系统记录缺少共同关联键；发生误放行／误拒绝时，定位慢、还原难。</p></div></div>
+<div class="p08-case-label" data-edit="p08-case-label">示例｜一次误拒绝，从用户请求定位到具体决策与执行点</div>
+<div class="p08-case reveal-scale d2"><div class="p08-case-node"><h3 data-edit="p08-n1t">哪次请求</h3><p data-edit="p08-n1">REQ-1042</p><p class="tech" data-edit="p08-n1s">Trace tr-7f2a</p></div><div class="p08-case-node"><h3 data-edit="p08-n2t">哪个 Agent</h3><p data-edit="p08-n2">Agent-17</p><p class="tech" data-edit="p08-n2s">Task task-2048</p></div><div class="p08-case-node"><h3 data-edit="p08-n3t">哪段调用</h3><p data-edit="p08-n3">Tool-08</p><p class="tech" data-edit="p08-n3s">parent → child Span</p></div><div class="p08-case-node"><h3 data-edit="p08-n4t">PDP 为什么拒绝</h3><p data-edit="p08-n4">集中 PDP · DENY</p><p class="tech" data-edit="p08-n4s">scope-mismatch</p></div><div class="p08-case-node result"><h3 data-edit="p08-n5t">PEP 实际结果</h3><p data-edit="p08-n5">Gateway-02 · BLOCKED</p><p class="tech" data-edit="p08-n5s">资源未被访问</p></div></div>
+<div class="p08-panels"><div class="p08-panel reveal-left d2"><h3 data-edit="p08-context-title">统一定位上下文｜先关联，再还原</h3><div class="p08-context-row"><b data-edit="p08-trace-title">Trace ID</b><span data-edit="p08-trace-copy">一次端到端执行的统一关联号；在 HTTP、消息、异步任务和流式处理中传递。</span></div><div class="p08-context-row"><b data-edit="p08-span-title">父子 Span</b><span data-edit="p08-span-copy">记录每次调用及父子关系，还原动态调用树，而不是只重复同一个 ID。</span></div><div class="p08-context-row"><b data-edit="p08-task-title">Task ID</b><span data-edit="p08-task-copy">关联用户任务、重试和子任务；它不是 Trace ID，也不是权限凭证。</span></div></div><div class="p08-panel reveal-left d3"><h3 data-edit="p08-evidence-title">权限证据｜一次回答完整定位问题</h3><div class="p08-evidence"><span data-edit="p08-e1"><b>谁委托：</b>张三 → Agent-17（OBO）</span><span data-edit="p08-e2"><b>哪个 Token：</b>tok-…93（编号）</span><span data-edit="p08-e3"><b>规则版本：</b>rule-v42</span><span data-edit="p08-e4"><b>PDP 原因：</b>scope-mismatch</span><span data-edit="p08-e5"><b>PEP 结果：</b>BLOCKED / Gateway-02</span><span data-edit="p08-e6"><b>请求与执行者：</b>REQ-1042 / Agent-17</span></div></div></div>
+<div class="p08-capabilities reveal d3"><div><b data-edit="p08-c1t">可观测</b><span data-edit="p08-c1">网关、Agent、工具、PDP、PEP 和资源事件使用同一关联键。</span></div><div><b data-edit="p08-c2t">可定位</b><span data-edit="p08-c2">定位到具体请求、规则版本、PDP 原因代码和 PEP 执行结果。</span></div><div><b data-edit="p08-c3t">可还原</b><span data-edit="p08-c3">还原误配、规则发布异常、凭证错误、调用路径异常和绕过行为。</span></div><div><b data-edit="p08-c4t">可处置</b><span data-edit="p08-c4">修复规则、撤销凭证或紧急停用，并用同一上下文复核。</span></div></div>
+<div class="p08-footer reveal d4"><p data-edit="p08-standard"><b>成熟实践，尚未统一落地：</b>业界已有 W3C Trace Context、OpenTelemetry；我们仍需统一上下文传播与权限事件语义。</p><p data-edit="p08-boundary"><b>边界：</b>Trace ID 只用于关联，不用于认证或授权（Auth）；需要时再关联 OBO 委托与 Token 编号。</p></div>
+</section>
+
+<!-- P09｜从任务意图到全链上下文、旁路持续鉴定、最终规则扫描与释放前同步处置。 -->
+<section class="slide" id="slide-9" aria-label="P09 Gap 3 从意图识别到最终放行">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p09-eyebrow">09 / GAP 3 · 意图、上下文、联合决策与释放控制</span><span class="page">09 <span>/ 10</span></span></div><h2 data-edit="p09-title">Gap 3：出口受控——从意图识别到最终放行</h2><div class="title-rule"></div><p class="lede" data-edit="p09-lede">有权读取 ≠ 适合向当前接收方外发；只看最终文本无法理解完整风险，判断必须从意图开始并持续结合全链上下文。</p></header>
+<div class="p09-role reveal d1"><h3 data-edit="p09-role-title">AI Gateway＝模型、工具和数据出口的流量汇聚点与策略执行点</h3><p data-edit="p09-role-copy">权威权限系统、旁路影子风险小模型和敏感内容规则扫描分别提供专业判断；Gateway 负责汇聚与执行，不是独立完成所有风险判断的全知引擎。</p></div>
+<div class="p09-flow-label" data-edit="p09-flow-label">HOW｜五个环节持续更新风险，最终在释放前联合决策</div>
+<div class="p09-flow">
+<article class="p09-stage reveal d1"><b>01 / 任务入口</b><h3 data-edit="p09-s1t">识别意图</h3><p data-edit="p09-s1">判断用户目标、输出对象与初始风险；识别可能的数据汇总、导出、外发、绕过限制或套取内部信息意图；形成后续可持续更新的风险上下文。</p></article>
+<article class="p09-stage reveal d1"><b>02 / 执行过程</b><h3 data-edit="p09-s2t">建立全链风险上下文</h3><p data-edit="p09-s2">关联用户意图、对话历史、Agent 计划、检索结果及敏感级别、工具调用、模型上下文、中间结果和目标接收方。用 P08 的 Trace ID／Task ID 关联同一任务，服务于实时风险判断。</p></article>
+<article class="p09-stage reveal d2"><b>03 / 生成过程 · 旁路</b><h3 data-edit="p09-s3t">影子风险小模型持续鉴定</h3><p data-edit="p09-s3">分析意图变化、上下文组合风险、提示词注入、诱导泄密、敏感信息、系统提示词／凭证／工具结果外带和接收方适配性；输出风险等级、原因和建议动作。</p></article>
+<article class="p09-stage reveal d3"><b>04 / 最终出口</b><h3 data-edit="p09-s4t">联合决策＋敏感内容规则扫描</h3><p data-edit="p09-s4">综合权限结果、影子模型结论和最终敏感内容规则扫描。确定性检查覆盖关键词、正则、证件号、密钥或 Token 格式、文件类型、目标域名与接收方。</p></article>
+<article class="p09-stage reveal d4"><b>05 / 实际处置</b><h3 data-edit="p09-s5t">同步判定后释放</h3><p data-edit="p09-s5">普通低风险内容可继续流式输出；风险升高时暂停或缓冲；工具外发、文件下载等高风险节点必须等待判定。处置结果与原因留存关联证据。</p></article>
+</div>
+<div class="p09-actions reveal d4" data-edit="p09-actions">放行<span>·</span>脱敏<span>·</span>截断<span>·</span>缓冲<span>·</span>阻断<span>·</span>转人工</div>
+<div class="p09-limits reveal d5"><div data-edit="p09-sync"><b>旁路与同步的边界：</b>完全异步的影子观察只能告警，不能保证拦截；真正拦截必须在内容交给用户或外部系统前设置同步执行点。</div><div data-edit="p09-timeout"><b>服务异常：</b>风险服务超时或不可用时，按内容级别执行既定降级、阻断或人工策略，不虚构统一默认行为。</div></div>
+</section>
+<!--
+P09 备注｜第四阶段试点工作量拆解，仅作备注，不在主页面展示：
+- AI Gateway 与全链上下文事件接入：20–35 人日。
+- 意图识别、影子风险小模型与评测集／调优：25–45 人日。
+- 敏感内容规则扫描与处置策略：15–25 人日。
+- 流式同步执行点、联调测试与试点调优：20–35 人日。
+合计 80–140 人日；与 P10 阶段 4 的试点粗估一致。
+-->
+
+<!-- P10｜四阶段：核验信任域语义→补可信执行边界→试点委托与链路→建设出口控制并推广。 -->
+<section class="slide" id="slide-10" aria-label="P10 四阶段演进路线与试点估算">
+<header class="slide-header reveal"><div class="topline"><span class="kicker" data-edit="p10-eyebrow">10 / 演进路线 · 四阶段路线与试点估算</span><span class="page">10 <span>/ 10</span></span></div><h2 data-edit="p10-title">四阶段演进路线与试点估算：不是一次性推倒重建</h2><div class="title-rule"></div><p class="lede" data-edit="p10-lede">先核验已有信任域，再补权限基建、Agent 委托与权限 DFX，最后建设出口风险控制并逐步推广。</p></header>
+<div class="phase-route reveal d1"><div class="phase"><span class="phase-no">01</span><div class="phase-main"><h3 data-edit="p10-p1t">核验并统一 Workspace 信任域语义</h3><span class="phase-effort" data-edit="p10-e1"><b>试点粗估</b>｜20–30 人日 / 2–3 周</span></div><p data-edit="p10-p1">统一角色、权限点和资源归属，确认已有逻辑边界。</p></div><div class="phase"><span class="phase-no">02</span><div class="phase-main"><h3 data-edit="p10-p2t">统一权限底座与可信执行边界</h3><span class="phase-effort" data-edit="p10-e2"><b>试点粗估</b>｜80–120 人日 / 6–8 周</span></div><p data-edit="p10-p2">复用 Agent 平台 B 当前集中 PDP；试点权威规则、独立权限网关、贴近资源的 PEP、防直连与撤销，引入 AI 代码检视数字人接入测试与发布准入。</p></div><div class="phase"><span class="phase-no">03</span><div class="phase-main"><h3 data-edit="p10-p3t">试点 OBO、任务凭证与权限 DFX／链路关联</h3><span class="phase-effort" data-edit="p10-e3"><b>试点粗估</b>｜60–90 人日 / 5–7 周</span></div><p data-edit="p10-p3">落地任务 Token、统一 Trace ID、Task ID、父子调用关系，以及规则版本、PDP 原因与 PEP 结果的关联定位。</p></div><div class="phase"><span class="phase-no">04</span><div class="phase-main"><h3 data-edit="p10-p4t">建设出口风险控制并逐步推广</h3><span class="phase-effort" data-edit="p10-e4"><b>试点粗估</b>｜80–140 人日 / 6–10 周</span></div><p data-edit="p10-p4">对应 P09：接入意图判断、影子风险小模型、敏感内容规则扫描、流式同步执行点、处置和人工策略。</p></div></div>
+<div class="effort-summary reveal d2"><b data-edit="p10-effort-label">试点粗估合计</b><strong data-edit="p10-effort-total">240–380 人日（约 12–19 人月）</strong><span data-edit="p10-effort-duration">参考日历周期约 4–6 个月（部分工作并行）</span></div>
+<div class="balances reveal d3"><div class="balance"><b data-edit="p10-b1">最小权限 <span>↔</span> 换发频率</b><span data-edit="p10-b1s">任务粒度与中心压力的平衡</span></div><div class="balance"><b data-edit="p10-b2">本地快照效率 <span>↔</span> 新鲜度</b><span data-edit="p10-b2s">撤销与规则传播的平衡</span></div><div class="balance"><b data-edit="p10-b3">流式体验 <span>↔</span> 释放前控制</b><span data-edit="p10-b3s">即时输出与同步判定的平衡</span></div><div class="balance"><b data-edit="p10-b4">语义检查价值 <span>↔</span> 代价</b><span data-edit="p10-b4s">误报、漏报、延迟与计算成本</span></div></div>
+<div class="closing reveal d4"><p data-edit="p10-closing"><b>持续底座：</b>企业 IdP、部门 JWT 与 Workspace 已有能力。工作量为试点粗估，不构成报价或排期承诺。</p><p class="effort-note" data-edit="p10-effort-note">试点口径：复用现有 IdP/JWT/Workspace/CI/CD；1 个 Workspace、2–3 个后端、1 类 Agent、3–5 个工具／资源、1 条 AI 出口；含方案设计、开发、联调、测试、安全验证和试点上线，不含全量推广、采购、外部审计、合规审批及跨部门等待。</p></div>
+</section>
+
+</main></div>
+<div class="deck-controls" aria-label="胶片导航"><button id="prevSlide" aria-label="上一页">←</button><span class="control-count" id="controlCount">01 / 10</span><button id="nextSlide" aria-label="下一页">→</button></div>
+<div class="deck-progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="edit-hotzone" title="点击进入文本编辑"></div><button class="edit-toggle" id="editToggle" title="文本编辑（E）">✎ 编辑</button>
+<div class="edit-toolbar" id="editToolbar"><span>点击文字编辑 · Ctrl+S 保存</span><button id="exportHtml">导出 HTML</button><button id="exitEdit">退出 E</button></div><div class="toast" id="toast" role="status"></div>
+<script>
+/* === PRESENTATION CONTROLLER: fixed-stage scaling, keyboard, wheel, touch and progress === */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.currentSlide = 0;
+        this.stage = document.getElementById('deckStage');
+        this.lastWheel = 0;
+        this.touchStart = null;
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        document.getElementById('prevSlide').addEventListener('click', () => this.previous());
+        document.getElementById('nextSlide').addEventListener('click', () => this.next());
+        window.addEventListener('hashchange', () => this.readHash());
+        this.showSlide(this.hashIndex(), false);
+    }
+    setupStageScale() {
+        const scale = () => {
+            const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+            const x = (window.innerWidth - 1920 * factor) / 2;
+            const y = (window.innerHeight - 1080 * factor) / 2;
+            this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(scale);
+    }
+    hashIndex() {
+        const match = location.hash.match(/(?:slide-)?(\d+)/);
+        return match ? Math.max(0, Math.min(this.slides.length - 1, Number(match[1]) - 1)) : 0;
+    }
+    readHash() { this.showSlide(this.hashIndex(), false); }
+    setupKeyboardNav() {
+        document.addEventListener('keydown', event => {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            if (event.target.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)) return;
+            const key = event.key;
+            if (['ArrowRight','ArrowDown','PageDown',' '].includes(key)) { event.preventDefault(); this.next(); }
+            else if (['ArrowLeft','ArrowUp','PageUp'].includes(key)) { event.preventDefault(); this.previous(); }
+            else if (key === 'Home') { event.preventDefault(); this.showSlide(0); }
+            else if (key === 'End') { event.preventDefault(); this.showSlide(this.slides.length - 1); }
+        });
+    }
+    setupWheelNav() {
+        document.addEventListener('wheel', event => {
+            if (event.ctrlKey || document.body.classList.contains('editing')) return;
+            const now = Date.now();
+            if (now - this.lastWheel < 650 || Math.abs(event.deltaY) < 18) return;
+            this.lastWheel = now;
+            event.deltaY > 0 ? this.next() : this.previous();
+        }, { passive: true });
+    }
+    setupTouchNav() {
+        document.addEventListener('touchstart', event => {
+            if (document.body.classList.contains('editing')) return;
+            const t = event.changedTouches[0];
+            this.touchStart = { x: t.clientX, y: t.clientY, time: Date.now() };
+        }, { passive: true });
+        document.addEventListener('touchend', event => {
+            if (!this.touchStart || document.body.classList.contains('editing')) return;
+            const t = event.changedTouches[0];
+            const dx = t.clientX - this.touchStart.x;
+            const dy = t.clientY - this.touchStart.y;
+            if (Date.now() - this.touchStart.time < 800 && Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                dx < 0 ? this.next() : this.previous();
+            }
+            this.touchStart = null;
+        }, { passive: true });
+    }
+    showSlide(index, updateHash = true) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+            const active = i === this.currentSlide;
+            slide.classList.toggle('active', active);
+            slide.classList.toggle('visible', active);
+            slide.setAttribute('aria-hidden', String(!active));
+        });
+        const label = String(this.currentSlide + 1).padStart(2, '0') + ' / ' + String(this.slides.length).padStart(2, '0');
+        document.getElementById('controlCount').textContent = label;
+        document.getElementById('progressBar').style.width = ((this.currentSlide + 1) / this.slides.length * 100) + '%';
+        document.getElementById('prevSlide').disabled = this.currentSlide === 0;
+        document.getElementById('nextSlide').disabled = this.currentSlide === this.slides.length - 1;
+        if (updateHash) history.replaceState(null, '', '#slide-' + (this.currentSlide + 1));
+        if (window.inlineEditor) window.inlineEditor.refreshEditables();
+    }
+    next() { this.showSlide(this.currentSlide + 1); }
+    previous() { this.showSlide(this.currentSlide - 1); }
+}
+
+/* === INLINE TEXT EDITOR: E / hover entry, local save, Ctrl+S and HTML export === */
+class InlineEditor {
+    constructor(deck) {
+        this.deck = deck;
+        this.isActive = false;
+        this.storageKey = 'ai-native-authorization-industrial-v3';
+        this.toggleButton = document.getElementById('editToggle');
+        this.toolbar = document.getElementById('editToolbar');
+        this.toastElement = document.getElementById('toast');
+        this.saveTimer = null;
+        this.restoreEdits();
+        this.setupEvents();
+    }
+    setupEvents() {
+        const hotzone = document.querySelector('.edit-hotzone');
+        let hideTimeout = null;
+        const show = () => { clearTimeout(hideTimeout); if (!this.isActive) this.toggleButton.classList.add('show'); };
+        const hideLater = () => { hideTimeout = setTimeout(() => { if (!this.isActive) this.toggleButton.classList.remove('show'); }, 400); };
+        hotzone.addEventListener('mouseenter', show);
+        hotzone.addEventListener('mouseleave', hideLater);
+        this.toggleButton.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+        this.toggleButton.addEventListener('mouseleave', hideLater);
+        hotzone.addEventListener('click', () => this.toggleEditMode());
+        this.toggleButton.addEventListener('click', () => this.toggleEditMode());
+        document.getElementById('exitEdit').addEventListener('click', () => this.toggleEditMode(false));
+        document.getElementById('exportHtml').addEventListener('click', () => this.exportHtml());
+        document.addEventListener('input', event => {
+            if (this.isActive && event.target.closest('[data-edit]')) {
+                clearTimeout(this.saveTimer);
+                this.saveTimer = setTimeout(() => this.saveLocal(false), 500);
+            }
+        });
+        document.addEventListener('keydown', event => {
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
+                event.preventDefault(); this.saveLocal(true); return;
+            }
+            if ((event.key === 'e' || event.key === 'E') && !event.target.isContentEditable && !event.ctrlKey && !event.metaKey) {
+                event.preventDefault(); this.toggleEditMode();
+            }
+            if (event.key === 'Escape' && this.isActive) this.toggleEditMode(false);
+        });
+    }
+    refreshEditables() {
+        document.querySelectorAll('[data-edit]').forEach(element => {
+            const editable = this.isActive && !!element.closest('.slide.active');
+            element.contentEditable = editable ? 'true' : 'false';
+            element.spellcheck = false;
+        });
+    }
+    toggleEditMode(force) {
+        this.isActive = typeof force === 'boolean' ? force : !this.isActive;
+        document.body.classList.toggle('editing', this.isActive);
+        this.toggleButton.classList.toggle('active', this.isActive);
+        this.toggleButton.classList.remove('show');
+        this.toolbar.classList.toggle('show', this.isActive);
+        this.refreshEditables();
+        this.toast(this.isActive ? '编辑模式：点击当前页文字修改，Ctrl+S 保存' : '已退出编辑模式');
+    }
+    saveLocal(notify) {
+        const data = {};
+        document.querySelectorAll('[data-edit]').forEach(element => { data[element.dataset.edit] = element.innerHTML; });
+        try { localStorage.setItem(this.storageKey, JSON.stringify(data)); if (notify) this.toast('已保存到当前浏览器'); }
+        catch (error) { if (notify) this.toast('浏览器存储不可用，请使用“导出 HTML”'); }
+    }
+    restoreEdits() {
+        try {
+            const data = JSON.parse(localStorage.getItem(this.storageKey) || '{}');
+            Object.entries(data).forEach(([id, html]) => {
+                const element = document.querySelector(`[data-edit="${id}"]`);
+                if (element) element.innerHTML = html;
+            });
+        } catch (error) { /* A corrupt local draft must not block the presentation. */ }
+    }
+    exportHtml() {
+        this.saveLocal(false);
+        const clone = document.documentElement.cloneNode(true);
+        clone.querySelectorAll('[contenteditable]').forEach(element => element.removeAttribute('contenteditable'));
+        clone.querySelector('.edit-toolbar').classList.remove('show');
+        clone.querySelector('.edit-toggle').classList.remove('show','active');
+        clone.querySelector('body').classList.remove('editing');
+        const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'ai-native-authorization-edited.html';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        this.toast('已导出可继续编辑的 HTML 文件');
+    }
+    toast(message) {
+        this.toastElement.textContent = message;
+        this.toastElement.classList.add('show');
+        clearTimeout(this.toastTimer);
+        this.toastTimer = setTimeout(() => this.toastElement.classList.remove('show'), 2200);
+    }
+}
+
+const deck = new SlidePresentation();
+window.deck = deck;
+window.inlineEditor = new InlineEditor(deck);
+</script>
+</body>
+</html>

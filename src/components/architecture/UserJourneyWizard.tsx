@@ -304,7 +304,7 @@ idle_scale_to_zero:
       {/* Flat Header + Persona Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <h2 className="text-[14px] font-medium text-[#f4f5f7]">
+          <h2 className="text-[15px] font-medium text-[#e5e5ee]">
             交互式业务全流程
           </h2>
           <span className="text-white/20" aria-hidden="true">·</span>
@@ -313,7 +313,7 @@ idle_scale_to_zero:
           </span>
         </div>
 
-        <div className="flex p-0.5 bg-[#0e0f11] border border-white/[0.06] rounded-md text-xs">
+        <div className="flex p-0.5 bg-[#13131c] border border-white/[0.06] rounded-md text-xs">
           <button
             onClick={() => {
               setActivePersona('engineer');
@@ -380,7 +380,7 @@ idle_scale_to_zero:
         <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-[14px] font-medium text-[#f4f5f7]">
+              <h3 className="text-[15px] font-medium text-[#e5e5ee]">
                 {currentStep.title}
               </h3>
               <button
@@ -441,7 +441,7 @@ idle_scale_to_zero:
                         className={`text-left px-3 py-2 cursor-pointer transition-colors ${
                           isSelected
                             ? 'bg-white/[0.06] text-white'
-                            : 'bg-transparent text-white/65 hover:bg-white/[0.03]'
+                            : 'bg-transparent text-white/65 hover:bg-white/[0.035]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1.5">
@@ -452,7 +452,7 @@ idle_scale_to_zero:
                             }`}
                           />
                         </div>
-                        <div className="mt-0.5 text-[10px] font-mono tabular-nums text-white/40 truncate">
+                        <div className="mt-0.5 text-[11px] font-mono tabular-nums text-white/40 truncate">
                           {mod.geometryAsset.fileSize} · {mod.meshAsset.elementCount.split(' ')[0]}
                         </div>
                       </button>
@@ -487,7 +487,7 @@ idle_scale_to_zero:
         </div>
 
         {/* Right: Single Floating Focal Contract Terminal */}
-        <div className="lg:col-span-6 bg-[#0e0f11] border border-white/[0.07] rounded-lg flex flex-col overflow-hidden">
+        <div className="lg:col-span-6 bg-[#13131c] border border-white/[0.07] rounded-lg flex flex-col overflow-hidden">
           <div className="px-3.5 py-2 border-b border-white/[0.06] flex items-center justify-between text-[11px]">
             <div className="flex items-center gap-2">
               <span className="w-1.5 h-1.5 rounded-full bg-[#5e6ad2]" />

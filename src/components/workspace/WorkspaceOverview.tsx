@@ -33,7 +33,7 @@ export const WorkspaceOverview: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#121316] overflow-y-auto">
+    <div className="flex-1 min-h-0 flex flex-col bg-[#13131c] overflow-y-auto">
       {/* Top Sub-Navigation Pills matching Linear Overview / Workflows / Functions / Members */}
       <div className="px-8 py-3.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div role="tablist" aria-label="工作空间视图" className="flex items-center gap-2 text-[13px]">
@@ -41,7 +41,7 @@ export const WorkspaceOverview: React.FC = () => {
             type="button"
             role="tab"
             aria-selected={true}
-            className="px-3 py-1 rounded-full bg-white/[0.08] border border-white/[0.1] text-[#f7f8f8] font-medium cursor-pointer transition-colors"
+            className="px-3 py-1 rounded-full bg-white/[0.075] border border-white/[0.1] text-[#e5e5ee] font-medium cursor-pointer transition-colors"
           >
             Overview
           </button>
@@ -50,7 +50,7 @@ export const WorkspaceOverview: React.FC = () => {
             role="tab"
             aria-selected={false}
             onClick={() => goToTab('workflows', 'workflows')}
-            className="px-3 py-1 rounded-full border border-white/[0.06] text-[#8a8f98] hover:text-[#f7f8f8] hover:border-white/[0.12] cursor-pointer transition-colors"
+            className="px-3 py-1 rounded-full border border-white/[0.06] text-[#9a9aa2] hover:text-[#e5e5ee] hover:border-white/[0.12] cursor-pointer transition-colors"
           >
             工作流 ({workspaceWorkflows.length})
           </button>
@@ -59,7 +59,7 @@ export const WorkspaceOverview: React.FC = () => {
             role="tab"
             aria-selected={false}
             onClick={() => goToTab('ws-functions', 'ws-functions')}
-            className="px-3 py-1 rounded-full border border-white/[0.06] text-[#8a8f98] hover:text-[#f7f8f8] hover:border-white/[0.12] cursor-pointer transition-colors"
+            className="px-3 py-1 rounded-full border border-white/[0.06] text-[#9a9aa2] hover:text-[#e5e5ee] hover:border-white/[0.12] cursor-pointer transition-colors"
           >
             函数 ({workspaceFunctions.length})
           </button>
@@ -68,7 +68,7 @@ export const WorkspaceOverview: React.FC = () => {
             role="tab"
             aria-selected={false}
             onClick={() => setWorkspaceModalMode('invite')}
-            className="px-3 py-1 rounded-full border border-white/[0.06] text-[#8a8f98] hover:text-[#f7f8f8] hover:border-white/[0.12] cursor-pointer transition-colors"
+            className="px-3 py-1 rounded-full border border-white/[0.06] text-[#9a9aa2] hover:text-[#e5e5ee] hover:border-white/[0.12] cursor-pointer transition-colors"
           >
             成员 ({currentWorkspace.members.length})
           </button>
@@ -93,12 +93,12 @@ export const WorkspaceOverview: React.FC = () => {
                 >
                   {currentWorkspace.shortCode}
                 </div>
-                <h1 className="text-[22px] font-medium text-[#f7f8f8] tracking-tight truncate">
+                <h1 className="text-[22px] font-medium text-[#e5e5ee] tracking-tight truncate">
                   {currentWorkspace.name}
                 </h1>
               </div>
 
-              <p className="text-[14px] text-[#8a8f98] leading-relaxed max-w-[540px]">
+              <p className="text-[15px] text-[#9a9aa2] leading-relaxed max-w-[540px]">
                 {currentWorkspace.description}
               </p>
             </div>
@@ -107,10 +107,10 @@ export const WorkspaceOverview: React.FC = () => {
             <section className="space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-[15px] font-medium text-[#f7f8f8]">
+                  <h2 className="text-[15px] font-medium text-[#e5e5ee]">
                     资源 Workspace resources
                   </h2>
-                  <p className="text-[13px] text-[#8a8f98] mt-0.5">
+                  <p className="text-[13px] text-[#9a9aa2] mt-0.5">
                     当前工作空间隔离绑定的自有数据库、外部 API 接口、关联代码仓与仿真模组资产。
                   </p>
                 </div>
@@ -121,7 +121,7 @@ export const WorkspaceOverview: React.FC = () => {
                     onClick={() => setWorkspaceModalMode('external-api')}
                     aria-label="接入外部 API 资源"
                     title="接入外部 API 资源"
-                    className="h-7 px-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.07] flex items-center gap-1 text-[12px] text-[#d0d6e0] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                    className="h-7 px-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.07] flex items-center gap-1 text-[12px] text-[#e5e5ee] hover:text-[#e5e5ee] transition-colors cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>外部 API</span>
@@ -131,7 +131,7 @@ export const WorkspaceOverview: React.FC = () => {
                     onClick={() => setWorkspaceModalMode('database')}
                     aria-label="连接或更新数据库"
                     title="连接或更新数据库"
-                    className="w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.07] flex items-center justify-center text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.07] flex items-center justify-center text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer"
                   >
                     <Database className="w-3.5 h-3.5" />
                   </button>
@@ -140,7 +140,7 @@ export const WorkspaceOverview: React.FC = () => {
                     onClick={() => setWorkspaceModalMode('git')}
                     aria-label="关联或更新代码仓"
                     title="关联或更新代码仓"
-                    className="w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.07] flex items-center justify-center text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                    className="w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.07] flex items-center justify-center text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer"
                   >
                     <FolderKanban className="w-3.5 h-3.5" />
                   </button>
@@ -152,12 +152,12 @@ export const WorkspaceOverview: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setWorkspaceModalMode('database')}
-                  className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] px-1 transition-colors cursor-pointer group"
+                  className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-white/[0.035] px-1 transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <Database className="w-4 h-4 text-[#8a8f98] group-hover:text-[#f7f8f8] shrink-0" />
+                    <Database className="w-4 h-4 text-[#9a9aa2] group-hover:text-[#e5e5ee] shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[13px] font-medium text-[#d0d6e0] group-hover:text-[#f7f8f8] truncate">
+                      <div className="text-[13px] font-medium text-[#e5e5ee] group-hover:text-[#e5e5ee] truncate">
                         {currentWorkspace.dataSource.label}
                       </div>
                       <div className="text-[12px] font-mono text-[#5e636e] truncate">
@@ -174,12 +174,12 @@ export const WorkspaceOverview: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setWorkspaceModalMode('git')}
-                  className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] px-1 transition-colors cursor-pointer group"
+                  className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-white/[0.035] px-1 transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <GitBranch className="w-4 h-4 text-[#8a8f98] group-hover:text-[#f7f8f8] shrink-0" />
+                    <GitBranch className="w-4 h-4 text-[#9a9aa2] group-hover:text-[#e5e5ee] shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[13px] font-medium text-[#d0d6e0] group-hover:text-[#f7f8f8] truncate font-mono">
+                      <div className="text-[13px] font-medium text-[#e5e5ee] group-hover:text-[#e5e5ee] truncate font-mono">
                         {currentWorkspace.gitRepo.repoName}
                       </div>
                       <div className="text-[12px] font-mono text-[#5e636e] truncate">
@@ -187,7 +187,7 @@ export const WorkspaceOverview: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                  <span className="text-[12px] font-mono text-[#8a8f98] shrink-0">
+                  <span className="text-[12px] font-mono text-[#9a9aa2] shrink-0">
                     {currentWorkspace.gitRepo.branch}
                   </span>
                 </button>
@@ -196,16 +196,16 @@ export const WorkspaceOverview: React.FC = () => {
                 {workspaceExternalApis.map(api => (
                   <div
                     key={api.id}
-                    className="w-full py-3.5 flex items-center justify-between gap-4 px-1 hover:bg-white/[0.02] transition-colors"
+                    className="w-full py-3.5 flex items-center justify-between gap-4 px-1 hover:bg-white/[0.035] transition-colors"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <Globe className="w-4 h-4 text-[#8a8f98] shrink-0" />
+                      <Globe className="w-4 h-4 text-[#9a9aa2] shrink-0" />
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="text-[13px] font-medium text-[#d0d6e0] truncate">
+                          <span className="text-[13px] font-medium text-[#e5e5ee] truncate">
                             {api.name}
                           </span>
-                          <span className="text-[11px] font-mono text-[#8a8f98]">
+                          <span className="text-[11px] font-mono text-[#9a9aa2]">
                             {api.method}
                           </span>
                         </div>
@@ -222,7 +222,7 @@ export const WorkspaceOverview: React.FC = () => {
                       className={`text-[12px] font-mono shrink-0 px-2 py-0.5 rounded-[5px] border transition-colors cursor-pointer ${
                         api.status === 'active'
                           ? 'text-[#27a66b] border-[#27a66b]/25 hover:bg-[#27a66b]/10'
-                          : 'text-[#8a8f98] border-white/[0.08] hover:bg-white/[0.05]'
+                          : 'text-[#9a9aa2] border-white/[0.08] hover:bg-white/[0.05]'
                       }`}
                     >
                       {api.status === 'active' ? '已连通' : '已停用'}
@@ -239,12 +239,12 @@ export const WorkspaceOverview: React.FC = () => {
                       setSelectedModuleId(mod.id);
                       goToTab('module-view', `ws-mod-${mod.id}`);
                     }}
-                    className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-white/[0.02] px-1 transition-colors cursor-pointer group"
+                    className="w-full py-3.5 flex items-center justify-between gap-4 text-left hover:bg-white/[0.035] px-1 transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <Boxes className="w-4 h-4 text-[#8a8f98] group-hover:text-[#f7f8f8] shrink-0" />
+                      <Boxes className="w-4 h-4 text-[#9a9aa2] group-hover:text-[#e5e5ee] shrink-0" />
                       <div className="min-w-0">
-                        <div className="text-[13px] font-medium text-[#d0d6e0] group-hover:text-[#f7f8f8] truncate">
+                        <div className="text-[13px] font-medium text-[#e5e5ee] group-hover:text-[#e5e5ee] truncate">
                           {mod.name}
                         </div>
                         <div className="text-[12px] font-mono text-[#5e636e] truncate">
@@ -252,7 +252,7 @@ export const WorkspaceOverview: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <span className="text-[12px] font-mono text-[#8a8f98] shrink-0">
+                    <span className="text-[12px] font-mono text-[#9a9aa2] shrink-0">
                       {mod.domain}
                     </span>
                   </button>
@@ -266,13 +266,13 @@ export const WorkspaceOverview: React.FC = () => {
             {/* Members */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-medium text-[#8a8f98]">
+                <span className="text-[12px] font-medium text-[#9a9aa2]">
                   成员 Members ({currentWorkspace.members.length})
                 </span>
                 <button
                   type="button"
                   onClick={() => setWorkspaceModalMode('invite')}
-                  className="text-[12px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                  className="text-[12px] text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer"
                 >
                   管理
                 </button>
@@ -282,7 +282,7 @@ export const WorkspaceOverview: React.FC = () => {
                   <div
                     key={member.id}
                     title={`${member.name} (${member.role})`}
-                    className="w-7 h-7 rounded-full bg-[#2482c5] text-white text-[11px] font-medium flex items-center justify-center border border-[#121316]"
+                    className="w-7 h-7 rounded-full bg-[#2482c5] text-white text-[11px] font-medium flex items-center justify-center border border-[#13131c]"
                   >
                     {member.avatarInitials}
                   </div>
@@ -292,7 +292,7 @@ export const WorkspaceOverview: React.FC = () => {
                   onClick={() => setWorkspaceModalMode('invite')}
                   aria-label="邀请或管理团队成员"
                   title="邀请成员"
-                  className="w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[#8a8f98] hover:text-[#f7f8f8] flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-7 h-7 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-[#9a9aa2] hover:text-[#e5e5ee] flex items-center justify-center transition-colors cursor-pointer"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
                 </button>
@@ -301,68 +301,68 @@ export const WorkspaceOverview: React.FC = () => {
 
             {/* Go to Quick Links */}
             <div className="space-y-2.5">
-              <div className="text-[12px] font-medium text-[#8a8f98]">前往 Go to</div>
+              <div className="text-[12px] font-medium text-[#9a9aa2]">前往 Go to</div>
               <div className="space-y-1">
                 <button
                   type="button"
                   onClick={() => goToTab('workflows', 'workflows')}
-                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                 >
-                  <GitBranch className="w-4 h-4 text-[#8a8f98] shrink-0" />
+                  <GitBranch className="w-4 h-4 text-[#9a9aa2] shrink-0" />
                   <span>工作流编排与调测</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => goToTab('ws-functions', 'ws-functions')}
-                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                 >
-                  <Code2 className="w-4 h-4 text-[#8a8f98] shrink-0" />
+                  <Code2 className="w-4 h-4 text-[#9a9aa2] shrink-0" />
                   <span>函数与轻量后端</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setWorkspaceModalMode('external-api')}
-                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                 >
-                  <Globe className="w-4 h-4 text-[#8a8f98] shrink-0" />
+                  <Globe className="w-4 h-4 text-[#9a9aa2] shrink-0" />
                   <span>接入外部 API 资源</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setWorkspaceModalMode('database')}
-                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                 >
-                  <Database className="w-4 h-4 text-[#8a8f98] shrink-0" />
+                  <Database className="w-4 h-4 text-[#9a9aa2] shrink-0" />
                   <span>连接数据库</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setWorkspaceModalMode('git')}
-                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                 >
-                  <FolderKanban className="w-4 h-4 text-[#8a8f98] shrink-0" />
+                  <FolderKanban className="w-4 h-4 text-[#9a9aa2] shrink-0" />
                   <span>关联代码仓与 Agent</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => goToTab('provision', 'ops-more')}
-                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  onClick={() => goToTab('provision', 'ops-provision')}
+                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                 >
-                  <Wrench className="w-4 h-4 text-[#8a8f98] shrink-0" />
+                  <Wrench className="w-4 h-4 text-[#9a9aa2] shrink-0" />
                   <span>工具供应与接入</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => goToTab('provision', 'settings-provision')}
-                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#d0d6e0] hover:text-[#f7f8f8] hover:bg-white/[0.04] transition-colors cursor-pointer text-left"
+                  className="w-full py-1.5 px-2 -mx-2 rounded-[6px] flex items-center gap-2.5 text-[13px] text-[#e5e5ee] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer text-left"
                 >
-                  <Settings className="w-4 h-4 text-[#8a8f98] shrink-0" />
+                  <Settings className="w-4 h-4 text-[#9a9aa2] shrink-0" />
                   <span>工作空间与设置</span>
                 </button>
               </div>

@@ -992,7 +992,7 @@ export const ShimMicroserviceViewer: React.FC = () => {
   return (
     <div className="space-y-3.5">
       {/* Top Banner: Feasibility & Truth in Engineering */}
-      <div className="linear-card-sheen bg-[#0d0e11] border border-white/[0.08] rounded-xl p-3.5 space-y-2.5">
+      <div className="linear-card-sheen bg-[#13131c] border border-white/[0.08] rounded-xl p-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08] text-[#5e6ad2]">
@@ -1001,7 +1001,7 @@ export const ShimMicroserviceViewer: React.FC = () => {
             <div>
               <h3 className="text-xs font-semibold text-white flex items-center gap-2">
                 <span>微服务适配垫片驱动源码 (CAE Tool Shim Layer)</span>
-                <span className="text-[10px] font-mono font-normal px-1.5 py-0.2 rounded bg-white/[0.05] text-[#27a66b] border border-[#27a66b]/20">
+                <span className="text-[11px] font-mono font-normal px-1.5 py-0.2 rounded bg-white/[0.05] text-[#27a66b] border border-[#27a66b]/20">
                   真实可落地工程架构
                 </span>
               </h3>
@@ -1022,32 +1022,32 @@ export const ShimMicroserviceViewer: React.FC = () => {
 
         {/* 3 Technical Landmines in Reality */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-white/[0.06] text-[11px]">
-          <div className="p-2.5 rounded-lg bg-[#08090a] border border-white/[0.06] space-y-1">
+          <div className="p-2.5 rounded-lg bg-[#13131c] border border-white/[0.06] space-y-1">
             <span className="font-medium text-white/80 flex items-center gap-1.5 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-[#e59325]" />
               <span>1. Stdio 块缓冲 (PTY 伪终端)</span>
             </span>
-            <p className="text-white/45 text-[10px] leading-relaxed">
+            <p className="text-white/45 text-[11px] leading-relaxed">
               裸工具在非终端下默认启用 4KB stdout 缓冲。Shim 通过 <code className="text-[#8b95e8]">pty.openpty()</code> 伪装终端，实现逐行无延迟流式解析。
             </p>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-[#08090a] border border-white/[0.06] space-y-1">
+          <div className="p-2.5 rounded-lg bg-[#13131c] border border-white/[0.06] space-y-1">
             <span className="font-medium text-white/80 flex items-center gap-1.5 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-[#5e6ad2]" />
               <span>2. 信号翻译与状态拦截</span>
             </span>
-            <p className="text-white/45 text-[10px] leading-relaxed">
+            <p className="text-white/45 text-[11px] leading-relaxed">
               将 <code className="text-[#8b95e8]">/control</code> 翻译为 <code className="text-white/70">SIGSTOP/SIGCONT</code> 或 OpenFOAM 的 <code className="text-white/70">writeNow</code> 检查点触发文件。
             </p>
           </div>
 
-          <div className="p-2.5 rounded-lg bg-[#08090a] border border-white/[0.06] space-y-1">
+          <div className="p-2.5 rounded-lg bg-[#13131c] border border-white/[0.06] space-y-1">
             <span className="font-medium text-white/80 flex items-center gap-1.5 font-mono">
               <span className="w-1.5 h-1.5 rounded-full bg-[#27a66b]" />
               <span>3. 进程隔离与 License 守卫</span>
             </span>
-            <p className="text-white/45 text-[10px] leading-relaxed">
+            <p className="text-white/45 text-[11px] leading-relaxed">
               使用 <code className="text-[#8b95e8]">os.setsid()</code> 将解算器与 MPI 绑定为独立进程组；异常终止时调用 <code className="text-[#27a66b]">finally</code> 归还浮动许可。
             </p>
           </div>
@@ -1055,7 +1055,7 @@ export const ShimMicroserviceViewer: React.FC = () => {
       </div>
 
       {/* Interactive Simulator: Click to test each Hook live against the Shim */}
-      <div className="p-3.5 bg-[#0d0e11] border border-white/[0.08] rounded-xl space-y-2.5">
+      <div className="p-3.5 bg-[#13131c] border border-white/[0.08] rounded-xl space-y-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Terminal className="w-4 h-4 text-[#5e6ad2]" />
@@ -1066,7 +1066,7 @@ export const ShimMicroserviceViewer: React.FC = () => {
           <div className="flex items-center gap-2 text-xs font-mono">
             <span className="text-white/40">垫片状态:</span>
             <span
-              className={`px-2 py-0.5 rounded uppercase font-medium text-[10px] border ${
+              className={`px-2 py-0.5 rounded uppercase font-medium text-[11px] border ${
                 simState === 'running'
                   ? 'bg-[#27a66b]/10 text-[#27a66b] border-[#27a66b]/20'
                   : simState === 'paused'
@@ -1173,7 +1173,7 @@ export const ShimMicroserviceViewer: React.FC = () => {
       </div>
 
       {/* Code Viewer: Multi-file Source Code for CAE Tool Shim */}
-      <div className="bg-[#0d0e11] border border-white/[0.08] rounded-xl overflow-hidden flex flex-col">
+      <div className="bg-[#13131c] border border-white/[0.08] rounded-xl overflow-hidden flex flex-col">
         {/* File Tabs Header */}
         <div className="flex flex-wrap items-center justify-between border-b border-white/[0.08] bg-[#090a0d] px-3 py-2 gap-2">
           <div className="flex flex-wrap items-center gap-1 text-xs font-mono">
@@ -1186,8 +1186,8 @@ export const ShimMicroserviceViewer: React.FC = () => {
                   onClick={() => setActiveFileKey(key)}
                   className={`px-2.5 py-1.5 rounded-md font-medium cursor-pointer transition-all flex items-center gap-1.5 ${
                     isActive
-                      ? 'bg-white/[0.08] text-white border border-white/[0.14] shadow-xs'
-                      : 'text-white/50 hover:text-white/80 hover:bg-white/[0.04] border border-transparent'
+                      ? 'bg-white/[0.075] text-white border border-white/[0.14] shadow-xs'
+                      : 'text-white/50 hover:text-white/80 hover:bg-white/[0.035] border border-transparent'
                   }`}
                 >
                   <FileCode className="w-3.5 h-3.5 text-[#5e6ad2]" />
@@ -1201,7 +1201,7 @@ export const ShimMicroserviceViewer: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-white/[0.05] text-white/50 border border-white/[0.08]">
+            <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-white/[0.05] text-white/50 border border-white/[0.08]">
               {activeFile.tag}
             </span>
             <button
@@ -1229,7 +1229,7 @@ export const ShimMicroserviceViewer: React.FC = () => {
             <span className="w-1.5 h-1.5 rounded-full bg-[#5e6ad2]" />
             <span>{activeFile.description}</span>
           </span>
-          <span className="text-white/40 font-mono text-[10px]">
+          <span className="text-white/40 font-mono text-[11px]">
             行数: {activeFile.code.split('\n').length} 行
           </span>
         </div>

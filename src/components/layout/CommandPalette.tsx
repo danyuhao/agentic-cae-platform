@@ -6,6 +6,7 @@ import {
   GitBranch,
   FolderKanban,
   FileCheck2,
+  Server,
   ServerCog,
   ShieldAlert,
   Database,
@@ -57,7 +58,9 @@ export const CommandPalette: React.FC = () => {
     workflows,
     setActiveNavId,
     setCapacitySubTab,
-    setApisSubTab
+    setApisSubTab,
+    setKnowledgeSubTab,
+    setDocumentsSubTab
   } = useApp();
 
   const [query, setQuery] = useState('');
@@ -102,7 +105,7 @@ export const CommandPalette: React.FC = () => {
       id: 'nav-agent-hub',
       category: '页面跳转 (Navigation)',
       title: '数字员工工坊 Agent Hub',
-      subtitle: 'Shim-Agent · Workflow-Agent · Runner-Agent 实时负载与委派',
+      subtitle: 'Intake · Shim · Workflow · Test · Review · Delivery 名册负载与委派',
       icon: Bot,
       hotkey: '⌘5',
       action: () => {
@@ -150,26 +153,29 @@ export const CommandPalette: React.FC = () => {
     {
       id: 'nav-registry',
       category: '页面跳转 (Navigation)',
-      title: 'Documents · APIs 静态接口文档',
+      title: '文档 Documents · APIs 静态接口文档',
       subtitle: '供 App 与 Agent 消费的工作流 / 微服务 / 函数静态契约文档',
       icon: FolderKanban,
       hotkey: '⌘4',
       action: () => {
         setApisSubTab('pivot');
-        setActiveTab('registry');
-        setActiveNavId('apis');
+        setDocumentsSubTab('apis');
+        setActiveTab('documents');
+        setActiveNavId('documents');
         setIsCommandPaletteOpen(false);
       }
     },
     {
       id: 'nav-knowledge',
       category: '页面跳转 (Navigation)',
-      title: 'Documents · 工具手册与开发知识',
+      title: '文档 Documents · 工具手册与开发知识',
       subtitle: '工具手册 · 模组边界规范 · 数字员工 Skills · C4 蓝图',
       icon: Compass,
       action: () => {
-        setActiveTab('knowledge');
-        setActiveNavId('docs-manuals');
+        setKnowledgeSubTab('manuals');
+        setDocumentsSubTab('manuals');
+        setActiveTab('documents');
+        setActiveNavId('documents');
         setIsCommandPaletteOpen(false);
       }
     },
@@ -196,7 +202,7 @@ export const CommandPalette: React.FC = () => {
       action: () => {
         setCapacitySubTab('tasks');
         setActiveTab('capacity');
-        setActiveNavId('ops-tasks');
+        setActiveNavId('ops-capacity');
         setIsCommandPaletteOpen(false);
       }
     },
@@ -209,19 +215,32 @@ export const CommandPalette: React.FC = () => {
       hotkey: '⌘8',
       action: () => {
         setActiveTab('mesh-security');
-        setActiveNavId('ops-audit');
+        setActiveNavId('ops-mesh');
+        setIsCommandPaletteOpen(false);
+      }
+    },
+    {
+      id: 'nav-hosts',
+      category: '页面跳转 (Navigation)',
+      title: '视图 · 主机视图',
+      subtitle: '宿主机部署：OS · 已部署软件 · CPU/内存占用与余量',
+      icon: Server,
+      hotkey: '⌘9',
+      action: () => {
+        setActiveTab('hosts');
+        setActiveNavId('ops-hosts');
         setIsCommandPaletteOpen(false);
       }
     },
     {
       id: 'nav-provision',
       category: '页面跳转 (Navigation)',
-      title: '工具供应(接入)与主机注册 (More / Settings)',
+      title: '工具供应接入与主机注册 (Ops 看板)',
       subtitle: '求解器手册登记 · 算力宿主机上线与 License 账本配置',
       icon: Cpu,
       action: () => {
         setActiveTab('provision');
-        setActiveNavId('ops-more');
+        setActiveNavId('ops-provision');
         setIsCommandPaletteOpen(false);
       }
     },
@@ -414,7 +433,7 @@ export const CommandPalette: React.FC = () => {
               setSelectedIndex(0);
             }}
             placeholder="Type a command or search (e.g. Maxwell, 仿真, Ping, ⌘1)..."
-            className="flex-1 bg-transparent text-sm text-white placeholder-white/40 focus:outline-none"
+            className="flex-1 bg-transparent text-[15px] text-white placeholder-white/40 focus:outline-none"
           />
           <button
             onClick={() => setIsCommandPaletteOpen(false)}
@@ -427,7 +446,7 @@ export const CommandPalette: React.FC = () => {
         {/* Results List */}
         <div className="flex-1 overflow-y-auto p-2 space-y-1">
           {filteredCommands.length === 0 ? (
-            <div className="py-12 text-center text-sm text-white/40">
+            <div className="py-12 text-center text-[15px] text-white/40">
               No matching actions or tools found for "{query}"
             </div>
           ) : (
@@ -443,7 +462,7 @@ export const CommandPalette: React.FC = () => {
                   className={`flex items-center justify-between px-3 py-2.5 rounded-lg cursor-pointer transition-all ${
                     isSelected
                       ? 'bg-[#5e6ad2] text-white shadow-sm'
-                      : 'text-white/80 hover:bg-white/[0.04]'
+                      : 'text-white/80 hover:bg-white/[0.035]'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0 pr-2">
@@ -473,7 +492,7 @@ export const CommandPalette: React.FC = () => {
                   <div className="flex items-center gap-2 shrink-0">
                     {cmd.hotkey && (
                       <span
-                        className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                        className={`text-[11px] font-mono px-1.5 py-0.5 rounded ${
                           isSelected
                             ? 'bg-white/20 text-white border border-white/30'
                             : 'bg-white/[0.06] text-white/50 border border-white/[0.08]'
@@ -509,7 +528,7 @@ export const CommandPalette: React.FC = () => {
               <span>to dismiss</span>
             </span>
           </div>
-          <span className="font-mono text-[10px] text-white/30">Apex Command ⌘K</span>
+          <span className="font-mono text-[11px] text-white/30">Apex Command ⌘K</span>
         </div>
       </div>
     </div>

@@ -2,27 +2,25 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../../context/AppContext';
 import {
   Activity,
-  BookOpen,
   Bot,
   Check,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
   Code2,
   Compass,
   Database,
   FileText,
-  FolderKanban,
   GitBranch,
   GitPullRequest,
   Globe,
   Home,
   Inbox,
   Layers,
+  Link2,
   ListTodo,
-  MoreHorizontal,
   Plus,
   Search,
+  Server,
   Settings,
   ShieldAlert,
   SquarePen,
@@ -44,8 +42,6 @@ export const Sidebar: React.FC = () => {
     setSidebarMode,
     activeNavId,
     setActiveNavId,
-    setApisSubTab,
-    setKnowledgeSubTab,
     setCapacitySubTab,
     setIsCommandPaletteOpen,
     workspaces,
@@ -55,9 +51,13 @@ export const Sidebar: React.FC = () => {
     workspaceFunctions,
     workspaceExternalApis,
     tools,
+    hosts,
     switchWorkspace,
     setWorkspaceModalMode,
-    gitPrs
+    gitPrs,
+    agentSessions,
+    activeAgentSessionId,
+    setActiveAgentSessionId
   } = useApp();
 
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({
@@ -65,33 +65,18 @@ export const Sidebar: React.FC = () => {
   });
   const [settingsSearch, setSettingsSearch] = useState('');
   const [isWorkspaceMenuOpen, setIsWorkspaceMenuOpen] = useState(false);
-  const [opsMoreRect, setOpsMoreRect] = useState<{ top: number; left: number } | null>(null);
   const wsMenuRef = useRef<HTMLDivElement | null>(null);
-  const opsMoreRef = useRef<HTMLDivElement | null>(null);
-  const opsMoreTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
-    if (!isWorkspaceMenuOpen && !opsMoreRect) return;
+    if (!isWorkspaceMenuOpen) return;
     const onPointerDown = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (isWorkspaceMenuOpen && wsMenuRef.current && !wsMenuRef.current.contains(target)) {
+      if (wsMenuRef.current && !wsMenuRef.current.contains(target)) {
         setIsWorkspaceMenuOpen(false);
-      }
-      if (
-        opsMoreRect &&
-        opsMoreRef.current &&
-        !opsMoreRef.current.contains(target) &&
-        opsMoreTriggerRef.current &&
-        !opsMoreTriggerRef.current.contains(target)
-      ) {
-        setOpsMoreRect(null);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsWorkspaceMenuOpen(false);
-        setOpsMoreRect(null);
-      }
+      if (e.key === 'Escape') setIsWorkspaceMenuOpen(false);
     };
     window.addEventListener('mousedown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
@@ -99,21 +84,7 @@ export const Sidebar: React.FC = () => {
       window.removeEventListener('mousedown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [isWorkspaceMenuOpen, opsMoreRect]);
-
-  const toggleOpsMore = () => {
-    if (opsMoreRect) {
-      setOpsMoreRect(null);
-      return;
-    }
-    const rect = opsMoreTriggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const maxTop = typeof window !== 'undefined' ? window.innerHeight - 240 : rect.top;
-    setOpsMoreRect({
-      top: Math.max(12, Math.min(rect.top - 6, maxTop)),
-      left: rect.right + 8
-    });
-  };
+  }, [isWorkspaceMenuOpen]);
 
 
 
@@ -134,7 +105,7 @@ export const Sidebar: React.FC = () => {
   };
 
   // Unified Linear nav row renderer:
-  // - All rows share identical 14px type, h-8 height, muted #8a8f98 inactive color
+  // - All rows share identical 14px type, h-8 height, muted #9a9aa2 inactive color
   // - STRICTLY single-button highlight: only highlights when activeNavId === navKey (after user click)
   const renderNavRow = ({
     navKey,
@@ -164,10 +135,10 @@ export const Sidebar: React.FC = () => {
         onClick={onClick}
         className={`w-full h-8 ${
           indented ? 'pl-6 pr-2' : 'px-2'
-        } rounded-[6px] flex items-center justify-between text-left transition-colors duration-75 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/25 cursor-pointer group ${
+        } rounded-[6px] flex items-center justify-between text-left transition-colors duration-100 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/25 cursor-pointer group ${
           isActive
-            ? 'bg-white/[0.08] text-[#f7f8f8]'
-            : 'text-[#8a8f98] hover:bg-white/[0.045] hover:text-[#f7f8f8]'
+            ? 'bg-white/[0.075] text-[#e5e5ee]'
+            : 'text-[#9a9aa2] hover:bg-white/[0.035] hover:text-[#e5e5ee]'
         }`}
       >
         <div className="flex items-center gap-2.5 min-w-0 pr-1">
@@ -175,13 +146,13 @@ export const Sidebar: React.FC = () => {
             strokeWidth={1.5}
             className={`w-4 h-4 shrink-0 transition-colors ${
               isActive
-                ? 'text-[#f7f8f8]'
-                : 'text-[#8a8f98] group-hover:text-[#f7f8f8]'
+                ? 'text-[#e5e5ee]'
+                : 'text-[#9a9aa2] group-hover:text-[#e5e5ee]'
             }`}
           />
           <span
-            className={`text-[14px] truncate ${
-              isActive ? 'font-medium text-[#f7f8f8]' : 'font-normal'
+            className={`text-[15px] truncate ${
+              isActive ? 'font-medium text-[#e5e5ee]' : 'font-normal'
             }`}
           >
             {label}
@@ -190,14 +161,126 @@ export const Sidebar: React.FC = () => {
 
         <div className="flex items-center gap-1.5 shrink-0">
           {count !== undefined && count > 0 && (
-            <span className="text-[12px] font-mono tabular-nums text-[#8a8f98]">
+            <span className="text-[12px] font-mono tabular-nums text-[#9a9aa2]">
               {count}
             </span>
           )}
-          {dot && <span className="w-1.5 h-1.5 rounded-full bg-[#8a8f98]" />}
+          {dot && <span className="w-1.5 h-1.5 rounded-full bg-[#9a9aa2]" />}
           {trailing}
         </div>
       </button>
+    );
+  };
+
+  // =========================================================================
+  // OUTER ICON RAIL（12-10 用户拍板：Linear 实测双层侧栏形态 + 聚类重排）
+  // 顺序：avatar → Home → Inbox（独立）→ Workbench(Agent) → Review Gate →
+  //       Ops → divider → 全局搜索 → Settings（沉底）。
+  // Home 聚类 = Issues(个人) + Documents(个人工作依赖) + 个人 Workspace 树。
+  // =========================================================================
+  const railKey = (() => {
+    if (sidebarMode === 'settings') return 'settings';
+    const id = activeNavId || '';
+    if (id === 'inbox') return 'inbox';
+    if (id === 'service-lifecycle') return 'reviews';
+    if (id === 'agent-hub') return 'agent';
+    if (id.startsWith('ops-')) return 'ops';
+    // home 兜底：my-issues / documents / ws-* / workflows / 空值
+    return 'home';
+  })();
+
+  const renderRail = () => {
+    const btn = (
+      key: string,
+      label: string,
+      Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>,
+      onClick: () => void,
+      dot?: boolean
+    ) => {
+      const isActive = railKey === key;
+      return (
+        <button
+          key={key}
+          type="button"
+          onClick={onClick}
+          title={label}
+          aria-label={label}
+          aria-current={isActive ? 'page' : undefined}
+          className={`relative w-8 h-8 rounded-[8px] flex items-center justify-center transition-colors cursor-pointer ${
+            isActive
+              ? 'bg-white/[0.1] text-[#e5e5ee]'
+              : 'text-[#9a9aa2] hover:bg-white/[0.05] hover:text-[#e5e5ee]'
+          }`}
+        >
+          <Icon className="w-[18px] h-[18px]" strokeWidth={1.5} />
+          {dot && (
+            <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#5e6ad2]" />
+          )}
+        </button>
+      );
+    };
+
+    return (
+      <div
+        role="navigation"
+        aria-label="聚类导航 Rail"
+        className="w-12 shrink-0 bg-[#13131c] border-r border-white/[0.06] flex flex-col items-center py-2 gap-1"
+      >
+        {/* Workspace avatar（与 panel 头部 switcher 同数据源，点击开工作区菜单） */}
+        <button
+          type="button"
+          onClick={() => {
+            setSidebarMode('main');
+            setIsWorkspaceMenuOpen(true);
+          }}
+          title={`${currentWorkspace.name}（切换工作区）`}
+          aria-label="切换工作区 Workspace"
+          className="w-8 h-8 rounded-[8px] flex items-center justify-center text-[11px] font-medium text-white mb-2 cursor-pointer hover:opacity-90 transition-opacity shrink-0"
+          style={{ backgroundColor: currentWorkspace.accentColor }}
+        >
+          {currentWorkspace.shortCode}
+        </button>
+
+        {btn('home', 'Home（Issues · Documents · 个人 Workspace）', Home, () => {
+          setSidebarMode('main');
+          setCollapsedGroups(prev => ({ ...prev, 'workspace-section': false }));
+          setActiveNavId('ws-overview');
+          setActiveTab('ws-overview');
+        })}
+        {btn('inbox', '收件箱 Inbox', Inbox, () => {
+          setSidebarMode('main');
+          setActiveNavId('inbox');
+          setActiveTab('inbox');
+        }, inboxBadgeCount > 0)}
+        {btn('agent', 'Agentic Workbench（数字员工）', Bot, () => {
+          setSidebarMode('main');
+          setActiveNavId('agent-hub');
+          setActiveTab('agent-hub');
+        })}
+        {btn('reviews', 'Review Gate 代码检视', GitPullRequest, () => {
+          setSidebarMode('main');
+          setActiveNavId('service-lifecycle');
+          setActiveTab('service-lifecycle');
+        }, pendingPrCount > 0)}
+        {btn('ops', '平台运维看板 Ops', Server, () => {
+          setSidebarMode('main');
+          setCollapsedGroups(prev => ({ ...prev, 'ops-board': false }));
+          setCapacitySubTab('tasks');
+          setActiveNavId('ops-capacity');
+          setActiveTab('capacity');
+        }, recentDeniesCount > 0)}
+
+        <div className="w-6 h-px bg-white/[0.08] my-1.5 shrink-0" />
+        {btn('search', '全局搜索 (⌘K)', Search, () => setIsCommandPaletteOpen(true))}
+
+        <div className="mt-auto">
+          {btn('settings', '平台配置 Settings', Settings, () => {
+            setSidebarMode('settings');
+            setActiveNavId('settings-provision');
+            setActiveTab('provision');
+          })}
+        </div>
+      </div>
     );
   };
 
@@ -259,10 +342,12 @@ export const Sidebar: React.FC = () => {
       .filter(group => group.items.length > 0);
 
     return (
-      <aside
-        aria-label="平台基础配置导航"
-        className="w-[244px] bg-[#0d0e10] flex flex-col justify-between shrink-0 select-none px-3 py-3"
-      >
+      <div className="flex h-full shrink-0">
+        {renderRail()}
+        <aside
+          aria-label="平台基础配置导航"
+          className="w-[244px] bg-[#13131c] flex flex-col justify-between shrink-0 select-none px-3 py-3"
+        >
         <div className="space-y-4">
           <button
             type="button"
@@ -273,7 +358,7 @@ export const Sidebar: React.FC = () => {
                 setActiveNavId('inbox');
               }
             }}
-            className="w-full h-8 px-2 rounded-[6px] flex items-center gap-2 text-[14px] text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.045] transition-colors cursor-pointer"
+            className="w-full h-8 px-2 rounded-[6px] flex items-center gap-2 text-[15px] text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer"
           >
             <ChevronLeft className="w-4 h-4 shrink-0" strokeWidth={1.6} />
             <span className="font-normal">返回工作台</span>
@@ -287,7 +372,7 @@ export const Sidebar: React.FC = () => {
               onChange={e => setSettingsSearch(e.target.value)}
               placeholder="Search settings..."
               aria-label="搜索设置项"
-              className="w-full bg-[#15161a] border border-white/[0.08] rounded-[6px] pl-8 pr-2.5 py-1.5 text-[13px] text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-white/[0.16]"
+              className="w-full bg-[#191a23] border border-white/[0.08] rounded-[6px] pl-8 pr-2.5 py-1.5 text-[13px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-white/[0.16]"
             />
           </div>
 
@@ -323,6 +408,7 @@ export const Sidebar: React.FC = () => {
           {currentWorkspace.name} · Apex CAE
         </div>
       </aside>
+      </div>
     );
   }
 
@@ -333,7 +419,9 @@ export const Sidebar: React.FC = () => {
   // MAIN WORKSPACE SIDEBAR
   // =========================================================================
   return (
-    <aside className="w-[244px] bg-[#0d0e10] flex flex-col justify-between shrink-0 select-none px-3 py-2.5 overflow-y-auto">
+    <div className="flex h-full shrink-0">
+      {renderRail()}
+      <aside className="w-[244px] bg-[#13131c] flex flex-col justify-between shrink-0 select-none px-3 py-2.5 overflow-y-auto">
       <div>
         {/* Workspace Switcher Header */}
         <div ref={wsMenuRef} className="relative flex items-center justify-between px-1 py-0.5 mb-2">
@@ -343,18 +431,18 @@ export const Sidebar: React.FC = () => {
             aria-haspopup="menu"
             aria-label="切换工作区 Workspace"
             onClick={() => setIsWorkspaceMenuOpen(prev => !prev)}
-            className="flex items-center gap-2 px-1 py-1 rounded-[6px] hover:bg-white/[0.045] transition-colors cursor-pointer min-w-0 flex-1 mr-1"
+            className="flex items-center gap-2 px-1 py-1 rounded-[6px] hover:bg-white/[0.035] transition-colors cursor-pointer min-w-0 flex-1 mr-1"
           >
             <div
-              className="w-5 h-5 rounded-[5px] flex items-center justify-center text-[10px] font-medium text-white shrink-0"
+              className="w-5 h-5 rounded-[5px] flex items-center justify-center text-[11px] font-medium text-white shrink-0"
               style={{ backgroundColor: currentWorkspace.accentColor }}
             >
               {currentWorkspace.shortCode}
             </div>
-            <span className="text-[14px] font-medium text-[#d0d6e0] hover:text-[#f7f8f8] tracking-tight truncate">
+            <span className="text-[15px] font-medium text-[#e5e5ee] hover:text-[#e5e5ee] tracking-tight truncate">
               {currentWorkspace.name}
             </span>
-            <ChevronDown className="w-3.5 h-3.5 text-[#8a8f98] shrink-0" />
+            <ChevronDown className="w-3.5 h-3.5 text-[#9a9aa2] shrink-0" />
           </button>
 
           <div className="flex items-center gap-1 shrink-0">
@@ -363,7 +451,7 @@ export const Sidebar: React.FC = () => {
               onClick={() => setIsCommandPaletteOpen(true)}
               title="搜索或跳转 (⌘K)"
               aria-label="搜索或跳转"
-              className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.05] transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-[6px] flex items-center justify-center text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.05] transition-colors cursor-pointer"
             >
               <Search className="w-4 h-4" />
             </button>
@@ -376,7 +464,7 @@ export const Sidebar: React.FC = () => {
               }}
               title="查看或分发任务"
               aria-label="查看或分发任务"
-              className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.1] transition-colors cursor-pointer"
+              className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/[0.08] flex items-center justify-center text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.1] transition-colors cursor-pointer"
             >
               <SquarePen className="w-3.5 h-3.5" />
             </button>
@@ -386,7 +474,7 @@ export const Sidebar: React.FC = () => {
             <div
               role="menu"
               aria-label="工作区列表"
-              className="absolute left-0 top-10 w-[236px] z-40 bg-[#15161a] border border-white/[0.1] rounded-[8px] shadow-2xl py-1.5 text-[13px]"
+              className="absolute left-0 top-10 w-[236px] z-40 bg-[#191a23] border border-white/[0.1] rounded-[8px] shadow-2xl py-1.5 text-[13px]"
             >
               <div className="px-3 py-1 text-[11px] font-medium text-[#5e636e]">
                 个人空间 Personal
@@ -401,7 +489,7 @@ export const Sidebar: React.FC = () => {
                     switchWorkspace(ws.id);
                     setIsWorkspaceMenuOpen(false);
                   }}
-                  className="w-full px-3 py-1.5 flex items-center justify-between text-left hover:bg-white/[0.05] text-[#d0d6e0] hover:text-[#f7f8f8] cursor-pointer"
+                  className="w-full px-3 py-1.5 flex items-center justify-between text-left hover:bg-white/[0.05] text-[#e5e5ee] hover:text-[#e5e5ee] cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
@@ -413,7 +501,7 @@ export const Sidebar: React.FC = () => {
                     <span className="truncate">{ws.name}</span>
                   </div>
                   {ws.id === currentWorkspace.id && (
-                    <Check className="w-3.5 h-3.5 text-[#f7f8f8] shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[#e5e5ee] shrink-0" />
                   )}
                 </button>
               ))}
@@ -431,7 +519,7 @@ export const Sidebar: React.FC = () => {
                     switchWorkspace(ws.id);
                     setIsWorkspaceMenuOpen(false);
                   }}
-                  className="w-full px-3 py-1.5 flex items-center justify-between text-left hover:bg-white/[0.05] text-[#d0d6e0] hover:text-[#f7f8f8] cursor-pointer"
+                  className="w-full px-3 py-1.5 flex items-center justify-between text-left hover:bg-white/[0.05] text-[#e5e5ee] hover:text-[#e5e5ee] cursor-pointer"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <span
@@ -443,7 +531,7 @@ export const Sidebar: React.FC = () => {
                     <span className="truncate">{ws.name}</span>
                   </div>
                   {ws.id === currentWorkspace.id && (
-                    <Check className="w-3.5 h-3.5 text-[#f7f8f8] shrink-0" />
+                    <Check className="w-3.5 h-3.5 text-[#e5e5ee] shrink-0" />
                   )}
                 </button>
               ))}
@@ -455,7 +543,7 @@ export const Sidebar: React.FC = () => {
                     setIsWorkspaceMenuOpen(false);
                     setWorkspaceModalMode('create-ws');
                   }}
-                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.05] cursor-pointer"
+                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.05] cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>新建团队 Workspace</span>
@@ -466,7 +554,7 @@ export const Sidebar: React.FC = () => {
                     setIsWorkspaceMenuOpen(false);
                     setWorkspaceModalMode('invite');
                   }}
-                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.05] cursor-pointer"
+                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.05] cursor-pointer"
                 >
                   <Users className="w-3.5 h-3.5" />
                   <span>团队成员管理</span>
@@ -477,7 +565,7 @@ export const Sidebar: React.FC = () => {
                     setIsWorkspaceMenuOpen(false);
                     setWorkspaceModalMode('database');
                   }}
-                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.05] cursor-pointer"
+                  className="w-full px-3 py-1.5 flex items-center gap-2 text-left text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.05] cursor-pointer"
                 >
                   <Database className="w-3.5 h-3.5" />
                   <span>连接工作区数据库</span>
@@ -489,18 +577,10 @@ export const Sidebar: React.FC = () => {
 
         {/* Navigation: Unified 14px sizing, zero permanent bright items, single-button active highlight */}
         <nav aria-label="主导航" className="space-y-2.5">
-          {/* 1. Primary Work Queue + Documents + Digital Employees */}
+          {/* Home 聚类（spotlight：Issues 个人 + Documents 个人工作依赖 +
+              个人 Workspace 树——Linear 实测 Home panel 结构） */}
+          {railKey === 'home' && (
           <div className="space-y-0.5">
-            {renderNavRow({
-              navKey: 'inbox',
-              label: '收件箱 Inbox',
-              icon: Inbox,
-              count: inboxBadgeCount,
-              onClick: () => {
-                setActiveNavId('inbox');
-                setActiveTab('inbox');
-              }
-            })}
             {renderNavRow({
               navKey: 'my-issues',
               label: '我的任务 My Issues',
@@ -512,6 +592,102 @@ export const Sidebar: React.FC = () => {
                 setActiveTab('my-issues');
               }
             })}
+            {/* Documents 单项直达：APIs/手册/规范 由主视图 tab item 承载，
+                侧栏不再展开子组（12-10 用户拍板） */}
+            {renderNavRow({
+              navKey: 'documents',
+              label: '文档 Documents',
+              icon: FileText,
+              onClick: () => {
+                setActiveNavId('documents');
+                setActiveTab('documents');
+              }
+            })}
+          </div>
+          )}
+
+          {/* Inbox 独立聚类（与 Home 分离，spotlight 单项） */}
+          {railKey === 'inbox' && (
+          <div className="space-y-0.5">
+            {renderNavRow({
+              navKey: 'inbox',
+              label: '收件箱 Inbox',
+              icon: Inbox,
+              count: inboxBadgeCount,
+              onClick: () => {
+                setActiveNavId('inbox');
+                setActiveTab('inbox');
+              }
+            })}
+          </div>
+          )}
+
+          {/* Agentic Workbench 聚类（spotlight：直接就是会话管理列表，
+              Linear Workbench 实测语义——不作为一个"栏目页"存在） */}
+          {railKey === 'agent' && (
+          <div className="space-y-0.5">
+            <div className="px-2 py-1 flex items-center justify-between">
+              <span className="text-[12px] font-medium text-[#5e636e]">
+                Sessions ({agentSessions.length})
+              </span>
+              <button
+                type="button"
+                aria-label="New chat（新建草稿会话）"
+                title="New chat（新建草稿会话）"
+                onClick={() => {
+                  setSidebarMode('main');
+                  setActiveAgentSessionId(null);
+                  setActiveNavId('agent-hub');
+                  setActiveTab('agent-hub');
+                }}
+                className="w-5 h-5 rounded-[4px] flex items-center justify-center text-[#5e636e] hover:text-[#e5e5ee] hover:bg-white/[0.06] transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            {agentSessions.map(session => {
+              const selected = activeAgentSessionId === session.id;
+              return (
+                <button
+                  key={session.id}
+                  type="button"
+                  onClick={() => {
+                    setSidebarMode('main');
+                    setActiveAgentSessionId(session.id);
+                    setActiveNavId('agent-hub');
+                    setActiveTab('agent-hub');
+                  }}
+                  className={`w-full px-2 py-1.5 rounded-[6px] text-left transition-colors cursor-pointer ${
+                    selected ? 'bg-white/[0.075]' : 'hover:bg-white/[0.035]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        session.status === 'working'
+                          ? 'bg-[#5e6ad2] animate-pulse'
+                          : 'bg-[#27a66b]'
+                      }`}
+                    />
+                    <span className="text-[13px] text-[#e5e5ee] truncate">{session.title}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 mt-0.5 pl-3.5">
+                    <span className="text-[11px] text-[#9a9aa2] truncate">
+                      {session.issueCode} · {session.delegatedTo}
+                    </span>
+                    <span className="text-[11px] font-mono tabular-nums text-[#5e636e] shrink-0">
+                      {session.ageLabel}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          )}
+
+          {/* Review Gate 聚类（spotlight 单项） */}
+          {railKey === 'reviews' && (
+          <div className="space-y-0.5">
             {renderNavRow({
               navKey: 'service-lifecycle',
               label: '代码检视 Reviews',
@@ -522,162 +698,23 @@ export const Sidebar: React.FC = () => {
                 setActiveTab('service-lifecycle');
               }
             })}
-
-            {/* Documents Parent Directory (Above Digital Employee) */}
-            <div className="space-y-0.5">
-              <button
-                type="button"
-                onClick={() => toggleGroup('docs')}
-                aria-expanded={!collapsedGroups['docs']}
-                className="w-full h-8 px-2 rounded-[6px] flex items-center justify-between text-[14px] font-normal text-[#8a8f98] hover:bg-white/[0.045] hover:text-[#f7f8f8] transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <FileText
-                    className="w-4 h-4 text-[#8a8f98] group-hover:text-[#f7f8f8] shrink-0 transition-colors"
-                    strokeWidth={1.5}
-                  />
-                  <span className="truncate">文档 Documents</span>
-                </div>
-                <span
-                  className={`text-[10px] text-[#5e636e] transition-transform inline-block ${
-                    collapsedGroups['docs'] ? '-rotate-90' : ''
-                  }`}
-                >
-                  ▾
-                </span>
-              </button>
-
-              {!collapsedGroups['docs'] && (
-                <div className="space-y-0.5">
-                  {renderNavRow({
-                    navKey: 'apis',
-                    label: 'APIs',
-                    icon: FolderKanban,
-                    indented: true,
-                    onClick: () => {
-                      setApisSubTab('pivot');
-                      setActiveNavId('apis');
-                      setActiveTab('registry');
-                    }
-                  })}
-                  {renderNavRow({
-                    navKey: 'docs-manuals',
-                    label: '工具手册与开发知识',
-                    icon: BookOpen,
-                    indented: true,
-                    onClick: () => {
-                      setKnowledgeSubTab('manuals');
-                      setActiveNavId('docs-manuals');
-                      setActiveTab('knowledge');
-                    }
-                  })}
-                  {renderNavRow({
-                    navKey: 'docs-skills',
-                    label: '模组规范与技能',
-                    icon: Compass,
-                    indented: true,
-                    onClick: () => {
-                      setKnowledgeSubTab('skills');
-                      setActiveNavId('docs-skills');
-                      setActiveTab('knowledge');
-                    }
-                  })}
-                </div>
-              )}
-            </div>
-
-            {renderNavRow({
-              navKey: 'agent-hub',
-              label: '数字员工 Agent',
-              icon: Bot,
-              onClick: () => {
-                setActiveNavId('agent-hub');
-                setActiveTab('agent-hub');
-              }
-            })}
           </div>
+          )}
 
-          {/* 2. Views (Task View, Audit View, More) */}
-          <div className="space-y-0.5">
-            <button
-              type="button"
-              onClick={() => toggleGroup('operations')}
-              aria-expanded={!collapsedGroups['operations']}
-              className="w-full px-2 py-1 flex items-center gap-1.5 text-[12px] font-medium text-[#5e636e] hover:text-[#8a8f98] transition-colors cursor-pointer"
-            >
-              <span>视图 Views</span>
-              <span
-                className={`text-[10px] transition-transform inline-block ${
-                  collapsedGroups['operations'] ? '-rotate-90' : ''
-                }`}
-              >
-                ▾
-              </span>
-            </button>
-
-            {!collapsedGroups['operations'] && (
-              <div className="space-y-0.5">
-                {renderNavRow({
-                  navKey: 'ops-tasks',
-                  label: '任务视图',
-                  icon: Activity,
-                  onClick: () => {
-                    setCapacitySubTab('tasks');
-                    setActiveNavId('ops-tasks');
-                    setActiveTab('capacity');
-                  }
-                })}
-                {renderNavRow({
-                  navKey: 'ops-audit',
-                  label: '审计视图',
-                  icon: ShieldAlert,
-                  dot: recentDeniesCount > 0,
-                  onClick: () => {
-                    setActiveNavId('ops-audit');
-                    setActiveTab('mesh-security');
-                  }
-                })}
-                <button
-                  ref={opsMoreTriggerRef}
-                  type="button"
-                  onClick={toggleOpsMore}
-                  aria-expanded={Boolean(opsMoreRect)}
-                  aria-haspopup="menu"
-                  className={`w-full h-8 px-2 rounded-[6px] flex items-center justify-between text-[14px] font-normal transition-colors cursor-pointer group ${
-                    opsMoreRect || activeNavId === 'ops-more'
-                      ? 'bg-white/[0.08] text-[#f7f8f8]'
-                      : 'text-[#8a8f98] hover:bg-white/[0.045] hover:text-[#f7f8f8]'
-                  }`}
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <MoreHorizontal
-                      className={`w-4 h-4 shrink-0 transition-colors ${
-                        opsMoreRect || activeNavId === 'ops-more'
-                          ? 'text-[#f7f8f8]'
-                          : 'text-[#8a8f98] group-hover:text-[#f7f8f8]'
-                      }`}
-                      strokeWidth={1.5}
-                    />
-                    <span className="truncate">更多 More</span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-[#5e636e] shrink-0" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* 3. Workspace Overview, Workflows, Data, Functions & Bound Resources */}
+          {/* 2. Workspace Overview, Workflows, Data, Functions & Bound Resources
+              （spotlight：个人 Workspace 树挂在 Home 聚类下） */}
+          {railKey === 'home' && (
           <div className="space-y-0.5">
             <div className="flex items-center justify-between px-2 py-1">
               <button
                 type="button"
                 onClick={() => toggleGroup('workspace-section')}
                 aria-expanded={!collapsedGroups['workspace-section']}
-                className="flex items-center gap-1.5 text-[12px] font-medium text-[#5e636e] hover:text-[#8a8f98] transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 text-[12px] font-medium text-[#5e636e] hover:text-[#9a9aa2] transition-colors cursor-pointer"
               >
                 <span>工作空间 Workspace</span>
                 <span
-                  className={`text-[10px] transition-transform inline-block ${
+                  className={`text-[11px] transition-transform inline-block ${
                     collapsedGroups['workspace-section'] ? '-rotate-90' : ''
                   }`}
                 >
@@ -689,7 +726,7 @@ export const Sidebar: React.FC = () => {
                 onClick={() => setWorkspaceModalMode('create-ws')}
                 aria-label="新建团队 Workspace"
                 title="新建团队 Workspace"
-                className="w-5 h-5 rounded-[4px] flex items-center justify-center text-[#5e636e] hover:text-[#f7f8f8] hover:bg-white/[0.06] transition-colors cursor-pointer"
+                className="w-5 h-5 rounded-[4px] flex items-center justify-center text-[#5e636e] hover:text-[#e5e5ee] hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
@@ -724,11 +761,11 @@ export const Sidebar: React.FC = () => {
                     type="button"
                     onClick={() => toggleGroup('ws-data')}
                     aria-expanded={!collapsedGroups['ws-data']}
-                    className="w-full h-8 px-2 rounded-[6px] flex items-center justify-between text-[14px] font-normal text-[#8a8f98] hover:bg-white/[0.045] hover:text-[#f7f8f8] transition-colors cursor-pointer group"
+                    className="w-full h-8 px-2 rounded-[6px] flex items-center justify-between text-[15px] font-normal text-[#9a9aa2] hover:bg-white/[0.035] hover:text-[#e5e5ee] transition-colors cursor-pointer group"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <Layers
-                        className="w-4 h-4 text-[#8a8f98] group-hover:text-[#f7f8f8] shrink-0 transition-colors"
+                        className="w-4 h-4 text-[#9a9aa2] group-hover:text-[#e5e5ee] shrink-0 transition-colors"
                         strokeWidth={1.5}
                       />
                       <span className="truncate">
@@ -736,7 +773,7 @@ export const Sidebar: React.FC = () => {
                       </span>
                     </div>
                     <span
-                      className={`text-[10px] text-[#5e636e] transition-transform inline-block ${
+                      className={`text-[11px] text-[#5e636e] transition-transform inline-block ${
                         collapsedGroups['ws-data'] ? '-rotate-90' : ''
                       }`}
                     >
@@ -788,109 +825,152 @@ export const Sidebar: React.FC = () => {
                   }
                 })}
 
+                {/* Workspace-scoped external connections, grouped under "连接 Connect" */}
+                <div className="space-y-0.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup('ws-connect')}
+                    aria-expanded={!collapsedGroups['ws-connect']}
+                    className="w-full h-8 px-2 rounded-[6px] flex items-center justify-between text-[15px] font-normal text-[#9a9aa2] hover:bg-white/[0.035] hover:text-[#e5e5ee] transition-colors cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Link2
+                        className="w-4 h-4 text-[#9a9aa2] group-hover:text-[#e5e5ee] shrink-0 transition-colors"
+                        strokeWidth={1.5}
+                      />
+                      <span className="truncate">连接 Connect ({2 + workspaceExternalApis.length})</span>
+                    </div>
+                    <span
+                      className={`text-[11px] text-[#5e636e] transition-transform inline-block ${
+                        collapsedGroups['ws-connect'] ? '-rotate-90' : ''
+                      }`}
+                    >
+                      ▾
+                    </span>
+                  </button>
+
+                  {!collapsedGroups['ws-connect'] && (
+                    <div className="space-y-0.5">
+                      {renderNavRow({
+                        navKey: 'ws-db',
+                        label: '数据库',
+                        icon: Database,
+                        indented: true,
+                        onClick: () => {
+                          setWorkspaceModalMode('database');
+                        }
+                      })}
+                      {renderNavRow({
+                        navKey: 'ws-git',
+                        label: '代码仓',
+                        icon: GitBranch,
+                        indented: true,
+                        onClick: () => {
+                          setWorkspaceModalMode('git');
+                        }
+                      })}
+                      {renderNavRow({
+                        navKey: 'ws-external-api',
+                        label: '外部 API',
+                        icon: Globe,
+                        count: workspaceExternalApis.length,
+                        indented: true,
+                        onClick: () => {
+                          setWorkspaceModalMode('external-api');
+                        }
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          )}
+
+          {/* 3. 平台运维看板（spotlight 单组视图：仅 rail 聚类为 ops 时渲染） */}
+          {railKey === 'ops' && (
+          <div className="space-y-0.5">
+            <button
+              type="button"
+              onClick={() => toggleGroup('ops-board')}
+              aria-expanded={!collapsedGroups['ops-board']}
+              className="w-full px-2 py-1 flex items-center gap-1.5 text-[12px] font-medium text-[#5e636e] hover:text-[#9a9aa2] transition-colors cursor-pointer"
+            >
+              <span>平台运维看板 Ops</span>
+              <span
+                className={`text-[11px] transition-transform inline-block ${
+                  collapsedGroups['ops-board'] ? '-rotate-90' : ''
+                }`}
+              >
+                ▾
+              </span>
+            </button>
+
+            {!collapsedGroups['ops-board'] && (
+              <div className="space-y-0.5">
                 {renderNavRow({
-                  navKey: 'ws-db',
-                  label: '连接的数据库',
+                  navKey: 'ops-capacity',
+                  label: '容量装箱调度',
+                  icon: Activity,
+                  onClick: () => {
+                    setCapacitySubTab('tasks');
+                    setActiveNavId('ops-capacity');
+                    setActiveTab('capacity');
+                  }
+                })}
+                {renderNavRow({
+                  navKey: 'ops-hosts',
+                  label: '主机视图',
+                  icon: Server,
+                  count: hosts.length > 0 ? hosts.length : undefined,
+                  onClick: () => {
+                    setActiveNavId('ops-hosts');
+                    setActiveTab('hosts');
+                  }
+                })}
+                {renderNavRow({
+                  navKey: 'ops-mesh',
+                  label: 'Sidecar 网格与审计',
+                  icon: ShieldAlert,
+                  dot: recentDeniesCount > 0,
+                  onClick: () => {
+                    setActiveNavId('ops-mesh');
+                    setActiveTab('mesh-security');
+                  }
+                })}
+                {renderNavRow({
+                  navKey: 'ops-provision',
+                  label: '工具供应接入',
+                  icon: Wrench,
+                  count: tools.length > 0 ? tools.length : undefined,
+                  onClick: () => {
+                    setActiveNavId('ops-provision');
+                    setActiveTab('provision');
+                  }
+                })}
+                {renderNavRow({
+                  navKey: 'ops-baas',
+                  label: '元数据与磐石 BaaS SQL',
                   icon: Database,
                   onClick: () => {
-                    setWorkspaceModalMode('database');
+                    setActiveNavId('ops-baas');
+                    setActiveTab('database');
                   }
                 })}
                 {renderNavRow({
-                  navKey: 'ws-git',
-                  label: '关联的代码仓',
-                  icon: GitBranch,
+                  navKey: 'ops-arch',
+                  label: '平台架构与 ADR 蓝图',
+                  icon: Compass,
                   onClick: () => {
-                    setWorkspaceModalMode('git');
-                  }
-                })}
-                {renderNavRow({
-                  navKey: 'ws-external-api',
-                  label: '外部 API',
-                  icon: Globe,
-                  count: workspaceExternalApis.length,
-                  onClick: () => {
-                    setWorkspaceModalMode('external-api');
+                    setActiveNavId('ops-arch');
+                    setActiveTab('architecture');
                   }
                 })}
               </div>
             )}
           </div>
+          )}
         </nav>
-        {/* Level-3 Floating Popover Menu for Operations -> More (Tool Provisioning, BaaS SQL, ADR) */}
-        {opsMoreRect && (
-          <div
-            ref={opsMoreRef}
-            role="menu"
-            aria-label="更多运维与平台接入"
-            style={{ top: `${opsMoreRect.top}px`, left: `${opsMoreRect.left}px` }}
-            className="fixed w-[248px] z-50 bg-[#15161a] border border-white/[0.1] rounded-[8px] shadow-2xl py-1.5 text-[13px]"
-          >
-            <div className="px-3 py-1 text-[11px] font-medium text-[#5e636e]">
-              平台接入与底座工具
-            </div>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpsMoreRect(null);
-                setActiveNavId('ops-more');
-                setActiveTab('provision');
-              }}
-              className="w-full px-3 py-1.5 flex items-center justify-between text-left hover:bg-white/[0.05] text-[#d0d6e0] hover:text-[#f7f8f8] cursor-pointer"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Wrench className="w-3.5 h-3.5 text-[#8a8f98] shrink-0" />
-                <span className="truncate">工具供应(接入) Provision</span>
-              </div>
-              <span className="text-[11px] font-mono tabular-nums text-[#5e636e] shrink-0">
-                {tools.length}
-              </span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpsMoreRect(null);
-                setActiveNavId('ops-more');
-                setActiveTab('database');
-              }}
-              className="w-full px-3 py-1.5 flex items-center gap-2.5 text-left hover:bg-white/[0.05] text-[#d0d6e0] hover:text-[#f7f8f8] cursor-pointer"
-            >
-              <Database className="w-3.5 h-3.5 text-[#8a8f98] shrink-0" />
-              <span className="truncate">元数据与磐石 BaaS SQL</span>
-            </button>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpsMoreRect(null);
-                setActiveNavId('ops-more');
-                setActiveTab('architecture');
-              }}
-              className="w-full px-3 py-1.5 flex items-center gap-2.5 text-left hover:bg-white/[0.05] text-[#d0d6e0] hover:text-[#f7f8f8] cursor-pointer"
-            >
-              <Compass className="w-3.5 h-3.5 text-[#8a8f98] shrink-0" />
-              <span className="truncate">平台架构与 ADR 蓝图</span>
-            </button>
-            <div className="border-t border-white/[0.06] mt-1.5 pt-1">
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setOpsMoreRect(null);
-                  setSidebarMode('settings');
-                  setActiveNavId('settings-provision');
-                  setActiveTab('provision');
-                }}
-                className="w-full px-3 py-1.5 flex items-center gap-2.5 text-left text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.05] cursor-pointer"
-              >
-                <Settings className="w-3.5 h-3.5 shrink-0" />
-                <span>进入完整平台配置 Settings</span>
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
       {/* Bottom Settings & Account Strip */}
@@ -912,19 +992,20 @@ export const Sidebar: React.FC = () => {
             setActiveNavId('settings-database');
             setActiveTab('database');
           }}
-          className="w-full h-8 flex items-center justify-between px-2 rounded-[6px] hover:bg-white/[0.045] text-[#8a8f98] hover:text-[#f7f8f8] focus:outline-none focus-visible:ring-1 focus-visible:ring-white/25 transition-colors cursor-pointer"
+          className="w-full h-8 flex items-center justify-between px-2 rounded-[6px] hover:bg-white/[0.035] text-[#9a9aa2] hover:text-[#e5e5ee] focus:outline-none focus-visible:ring-1 focus-visible:ring-white/25 transition-colors cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center text-[11px] font-medium text-[#d0d6e0] shrink-0">
+            <div className="w-5 h-5 rounded-full bg-white/[0.075] flex items-center justify-center text-[11px] font-medium text-[#e5e5ee] shrink-0">
               Y
             </div>
-            <span className="text-[14px] truncate">CAE Lead</span>
+            <span className="text-[15px] truncate">CAE Lead</span>
           </div>
           <span className="text-[11px] font-mono text-[#5e636e] shrink-0">
             {currentWorkspace.shortCode}
           </span>
         </button>
       </div>
-    </aside>
+      </aside>
+    </div>
   );
 };

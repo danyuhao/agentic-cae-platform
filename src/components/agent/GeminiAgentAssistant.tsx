@@ -297,12 +297,12 @@ export const GeminiAgentAssistant: React.FC = () => {
     <>
       {isAiAssistantOpen && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-          <div className="bg-[#16171b] border border-white/[0.08] rounded-xl w-full max-w-5xl h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+          <div className="bg-[#191a23] border border-white/[0.08] rounded-xl w-full max-w-5xl h-[90vh] flex flex-col shadow-2xl overflow-hidden">
             {/* Header */}
-            <div className="px-5 py-3.5 border-b border-white/[0.06] bg-[#131417] flex items-center justify-between shrink-0">
+            <div className="px-5 py-3.5 border-b border-white/[0.06] bg-[#13131c] flex items-center justify-between shrink-0">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="font-medium text-sm text-white tracking-tight">
+                  <h3 className="font-medium text-[15px] text-white tracking-tight">
                     Agentic CAE 智能架构助手
                   </h3>
                   <span className="text-[11px] font-mono text-white/40">
@@ -319,15 +319,15 @@ export const GeminiAgentAssistant: React.FC = () => {
                   aria-label="选择模型"
                   value={selectedModel}
                   onChange={e => setSelectedModel(e.target.value)}
-                  className="hidden sm:block bg-[#0e0f11] border border-white/[0.08] rounded-md px-2.5 py-1 text-xs text-white/80 focus:outline-none cursor-pointer"
+                  className="hidden sm:block bg-[#13131c] border border-white/[0.08] rounded-md px-2.5 py-1 text-xs text-white/80 focus:outline-none cursor-pointer"
                 >
-                  <option value="gemini-3.8-flash" className="bg-[#16171b] text-white">
+                  <option value="gemini-3.8-flash" className="bg-[#191a23] text-white">
                     gemini-3.8-flash (默认)
                   </option>
-                  <option value="gemini-3.1-flash-lite" className="bg-[#16171b] text-white">
+                  <option value="gemini-3.1-flash-lite" className="bg-[#191a23] text-white">
                     gemini-3.1-flash-lite (极速)
                   </option>
-                  <option value="gemini-4-argon" className="bg-[#16171b] text-white">
+                  <option value="gemini-4-argon" className="bg-[#191a23] text-white">
                     gemini-4-argon (深度推理)
                   </option>
                 </select>
@@ -343,7 +343,7 @@ export const GeminiAgentAssistant: React.FC = () => {
             </div>
 
             {/* Navigation Tabs */}
-            <div className="px-5 border-b border-white/[0.06] bg-[#131417] flex items-center gap-4 shrink-0">
+            <div className="px-5 border-b border-white/[0.06] bg-[#13131c] flex items-center gap-4 shrink-0">
               {[
                 { id: 'chat', label: '智能对话 (Chat)', icon: Bot },
                 { id: 'shim', label: '6-Hook 垫片生成器', icon: FileCode },
@@ -371,7 +371,7 @@ export const GeminiAgentAssistant: React.FC = () => {
             {/* Tab 1: Multi-Turn Chat */}
             {aiAssistantTab === 'chat' && (
               <div className="flex-1 flex flex-col overflow-hidden">
-                <div className="px-5 py-2 bg-[#131417] border-b border-white/[0.05] flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div className="px-5 py-2 bg-[#13131c] border-b border-white/[0.05] flex flex-wrap items-center justify-between gap-2 shrink-0">
                   <div className="flex items-center gap-1.5 text-xs text-white/45">
                     <span>专家角色:</span>
                     {[
@@ -385,7 +385,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         className={`px-2 py-0.5 rounded text-[11px] cursor-pointer transition-colors ${
                           activeRole === role.id
                             ? 'bg-white/[0.1] text-white font-medium'
-                            : 'text-white/45 hover:text-white/80 hover:bg-white/[0.04]'
+                            : 'text-white/45 hover:text-white/80 hover:bg-white/[0.035]'
                         }`}
                       >
                         {role.label}
@@ -412,7 +412,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#0e0f11]">
+                <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-[#13131c]">
                   {messages.map(msg => (
                     <div
                       key={msg.id}
@@ -424,7 +424,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 text-xs ${
                           msg.role === 'user'
                             ? 'bg-[#5e6ad2] text-white'
-                            : 'bg-white/[0.08] text-white/80'
+                            : 'bg-white/[0.075] text-white/80'
                         }`}
                       >
                         {msg.role === 'user' ? <User className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
@@ -434,14 +434,14 @@ export const GeminiAgentAssistant: React.FC = () => {
                         className={`rounded-xl p-3.5 text-xs leading-relaxed space-y-2 max-w-[85%] border ${
                           msg.role === 'user'
                             ? 'bg-[#191b22] border-[#5e6ad2]/50 text-white/95'
-                            : 'bg-[#16171b] border-white/[0.06] text-white/80'
+                            : 'bg-[#191a23] border-white/[0.06] text-white/80'
                         }`}
                       >
                         <div className="whitespace-pre-wrap font-sans">
                           {renderFormattedText(msg.content)}
                         </div>
 
-                        <div className="flex items-center justify-between pt-2 border-t border-white/[0.05] text-[10px] text-white/35">
+                        <div className="flex items-center justify-between pt-2 border-t border-white/[0.05] text-[11px] text-white/35">
                           <span>{msg.timestamp}</span>
                           <div className="flex items-center gap-2">
                             {msg.model && <span className="font-mono">{msg.model}</span>}
@@ -469,10 +469,10 @@ export const GeminiAgentAssistant: React.FC = () => {
 
                   {isLoading && (
                     <div className="flex gap-3 max-w-4xl">
-                      <div className="w-6 h-6 rounded-md bg-white/[0.08] text-white/80 flex items-center justify-center shrink-0">
+                      <div className="w-6 h-6 rounded-md bg-white/[0.075] text-white/80 flex items-center justify-center shrink-0">
                         <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       </div>
-                      <div className="rounded-xl p-3.5 bg-[#16171b] border border-white/[0.06] text-white/55 text-xs">
+                      <div className="rounded-xl p-3.5 bg-[#191a23] border border-white/[0.06] text-white/55 text-xs">
                         正在思考并合成代码...
                       </div>
                     </div>
@@ -482,13 +482,13 @@ export const GeminiAgentAssistant: React.FC = () => {
                 </div>
 
                 {/* Quick Prompts Bar */}
-                <div className="px-5 py-2 bg-[#131417] border-t border-white/[0.05] flex items-center gap-2 overflow-x-auto shrink-0">
+                <div className="px-5 py-2 bg-[#13131c] border-t border-white/[0.05] flex items-center gap-2 overflow-x-auto shrink-0">
                   <span className="text-[11px] text-white/40 shrink-0">推荐提问:</span>
                   {QUICK_PROMPTS.map((prompt, idx) => (
                     <button
                       key={idx}
                       onClick={() => handleSendMessage(prompt)}
-                      className="px-2.5 py-1 rounded-md bg-[#16171b] hover:bg-white/[0.06] border border-white/[0.06] text-[11px] text-white/65 hover:text-white transition-colors whitespace-nowrap cursor-pointer shrink-0"
+                      className="px-2.5 py-1 rounded-md bg-[#191a23] hover:bg-white/[0.06] border border-white/[0.06] text-[11px] text-white/65 hover:text-white transition-colors whitespace-nowrap cursor-pointer shrink-0"
                     >
                       {prompt}
                     </button>
@@ -496,7 +496,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                 </div>
 
                 {/* Input Bar */}
-                <div className="p-4 border-t border-white/[0.06] bg-[#131417] shrink-0">
+                <div className="p-4 border-t border-white/[0.06] bg-[#13131c] shrink-0">
                   <form
                     onSubmit={e => {
                       e.preventDefault();
@@ -509,7 +509,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                       value={inputMessage}
                       onChange={e => setInputMessage(e.target.value)}
                       placeholder="输入工程问题或求解器适配器生成需求..."
-                      className="flex-1 bg-[#0e0f11] border border-white/[0.08] rounded-lg px-3.5 py-2 text-xs text-white placeholder-white/35 focus:outline-none focus:border-[#5e6ad2]/70 transition-colors"
+                      className="flex-1 bg-[#13131c] border border-white/[0.08] rounded-lg px-3.5 py-2 text-xs text-white placeholder-white/35 focus:outline-none focus:border-[#5e6ad2]/70 transition-colors"
                     />
                     <button
                       type="submit"
@@ -527,7 +527,7 @@ export const GeminiAgentAssistant: React.FC = () => {
             {/* Tab 2: Shim Synthesizer */}
             {aiAssistantTab === 'shim' && (
               <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                <div className="w-full md:w-5/12 p-5 border-r border-white/[0.06] overflow-y-auto space-y-4 bg-[#131417] shrink-0">
+                <div className="w-full md:w-5/12 p-5 border-r border-white/[0.06] overflow-y-auto space-y-4 bg-[#13131c] shrink-0">
                   <div>
                     <h4 className="font-medium text-white text-xs">
                       裸求解器 → 6-Hook 微服务适配合成
@@ -544,7 +544,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         type="text"
                         value={shimParams.toolName}
                         onChange={e => setShimParams({ ...shimParams, toolName: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-1.5 text-white font-mono focus:outline-none focus:border-[#5e6ad2]/70"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-1.5 text-white font-mono focus:outline-none focus:border-[#5e6ad2]/70"
                       />
                     </div>
 
@@ -554,7 +554,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         type="text"
                         value={shimParams.solverType}
                         onChange={e => setShimParams({ ...shimParams, solverType: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
                       />
                     </div>
 
@@ -564,7 +564,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         type="text"
                         value={shimParams.cliPattern}
                         onChange={e => setShimParams({ ...shimParams, cliPattern: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-1.5 text-white font-mono focus:outline-none focus:border-[#5e6ad2]/70"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-1.5 text-white font-mono focus:outline-none focus:border-[#5e6ad2]/70"
                       />
                     </div>
 
@@ -574,7 +574,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         type="text"
                         value={shimParams.licenseType}
                         onChange={e => setShimParams({ ...shimParams, licenseType: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
                       />
                     </div>
 
@@ -584,7 +584,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         type="text"
                         value={shimParams.stopSignal}
                         onChange={e => setShimParams({ ...shimParams, stopSignal: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
                       />
                     </div>
 
@@ -594,7 +594,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         rows={2}
                         value={shimParams.description}
                         onChange={e => setShimParams({ ...shimParams, description: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70 resize-none"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70 resize-none"
                       />
                     </div>
 
@@ -673,8 +673,8 @@ export const GeminiAgentAssistant: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex-1 flex flex-col bg-[#0e0f11] overflow-hidden">
-                  <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-[#131417] shrink-0">
+                <div className="flex-1 flex flex-col bg-[#13131c] overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-[#13131c] shrink-0">
                     <span className="font-mono text-xs text-white/80">
                       cae_shim/drivers/{shimParams.toolName.toLowerCase()}_driver.py
                     </span>
@@ -728,7 +728,7 @@ export const GeminiAgentAssistant: React.FC = () => {
             {/* Tab 3: Workflow Synthesizer */}
             {aiAssistantTab === 'workflow' && (
               <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
-                <div className="w-full md:w-5/12 p-5 border-r border-white/[0.06] overflow-y-auto space-y-4 bg-[#131417] shrink-0">
+                <div className="w-full md:w-5/12 p-5 border-r border-white/[0.06] overflow-y-auto space-y-4 bg-[#13131c] shrink-0">
                   <div>
                     <h4 className="font-medium text-white text-xs">
                       自然语言 → Temporal 多场工作流
@@ -745,7 +745,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         rows={4}
                         value={workflowParams.prompt}
                         onChange={e => setWorkflowParams({ ...workflowParams, prompt: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#5e6ad2]/70 resize-none leading-relaxed"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#5e6ad2]/70 resize-none leading-relaxed"
                       />
                     </div>
 
@@ -755,7 +755,7 @@ export const GeminiAgentAssistant: React.FC = () => {
                         type="text"
                         value={workflowParams.domain}
                         onChange={e => setWorkflowParams({ ...workflowParams, domain: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
                       />
                     </div>
 
@@ -764,11 +764,11 @@ export const GeminiAgentAssistant: React.FC = () => {
                       <select
                         value={workflowParams.couplingType}
                         onChange={e => setWorkflowParams({ ...workflowParams, couplingType: e.target.value })}
-                        className="w-full bg-[#0e0f11] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
+                        className="w-full bg-[#13131c] border border-white/[0.08] rounded-md px-3 py-1.5 text-white focus:outline-none focus:border-[#5e6ad2]/70"
                       >
-                        <option value="双向共轭传热强耦合" className="bg-[#16171b]">双向共轭传热强耦合</option>
-                        <option value="单向顺序弱耦合" className="bg-[#16171b]">单向顺序弱耦合</option>
-                        <option value="热-力-电三场协同收敛" className="bg-[#16171b]">热-力-电三场协同收敛</option>
+                        <option value="双向共轭传热强耦合" className="bg-[#191a23]">双向共轭传热强耦合</option>
+                        <option value="单向顺序弱耦合" className="bg-[#191a23]">单向顺序弱耦合</option>
+                        <option value="热-力-电三场协同收敛" className="bg-[#191a23]">热-力-电三场协同收敛</option>
                       </select>
                     </div>
 
@@ -827,8 +827,8 @@ export const GeminiAgentAssistant: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex-1 flex flex-col bg-[#0e0f11] overflow-hidden">
-                  <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-[#131417] shrink-0">
+                <div className="flex-1 flex flex-col bg-[#13131c] overflow-hidden">
+                  <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between bg-[#13131c] shrink-0">
                     <span className="font-mono text-xs text-white/80">
                       temporal_workflows/battery_coupling_workflow.ts
                     </span>
@@ -897,8 +897,8 @@ function renderFormattedText(text: string) {
       const code = part.slice(firstLineEnd + 1, -3);
 
       return (
-        <div key={index} className="my-2.5 rounded-lg overflow-hidden border border-white/[0.06] bg-[#131417] font-mono text-[11px]">
-          <div className="px-3 py-1.5 bg-[#16171b] border-b border-white/[0.06] flex items-center justify-between text-white/45">
+        <div key={index} className="my-2.5 rounded-lg overflow-hidden border border-white/[0.06] bg-[#13131c] font-mono text-[11px]">
+          <div className="px-3 py-1.5 bg-[#191a23] border-b border-white/[0.06] flex items-center justify-between text-white/45">
             <span>{lang}</span>
             <button
               onClick={() => navigator.clipboard.writeText(code)}

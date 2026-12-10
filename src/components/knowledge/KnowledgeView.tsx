@@ -53,12 +53,12 @@ export const KnowledgeView: React.FC = () => {
     },
     {
       id: 'skill-binpack-audit',
-      name: '算力装箱与 License 账本巡检 (Bin-Pack & License Ops)',
-      agentId: 'agent-temporal-ops',
-      agentName: 'Runner-Agent',
-      triggerDesc: '按 Host Profile 资源与 License 余量执行 F0–F3 装箱过滤，并在闲时触发 Scaled-to-Zero 保留 ENI。',
-      tags: ['Host Profile', 'node-locked', 'Lineage'],
-      defaultTaskTitle: '核查 ec2-cae-win-01 节点锁余量并执行回归验证',
+      name: '算例收敛与回归验证巡检 (Convergence & Regression Audit)',
+      agentId: 'agent-test-runner',
+      agentName: 'Test-Agent',
+      triggerDesc: '通过算力 API 拉取作业日志与残差序列，比对回归基线并出具验证报告；调度策略本身由平台团队人类维护。',
+      tags: ['收敛基线', '回归比对', 'Lineage'],
+      defaultTaskTitle: '核查电池包温升算例的收敛基线并执行回归验证',
       category: 'simulation_run' as const
     }
   ];
@@ -87,15 +87,15 @@ export const KnowledgeView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#121316]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
       {/* Subheader Navigation */}
       <div className="px-8 pt-4 border-b border-white/[0.06] flex flex-col gap-3 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-0.5">
-            <h1 className="text-[16px] font-medium text-[#f7f8f8] tracking-tight">
+            <h1 className="text-[16px] font-medium text-[#e5e5ee] tracking-tight">
               Documents &amp; Knowledge · 手册、模组规范与数字员工技能
             </h1>
-            <p className="text-[12px] text-[#8a8f98]">
+            <p className="text-[12px] text-[#9a9aa2]">
               沉淀求解器工具手册、工程模组边界知识与 Agent 可调用 Skills，支撑自动化封装与工作流复用。
             </p>
           </div>
@@ -109,7 +109,7 @@ export const KnowledgeView: React.FC = () => {
                 onChange={e => setQuery(e.target.value)}
                 placeholder="检索手册、模组或技能..."
                 aria-label="检索知识库"
-                className="w-56 bg-white/[0.03] border border-white/[0.07] rounded-[6px] pl-8 pr-3 py-1.5 text-[12px] text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-white/[0.16]"
+                className="w-56 bg-white/[0.03] border border-white/[0.07] rounded-[6px] pl-8 pr-3 py-1.5 text-[12px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-white/[0.16]"
               />
             </div>
           )}
@@ -133,8 +133,8 @@ export const KnowledgeView: React.FC = () => {
                 onClick={() => setKnowledgeSubTab(tab.id as any)}
                 className={`pb-2.5 border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                    : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                    ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                    : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -167,22 +167,22 @@ export const KnowledgeView: React.FC = () => {
                   .map(tool => (
                     <div
                       key={tool.tool}
-                      className="py-4.5 px-2 -mx-2 rounded-[6px] hover:bg-white/[0.025] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                      className="py-4.5 px-2 -mx-2 rounded-[6px] hover:bg-white/[0.035] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                     >
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className="text-[14px] font-medium text-[#f7f8f8]">
+                          <span className="text-[15px] font-medium text-[#e5e5ee]">
                             {tool.tool}
                           </span>
-                          <span className="text-[12px] font-mono text-[#8a8f98]">
+                          <span className="text-[12px] font-mono text-[#9a9aa2]">
                             {tool.version}
                           </span>
                           <span className="text-[12px] text-[#5e636e]">·</span>
-                          <span className="text-[12px] font-mono text-[#8a8f98]">
+                          <span className="text-[12px] font-mono text-[#9a9aa2]">
                             {tool.os} · {tool.licenseType}
                           </span>
                         </div>
-                        <p className="text-[13px] text-[#8a8f98] leading-relaxed">{tool.description}</p>
+                        <p className="text-[13px] text-[#9a9aa2] leading-relaxed">{tool.description}</p>
                         <div className="text-[12px] font-mono text-[#5e636e] truncate">
                           手册源：{tool.docs}
                         </div>
@@ -192,7 +192,7 @@ export const KnowledgeView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => openAiAssistant('shim', `基于 ${tool.tool} 手册提取 6-Hook 垫片`)}
-                          className="px-2.5 py-1.5 rounded-[6px] text-[12px] text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.05] flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="px-2.5 py-1.5 rounded-[6px] text-[12px] text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.05] flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Sparkles className="w-3.5 h-3.5" />
                           <span>AI 预览</span>
@@ -208,7 +208,7 @@ export const KnowledgeView: React.FC = () => {
                               'service_edit'
                             )
                           }
-                          className="px-3 py-1.5 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.1] text-[12px] text-[#f7f8f8] flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="px-3 py-1.5 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.1] text-[12px] text-[#e5e5ee] flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>派发 Shim-Agent</span>
@@ -233,16 +233,16 @@ export const KnowledgeView: React.FC = () => {
                   .map(mod => (
                     <div
                       key={mod.id}
-                      className="py-4.5 px-2 -mx-2 rounded-[6px] hover:bg-white/[0.025] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                      className="py-4.5 px-2 -mx-2 rounded-[6px] hover:bg-white/[0.035] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                     >
                       <div className="space-y-1.5 min-w-0 flex-1">
                         <div className="flex items-center gap-2.5 flex-wrap">
-                          <span className="text-[14px] font-medium text-[#f7f8f8]">
+                          <span className="text-[15px] font-medium text-[#e5e5ee]">
                             {mod.name}
                           </span>
-                          <span className="font-mono text-[12px] text-[#8a8f98]">{mod.id}</span>
+                          <span className="font-mono text-[12px] text-[#9a9aa2]">{mod.id}</span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-[#8a8f98]">
+                        <div className="flex flex-wrap items-center gap-2.5 text-[12px] text-[#9a9aa2]">
                           <span>{mod.domain}</span>
                           <span>·</span>
                           <span>网格：{mod.meshAsset.elementCount}</span>
@@ -269,7 +269,7 @@ export const KnowledgeView: React.FC = () => {
                             setActiveTab('module-view');
                             setActiveNavId(`ws-mod-${mod.id}`);
                           }}
-                          className="px-3 py-1.5 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.1] text-[12px] text-[#f7f8f8] flex items-center gap-1.5 cursor-pointer transition-colors"
+                          className="px-3 py-1.5 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.1] text-[12px] text-[#e5e5ee] flex items-center gap-1.5 cursor-pointer transition-colors"
                         >
                           <span>打开模组工作区</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -296,23 +296,23 @@ export const KnowledgeView: React.FC = () => {
                     return (
                       <div
                         key={skill.id}
-                        className="py-5 px-2 -mx-2 rounded-[6px] hover:bg-white/[0.025] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                        className="py-5 px-2 -mx-2 rounded-[6px] hover:bg-white/[0.035] transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                       >
                         <div className="space-y-1.5 min-w-0 flex-1">
                           <div className="flex items-center gap-2.5 flex-wrap">
-                            <span className="text-[14px] font-medium text-[#f7f8f8]">
+                            <span className="text-[15px] font-medium text-[#e5e5ee]">
                               {skill.name}
                             </span>
                             <span className="text-[12px] text-[#8b95e8] font-mono">
                               · {agent?.name || skill.agentName}
                             </span>
                           </div>
-                          <p className="text-[13px] text-[#8a8f98] leading-relaxed">{skill.triggerDesc}</p>
+                          <p className="text-[13px] text-[#9a9aa2] leading-relaxed">{skill.triggerDesc}</p>
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-mono text-[#5e636e] pt-0.5">
                             {skill.tags.map((tag, i) => (
                               <React.Fragment key={tag}>
                                 {i > 0 && <span aria-hidden="true">·</span>}
-                                <span className="text-[#8a8f98]">{tag}</span>
+                                <span className="text-[#9a9aa2]">{tag}</span>
                               </React.Fragment>
                             ))}
                           </div>
@@ -329,7 +329,7 @@ export const KnowledgeView: React.FC = () => {
                               'DriveMotor-Model-800V'
                             )
                           }
-                          className="px-3 py-1.5 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.1] text-[12px] text-[#f7f8f8] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                          className="px-3 py-1.5 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.1] text-[12px] text-[#e5e5ee] flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>使用技能派发任务</span>

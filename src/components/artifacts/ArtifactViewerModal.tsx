@@ -12,11 +12,11 @@ export const ArtifactViewerModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#16171b] border border-white/[0.08] rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div className="bg-[#191a23] border border-white/[0.08] rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-medium text-white text-sm">{art.name}</h3>
+              <h3 className="font-medium text-white text-[15px]">{art.name}</h3>
               <span className="text-[11px] font-mono text-white/45">
                 {art.type} · {art.size}
               </span>
@@ -36,7 +36,7 @@ export const ArtifactViewerModal: React.FC = () => {
         </div>
 
         <div className="p-5 overflow-y-auto space-y-5">
-          <div className="p-4 bg-[#131417] border border-white/[0.06] rounded-xl space-y-3">
+          <div className="p-4 bg-[#13131c] border border-white/[0.06] rounded-xl space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-white/85">
                 三维物理场切片与云图重构
@@ -46,7 +46,7 @@ export const ArtifactViewerModal: React.FC = () => {
               </span>
             </div>
 
-            <div className="h-64 rounded-lg bg-[#0e0f11] border border-white/[0.05] p-4 flex flex-col justify-between relative overflow-hidden">
+            <div className="h-64 rounded-lg bg-[#13131c] border border-white/[0.05] p-4 flex flex-col justify-between relative overflow-hidden">
               <div className="absolute inset-0 flex items-center justify-center opacity-80">
                 {art.type === 'loss_distribution' && (
                   <div className="w-full h-full bg-[radial-gradient(ellipse_at_center,_rgba(245,158,11,0.32)_0%,_rgba(225,29,72,0.22)_40%,_rgba(30,58,138,0.1)_70%,_transparent_100%)]" />
@@ -60,7 +60,7 @@ export const ArtifactViewerModal: React.FC = () => {
               </div>
 
               <div className="relative z-10 flex items-start justify-between text-xs">
-                <div className="bg-[#131417]/90 p-2.5 rounded-lg border border-white/[0.06] text-[11px] font-mono space-y-1">
+                <div className="bg-[#13131c]/90 p-2.5 rounded-lg border border-white/[0.06] text-[11px] font-mono space-y-1">
                   <div className="text-white/90 font-medium">
                     {art.type === 'loss_distribution' && '电磁铁损与绕组焦耳热分布 (kW/m³)'}
                     {art.type === 'temperature_field' && '共轭传热稳态温度场分布 (°C)'}
@@ -74,14 +74,14 @@ export const ArtifactViewerModal: React.FC = () => {
                   ))}
                 </div>
 
-                <div className="bg-[#131417]/90 p-2 rounded-lg border border-white/[0.06] text-[10px] font-mono flex flex-col items-center gap-1">
+                <div className="bg-[#13131c]/90 p-2 rounded-lg border border-white/[0.06] text-[11px] font-mono flex flex-col items-center gap-1">
                   <span className="text-white/75">MAX</span>
                   <div className="w-2.5 h-24 rounded bg-gradient-to-b from-rose-500 via-amber-400 via-emerald-400 to-blue-600 border border-white/[0.1]" />
                   <span className="text-white/75">MIN</span>
                 </div>
               </div>
 
-              <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-white/60 bg-[#131417]/85 px-3 py-1.5 rounded border border-white/[0.06]">
+              <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-white/60 bg-[#13131c]/85 px-3 py-1.5 rounded border border-white/[0.06]">
                 <span>网格单元: 1,248,600 节点</span>
                 <span>插值: RBF 高斯径向基</span>
                 <span className="text-[#27a66b]">校核合格</span>
@@ -89,22 +89,22 @@ export const ArtifactViewerModal: React.FC = () => {
             </div>
           </div>
 
-          <div className="p-4 bg-[#131417] border border-white/[0.06] rounded-xl space-y-3">
+          <div className="p-4 bg-[#13131c] border border-white/[0.06] rounded-xl space-y-3">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-white/85">产物 Lineage 血缘拓扑</span>
               <span className="text-[11px] font-mono text-white/40">BaaS ID: {art.id}</span>
             </div>
 
-            <div className="flex items-center justify-between p-3 bg-[#0e0f11] rounded-lg border border-white/[0.05] text-xs font-mono overflow-x-auto gap-3">
-              <div className="p-2 bg-[#16171b] rounded border border-white/[0.06] text-center shrink-0">
-                <span className="text-[10px] text-white/40 block">CAD 几何源</span>
+            <div className="flex items-center justify-between p-3 bg-[#13131c] rounded-lg border border-white/[0.05] text-xs font-mono overflow-x-auto gap-3">
+              <div className="p-2 bg-[#191a23] rounded border border-white/[0.06] text-center shrink-0">
+                <span className="text-[11px] text-white/40 block">CAD 几何源</span>
                 <span className="text-white/85">Motor_Stator.step</span>
               </div>
 
               <ArrowRight className="w-3.5 h-3.5 text-white/30 shrink-0" />
 
-              <div className="p-2 bg-[#16171b] rounded border border-white/[0.06] text-center shrink-0">
-                <span className="text-[10px] text-white/40 block">有限元网格</span>
+              <div className="p-2 bg-[#191a23] rounded border border-white/[0.06] text-center shrink-0">
+                <span className="text-[11px] text-white/40 block">有限元网格</span>
                 <span className="text-white/85">Mesh_Stator_v2.msh</span>
               </div>
 
@@ -113,11 +113,11 @@ export const ArtifactViewerModal: React.FC = () => {
               <div
                 className={`p-2 rounded border text-center shrink-0 ${
                   art.id === 'art-em-loss-001'
-                    ? 'bg-[#1b1d24] border-[#5e6ad2]/80 text-white'
-                    : 'bg-[#16171b] border-white/[0.06] text-white/65'
+                    ? 'bg-[#191a23] border-[#5e6ad2]/80 text-white'
+                    : 'bg-[#191a23] border-white/[0.06] text-white/65'
                 }`}
               >
-                <span className="text-[10px] text-white/40 block">电磁损耗场</span>
+                <span className="text-[11px] text-white/40 block">电磁损耗场</span>
                 <span>Maxwell_Loss.h5</span>
               </div>
 
@@ -126,11 +126,11 @@ export const ArtifactViewerModal: React.FC = () => {
               <div
                 className={`p-2 rounded border text-center shrink-0 ${
                   art.id === 'art-fluent-temp-003'
-                    ? 'bg-[#1b1d24] border-[#5e6ad2]/80 text-white'
-                    : 'bg-[#16171b] border-white/[0.06] text-white/65'
+                    ? 'bg-[#191a23] border-[#5e6ad2]/80 text-white'
+                    : 'bg-[#191a23] border-white/[0.06] text-white/65'
                 }`}
               >
-                <span className="text-[10px] text-white/40 block">流体温度场</span>
+                <span className="text-[11px] text-white/40 block">流体温度场</span>
                 <span>Fluent_Temp.dat</span>
               </div>
 
@@ -139,11 +139,11 @@ export const ArtifactViewerModal: React.FC = () => {
               <div
                 className={`p-2 rounded border text-center shrink-0 ${
                   art.id === 'art-abaqus-stress-004'
-                    ? 'bg-[#1b1d24] border-[#5e6ad2]/80 text-white'
-                    : 'bg-[#16171b] border-white/[0.06] text-white/65'
+                    ? 'bg-[#191a23] border-[#5e6ad2]/80 text-white'
+                    : 'bg-[#191a23] border-white/[0.06] text-white/65'
                 }`}
               >
-                <span className="text-[10px] text-white/40 block">热应力 odb</span>
+                <span className="text-[11px] text-white/40 block">热应力 odb</span>
                 <span>Abaqus_Stress.odb</span>
               </div>
             </div>

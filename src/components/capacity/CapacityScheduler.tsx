@@ -22,7 +22,7 @@ export const CapacityScheduler: React.FC = () => {
   const activeOpsTab = capacitySubTab;
   const setActiveOpsTab = (tab: 'resources' | 'tasks') => {
     setCapacitySubTab(tab);
-    setActiveNavId('ops-tasks');
+    setActiveNavId('ops-capacity');
   };
   const [taskStatusFilter, setTaskStatusFilter] = useState<'all' | 'running' | 'queued' | 'completed'>('all');
   const [selectedHostId, setSelectedHostId] = useState<string>(hosts[0]?.id || '');
@@ -119,7 +119,7 @@ export const CapacityScheduler: React.FC = () => {
       <div className="px-8 pt-4 border-b border-white/[0.06] flex flex-col gap-3 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <h1 className="text-[15px] font-medium text-[#f4f5f7] tracking-tight whitespace-nowrap">
+            <h1 className="text-[15px] font-medium text-[#e5e5ee] tracking-tight whitespace-nowrap">
               资源与任务监控
             </h1>
             <span className="text-white/20" aria-hidden="true">·</span>
@@ -151,8 +151,8 @@ export const CapacityScheduler: React.FC = () => {
             onClick={() => setActiveOpsTab('resources')}
             className={`pb-2.5 border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
               activeOpsTab === 'resources'
-                ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
             }`}
           >
             宿主机资源与装箱调度
@@ -164,8 +164,8 @@ export const CapacityScheduler: React.FC = () => {
             onClick={() => setActiveOpsTab('tasks')}
             className={`pb-2.5 border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
               activeOpsTab === 'tasks'
-                ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
             }`}
           >
             运行任务与排队监控 ({workflowRuns.length})
@@ -190,21 +190,21 @@ export const CapacityScheduler: React.FC = () => {
                     onClick={() => setTaskStatusFilter(tab.id as any)}
                     className={`px-2.5 py-1 rounded-[5px] transition-colors cursor-pointer whitespace-nowrap ${
                       taskStatusFilter === tab.id
-                        ? 'bg-white/[0.08] text-[#f7f8f8] font-medium'
-                        : 'text-[#8a8f98] hover:text-[#d0d6e0] hover:bg-white/[0.03]'
+                        ? 'bg-white/[0.075] text-[#e5e5ee] font-medium'
+                        : 'text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.035]'
                     }`}
                   >
                     {tab.label}
                   </button>
                 ))}
               </div>
-              <span className="text-[12px] text-[#8a8f98]">
+              <span className="text-[12px] text-[#9a9aa2]">
                 实时追踪 Temporal Durable 仿真作业资源占用与队列阻塞状态
               </span>
             </div>
 
             <div className="border-y border-white/[0.06]">
-              <div className="grid grid-cols-12 px-2 py-2.5 border-b border-white/[0.06] text-[11px] font-medium text-[#8a8f98]">
+              <div className="grid grid-cols-12 px-2 py-2.5 border-b border-white/[0.06] text-[11px] font-medium text-[#9a9aa2]">
                 <div className="col-span-2">Run ID</div>
                 <div className="col-span-4">工作流与关联模组</div>
                 <div className="col-span-2">状态</div>
@@ -215,14 +215,14 @@ export const CapacityScheduler: React.FC = () => {
                 {filteredTasks.map(run => (
                   <div
                     key={run.runId}
-                    className="grid grid-cols-12 items-center px-2 py-3.5 text-[12px] hover:bg-white/[0.02] transition-colors"
+                    className="grid grid-cols-12 items-center px-2 py-3.5 text-[12px] hover:bg-white/[0.035] transition-colors"
                   >
-                    <div className="col-span-2 font-mono text-[#8a8f98] truncate pr-2">
+                    <div className="col-span-2 font-mono text-[#9a9aa2] truncate pr-2">
                       {run.runId}
                     </div>
                     <div className="col-span-4 min-w-0 pr-3">
-                      <div className="text-[#f7f8f8] font-medium truncate">{run.workflowName}</div>
-                      <div className="text-[11px] text-[#8a8f98] truncate mt-0.5">
+                      <div className="text-[#e5e5ee] font-medium truncate">{run.workflowName}</div>
+                      <div className="text-[11px] text-[#9a9aa2] truncate mt-0.5">
                         {run.moduleName} · {run.triggeredBy}
                       </div>
                     </div>
@@ -241,7 +241,7 @@ export const CapacityScheduler: React.FC = () => {
                         {run.status.toUpperCase()}
                       </span>
                     </div>
-                    <div className="col-span-2 font-mono tabular-nums text-[11px] text-[#8a8f98]">
+                    <div className="col-span-2 font-mono tabular-nums text-[11px] text-[#9a9aa2]">
                       {run.peakMetrics?.cpuCoresUsed ?? 32}C · {run.iterationCount} iter · {run.durationSeconds}s
                     </div>
                     <div className="col-span-2 flex justify-end">
@@ -253,7 +253,7 @@ export const CapacityScheduler: React.FC = () => {
                           setActiveTab('workflows');
                           setActiveNavId('workflows');
                         }}
-                        className="text-[12px] text-[#8a8f98] hover:text-[#f7f8f8] flex items-center gap-1 cursor-pointer"
+                        className="text-[12px] text-[#9a9aa2] hover:text-[#e5e5ee] flex items-center gap-1 cursor-pointer"
                       >
                         <span>调测流</span>
                         <ArrowRight className="w-3 h-3" />
@@ -273,7 +273,7 @@ export const CapacityScheduler: React.FC = () => {
           <RealTimeResourceChart selectedHost={selectedHost} />
 
           <div>
-            <div className="px-8 py-3 border-b border-white/[0.06] flex items-center justify-between text-xs bg-[#111216]/50">
+            <div className="px-8 py-3 border-b border-white/[0.06] flex items-center justify-between text-xs bg-[#13131c]/50">
               <span className="font-medium text-white/75">Host Profile 主机池</span>
               <span className="text-[11px] text-white/35">点击行切换监控目标</span>
             </div>
@@ -297,7 +297,7 @@ export const CapacityScheduler: React.FC = () => {
                     className={`px-8 py-4 cursor-pointer transition-colors relative ${
                       isSelected
                         ? 'bg-[#181a22]'
-                        : 'hover:bg-white/[0.02]'
+                        : 'hover:bg-white/[0.035]'
                     }`}
                   >
                     {isSelected && (
@@ -306,7 +306,7 @@ export const CapacityScheduler: React.FC = () => {
 
                     <div className="flex items-center justify-between gap-3 mb-2">
                       <div className="min-w-0 flex items-baseline gap-2">
-                        <span className="font-medium text-[13px] text-[#f4f5f7] truncate">{h.name}</span>
+                        <span className="font-medium text-[13px] text-[#e5e5ee] truncate">{h.name}</span>
                         <span className="text-[11px] font-mono text-white/40 whitespace-nowrap">
                           {h.id} · {h.os}
                         </span>
@@ -359,11 +359,11 @@ export const CapacityScheduler: React.FC = () => {
         </div>
 
         {/* Right: Flat nTop-Style Bin-Packing Inspector */}
-        <div className="w-[46%] bg-[#111216] overflow-y-auto px-8 py-6 flex flex-col justify-between space-y-6">
+        <div className="w-[46%] bg-[#13131c] overflow-y-auto px-8 py-6 flex flex-col justify-between space-y-6">
           <div className="space-y-5">
             <div className="pb-3 border-b border-white/[0.06] flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-[13px] font-medium text-[#f4f5f7]">
+                <h2 className="text-[13px] font-medium text-[#e5e5ee]">
                   装箱调度算法演练
                 </h2>
                 <p className="text-[11px] text-white/45 mt-0.5">
@@ -387,7 +387,7 @@ export const CapacityScheduler: React.FC = () => {
                 <select
                   value={jobForm.tool}
                   onChange={e => setJobForm({ ...jobForm, tool: e.target.value })}
-                  className="w-full bg-[#0e0f11] border border-white/[0.08] focus:border-[#5e6ad2]/70 rounded-md px-2.5 py-1.5 text-white/90 font-mono text-xs focus:outline-none cursor-pointer"
+                  className="w-full bg-[#13131c] border border-white/[0.08] focus:border-[#5e6ad2]/70 rounded-md px-2.5 py-1.5 text-white/90 font-mono text-xs focus:outline-none cursor-pointer"
                 >
                   <option value="abaqus-mech-solver">Abaqus 2024.HF3 (结构求解)</option>
                   <option value="maxwell-em-solver">Maxwell 2024.2 (电磁求解)</option>
@@ -401,7 +401,7 @@ export const CapacityScheduler: React.FC = () => {
                   type="number"
                   value={jobForm.requiredCpu}
                   onChange={e => setJobForm({ ...jobForm, requiredCpu: Number(e.target.value) })}
-                  className="w-full bg-[#0e0f11] border border-white/[0.08] focus:border-[#5e6ad2]/70 rounded-md px-2.5 py-1.5 text-white/90 font-mono tabular-nums text-xs focus:outline-none"
+                  className="w-full bg-[#13131c] border border-white/[0.08] focus:border-[#5e6ad2]/70 rounded-md px-2.5 py-1.5 text-white/90 font-mono tabular-nums text-xs focus:outline-none"
                 />
               </div>
 
@@ -411,7 +411,7 @@ export const CapacityScheduler: React.FC = () => {
                   type="number"
                   value={jobForm.requiredMemGiB}
                   onChange={e => setJobForm({ ...jobForm, requiredMemGiB: Number(e.target.value) })}
-                  className="w-full bg-[#0e0f11] border border-white/[0.08] focus:border-[#5e6ad2]/70 rounded-md px-2.5 py-1.5 text-white/90 font-mono tabular-nums text-xs focus:outline-none"
+                  className="w-full bg-[#13131c] border border-white/[0.08] focus:border-[#5e6ad2]/70 rounded-md px-2.5 py-1.5 text-white/90 font-mono tabular-nums text-xs focus:outline-none"
                 />
               </div>
 
@@ -421,7 +421,7 @@ export const CapacityScheduler: React.FC = () => {
                   type="number"
                   value={jobForm.tokenCount}
                   onChange={e => setJobForm({ ...jobForm, tokenCount: Number(e.target.value) })}
-                  className="w-full bg-[#0e0f11] border border-white/[0.08] focus:border-[#5e6ad2]/70 rounded-md px-2.5 py-1.5 text-white/90 font-mono tabular-nums text-xs focus:outline-none"
+                  className="w-full bg-[#13131c] border border-white/[0.08] focus:border-[#5e6ad2]/70 rounded-md px-2.5 py-1.5 text-white/90 font-mono tabular-nums text-xs focus:outline-none"
                 />
               </div>
             </div>
@@ -444,7 +444,7 @@ export const CapacityScheduler: React.FC = () => {
 
                     <div className="text-[11px] text-white/45">{step.rule}</div>
 
-                    <div className="font-mono text-[11px] text-white/75 bg-[#0e0f11] px-2.5 py-1.5 rounded border border-white/[0.04]">
+                    <div className="font-mono text-[11px] text-white/75 bg-[#13131c] px-2.5 py-1.5 rounded border border-white/[0.04]">
                       {step.detail}
                     </div>
 

@@ -7,6 +7,7 @@ import {
   WorkspaceMemberRole
 } from '../../types';
 import { CheckCircle2, Database, GitBranch, Globe, Plus, UserPlus, X } from 'lucide-react';
+import { BUSINESS_CODE_REPO, PLATFORM_CORE_REPO } from '../../data/mockData';
 
 export const WorkspaceActionModal: React.FC = () => {
   const {
@@ -173,16 +174,16 @@ export const WorkspaceActionModal: React.FC = () => {
             : '新建团队 Workspace'
         }
         onClick={e => e.stopPropagation()}
-        className="w-full max-w-lg bg-[#15161a] border border-white/[0.1] rounded-[10px] shadow-2xl overflow-hidden"
+        className="w-full max-w-lg bg-[#191a23] border border-white/[0.1] rounded-[10px] shadow-2xl overflow-hidden"
       >
         <div className="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {workspaceModalMode === 'invite' && <UserPlus className="w-4 h-4 text-[#8a8f98]" />}
-            {workspaceModalMode === 'database' && <Database className="w-4 h-4 text-[#8a8f98]" />}
-            {workspaceModalMode === 'git' && <GitBranch className="w-4 h-4 text-[#8a8f98]" />}
-            {workspaceModalMode === 'external-api' && <Globe className="w-4 h-4 text-[#8a8f98]" />}
-            {workspaceModalMode === 'create-ws' && <Plus className="w-4 h-4 text-[#8a8f98]" />}
-            <h2 className="text-[14px] font-medium text-[#f7f8f8]">
+            {workspaceModalMode === 'invite' && <UserPlus className="w-4 h-4 text-[#9a9aa2]" />}
+            {workspaceModalMode === 'database' && <Database className="w-4 h-4 text-[#9a9aa2]" />}
+            {workspaceModalMode === 'git' && <GitBranch className="w-4 h-4 text-[#9a9aa2]" />}
+            {workspaceModalMode === 'external-api' && <Globe className="w-4 h-4 text-[#9a9aa2]" />}
+            {workspaceModalMode === 'create-ws' && <Plus className="w-4 h-4 text-[#9a9aa2]" />}
+            <h2 className="text-[15px] font-medium text-[#e5e5ee]">
               {workspaceModalMode === 'invite' && `Invite · 邀请成员加入 ${currentWorkspace.name}`}
               {workspaceModalMode === 'database' && `连接自有数据库 · ${currentWorkspace.name}`}
               {workspaceModalMode === 'git' && `关联代码仓 · ${currentWorkspace.name}`}
@@ -194,7 +195,7 @@ export const WorkspaceActionModal: React.FC = () => {
             type="button"
             onClick={handleClose}
             aria-label="关闭弹窗"
-            className="text-[#8a8f98] hover:text-[#f7f8f8] p-1 rounded-[6px] hover:bg-white/[0.05] cursor-pointer"
+            className="text-[#9a9aa2] hover:text-[#e5e5ee] p-1 rounded-[6px] hover:bg-white/[0.05] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -218,7 +219,7 @@ export const WorkspaceActionModal: React.FC = () => {
             <>
               <form onSubmit={handleInviteSubmit} className="space-y-3">
                 <div>
-                  <label htmlFor="invite-email" className="block text-[12px] text-[#8a8f98] mb-1">
+                  <label htmlFor="invite-email" className="block text-[12px] text-[#9a9aa2] mb-1">
                     成员邮箱
                   </label>
                   <input
@@ -227,12 +228,12 @@ export const WorkspaceActionModal: React.FC = () => {
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="colleague@cae-lab.io"
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="invite-name" className="block text-[12px] text-[#8a8f98] mb-1">
+                    <label htmlFor="invite-name" className="block text-[12px] text-[#9a9aa2] mb-1">
                       姓名备注 (可选)
                     </label>
                     <input
@@ -241,18 +242,18 @@ export const WorkspaceActionModal: React.FC = () => {
                       value={memberName}
                       onChange={e => setMemberName(e.target.value)}
                       placeholder="例如 Alex Chen"
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="invite-role" className="block text-[12px] text-[#8a8f98] mb-1">
+                    <label htmlFor="invite-role" className="block text-[12px] text-[#9a9aa2] mb-1">
                       工作区角色
                     </label>
                     <select
                       id="invite-role"
                       value={role}
                       onChange={e => setRole(e.target.value as WorkspaceMemberRole)}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                     >
                       <option value="Simulation">Simulation (仿真体验与调测)</option>
                       <option value="Dev">Dev (微服务与函数检视)</option>
@@ -269,22 +270,22 @@ export const WorkspaceActionModal: React.FC = () => {
               </form>
 
               <div className="pt-3 border-t border-white/[0.06] space-y-2">
-                <div className="text-[12px] text-[#8a8f98]">
+                <div className="text-[12px] text-[#9a9aa2]">
                   当前工作区成员 ({currentWorkspace.members.length})
                 </div>
                 <div className="divide-y divide-white/[0.05] max-h-40 overflow-y-auto">
                   {currentWorkspace.members.map(m => (
                     <div key={m.id} className="py-2 flex items-center justify-between text-[12px]">
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="w-6 h-6 rounded-full bg-white/[0.08] flex items-center justify-center text-[10px] font-medium text-[#d0d6e0] shrink-0">
+                        <span className="w-6 h-6 rounded-full bg-white/[0.075] flex items-center justify-center text-[11px] font-medium text-[#e5e5ee] shrink-0">
                           {m.avatarInitials}
                         </span>
                         <div className="min-w-0">
-                          <div className="text-[#f7f8f8] truncate">{m.name}</div>
+                          <div className="text-[#e5e5ee] truncate">{m.name}</div>
                           <div className="text-[11px] text-[#5e636e] font-mono truncate">{m.email}</div>
                         </div>
                       </div>
-                      <span className="font-mono text-[11px] text-[#8a8f98] shrink-0">
+                      <span className="font-mono text-[11px] text-[#9a9aa2] shrink-0">
                         {m.role} · {m.status === 'invited' ? '待加入' : '已激活'}
                       </span>
                     </div>
@@ -296,12 +297,12 @@ export const WorkspaceActionModal: React.FC = () => {
 
           {workspaceModalMode === 'database' && (
             <form onSubmit={handleDbSubmit} className="space-y-3">
-              <p className="text-[12px] text-[#8a8f98] leading-relaxed">
+              <p className="text-[12px] text-[#9a9aa2] leading-relaxed">
                 工作流调测时将直接从所绑定的数据库读取几何、网格与工况边界；仿真收敛后可将输出 Artifact 与峰值指标同步写回该库。
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="ws-db-label" className="block text-[12px] text-[#8a8f98] mb-1">
+                  <label htmlFor="ws-db-label" className="block text-[12px] text-[#9a9aa2] mb-1">
                     数据源名称
                   </label>
                   <input
@@ -309,18 +310,18 @@ export const WorkspaceActionModal: React.FC = () => {
                     type="text"
                     value={dbLabel}
                     onChange={e => setDbLabel(e.target.value)}
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="ws-db-engine" className="block text-[12px] text-[#8a8f98] mb-1">
+                  <label htmlFor="ws-db-engine" className="block text-[12px] text-[#9a9aa2] mb-1">
                     数据库引擎
                   </label>
                   <select
                     id="ws-db-engine"
                     value={dbEngine}
                     onChange={e => setDbEngine(e.target.value as WorkspaceDataSource['engine'])}
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                   >
                     <option value="PostgreSQL">PostgreSQL</option>
                     <option value="磐石 BaaS SQL">磐石 BaaS SQL</option>
@@ -329,7 +330,7 @@ export const WorkspaceActionModal: React.FC = () => {
                 </div>
               </div>
               <div>
-                <label htmlFor="ws-db-uri" className="block text-[12px] text-[#8a8f98] mb-1">
+                <label htmlFor="ws-db-uri" className="block text-[12px] text-[#9a9aa2] mb-1">
                   连接串 URI
                 </label>
                 <input
@@ -337,11 +338,11 @@ export const WorkspaceActionModal: React.FC = () => {
                   type="text"
                   value={dbUri}
                   onChange={e => setDbUri(e.target.value)}
-                  className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
                 />
               </div>
               <div>
-                <label htmlFor="ws-db-schema" className="block text-[12px] text-[#8a8f98] mb-1">
+                <label htmlFor="ws-db-schema" className="block text-[12px] text-[#9a9aa2] mb-1">
                   目标 Schema / 写回表空间
                 </label>
                 <input
@@ -349,7 +350,7 @@ export const WorkspaceActionModal: React.FC = () => {
                   type="text"
                   value={dbSchema}
                   onChange={e => setDbSchema(e.target.value)}
-                  className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
                 />
               </div>
               <button
@@ -363,24 +364,25 @@ export const WorkspaceActionModal: React.FC = () => {
 
           {workspaceModalMode === 'git' && (
             <form onSubmit={handleGitSubmit} className="space-y-3">
-              <p className="text-[12px] text-[#8a8f98] leading-relaxed">
-                微服务与函数算子代码统一在外部代码仓开发与同步，数字员工会监听代码仓变更并自动生成 6-Hook 契约 PR 供研发在此检视。
+              <p className="text-[12px] text-[#9a9aa2] leading-relaxed">
+                业务代码（微服务 / 函数 / 服务 / 工作流）在业务仓开发并向其授权数字员工提交 PR；
+                平台核心仓（Sidecar 网格 / 调度器）由人类主导维护，数字员工仅只读消费平台 API。
               </p>
               <div>
-                <label htmlFor="ws-git-repo" className="block text-[12px] text-[#8a8f98] mb-1">
-                  Git 代码仓地址
+                <label htmlFor="ws-git-repo" className="block text-[12px] text-[#9a9aa2] mb-1">
+                  业务代码仓地址
                 </label>
                 <input
                   id="ws-git-repo"
                   type="text"
                   value={repoName}
                   onChange={e => setRepoName(e.target.value)}
-                  className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="ws-git-branch" className="block text-[12px] text-[#8a8f98] mb-1">
+                  <label htmlFor="ws-git-branch" className="block text-[12px] text-[#9a9aa2] mb-1">
                     同步分支
                   </label>
                   <input
@@ -388,40 +390,53 @@ export const WorkspaceActionModal: React.FC = () => {
                     type="text"
                     value={repoBranch}
                     onChange={e => setRepoBranch(e.target.value)}
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="ws-git-agent" className="block text-[12px] text-[#8a8f98] mb-1">
+                  <label htmlFor="ws-git-agent" className="block text-[12px] text-[#9a9aa2] mb-1">
                     托管数字员工
                   </label>
                   <select
                     id="ws-git-agent"
                     value={syncAgent}
                     onChange={e => setSyncAgent(e.target.value)}
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                   >
-                    <option value="Shim-Agent">Shim-Agent (微服务契约)</option>
-                    <option value="Workflow-Agent">Workflow-Agent (函数与算子)</option>
+                    <option value="Shim-Agent">Shim-Agent (开发·微服务/函数)</option>
+                    <option value="Workflow-Agent">Workflow-Agent (开发·工作流)</option>
                   </select>
                 </div>
               </div>
+
+              {/* 双仓分离声明：业务仓可写，平台核心仓人主导 */}
+              <div className="rounded-[6px] border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-3 text-[12px]">
+                  <span className="font-mono text-[#e5e5ee] truncate">{BUSINESS_CODE_REPO}</span>
+                  <span className="shrink-0 text-[11px] text-[#8b95e8]">业务仓 · 数字员工可写</span>
+                </div>
+                <div className="flex items-center justify-between gap-3 text-[12px]">
+                  <span className="font-mono text-[#9a9aa2] truncate">{PLATFORM_CORE_REPO}</span>
+                  <span className="shrink-0 text-[11px] text-[#5e636e]">核心仓 · 人类主导，只读消费</span>
+                </div>
+              </div>
+
               <button
                 type="submit"
                 className="w-full linear-btn-primary py-2 rounded-[6px] text-[13px] font-medium cursor-pointer"
               >
-                绑定代码仓并授权同步
+                绑定业务仓并授权同步
               </button>
             </form>
           )}
 
           {workspaceModalMode === 'create-ws' && (
             <form onSubmit={handleCreateWsSubmit} className="space-y-3">
-              <p className="text-[12px] text-[#8a8f98] leading-relaxed">
+              <p className="text-[12px] text-[#9a9aa2] leading-relaxed">
                 团队 Workspace 会独立划分工程模组、工作流、算力配额及默认数据库边界，支持随时切换和邀请团队成员协作。
               </p>
               <div>
-                <label htmlFor="new-ws-name" className="block text-[12px] text-[#8a8f98] mb-1">
+                <label htmlFor="new-ws-name" className="block text-[12px] text-[#9a9aa2] mb-1">
                   团队 Workspace 名称
                 </label>
                 <input
@@ -430,11 +445,11 @@ export const WorkspaceActionModal: React.FC = () => {
                   value={newWsName}
                   onChange={e => setNewWsName(e.target.value)}
                   placeholder="例如：热管理仿真团队"
-                  className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
                 />
               </div>
               <div>
-                <label htmlFor="new-ws-desc" className="block text-[12px] text-[#8a8f98] mb-1">
+                <label htmlFor="new-ws-desc" className="block text-[12px] text-[#9a9aa2] mb-1">
                   空间用途说明 (可选)
                 </label>
                 <textarea
@@ -443,7 +458,7 @@ export const WorkspaceActionModal: React.FC = () => {
                   value={newWsDesc}
                   onChange={e => setNewWsDesc(e.target.value)}
                   placeholder="用于隔离整车热管理模型数据、调度池与成员权限..."
-                  className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
                 />
               </div>
               <button
@@ -457,12 +472,12 @@ export const WorkspaceActionModal: React.FC = () => {
 
           {workspaceModalMode === 'external-api' && (
             <form onSubmit={handleExternalApiSubmit} className="space-y-3">
-              <p className="text-[12px] text-[#8a8f98] leading-relaxed">
+              <p className="text-[12px] text-[#9a9aa2] leading-relaxed">
                 将外部业务网关、PLM/BOM 系统或遥测接口注册为当前工作空间的隔离资源，工作流节点与函数可安全授权调用。
               </p>
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label htmlFor="ext-api-name" className="block text-[12px] text-[#8a8f98] mb-1">
+                  <label htmlFor="ext-api-name" className="block text-[12px] text-[#9a9aa2] mb-1">
                     外部 API 名称
                   </label>
                   <input
@@ -471,18 +486,18 @@ export const WorkspaceActionModal: React.FC = () => {
                     value={extApiName}
                     onChange={e => setExtApiName(e.target.value)}
                     placeholder="例如：ERP 物料与工艺参数接口"
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="ext-api-method" className="block text-[12px] text-[#8a8f98] mb-1">
+                  <label htmlFor="ext-api-method" className="block text-[12px] text-[#9a9aa2] mb-1">
                     请求方法
                   </label>
                   <select
                     id="ext-api-method"
                     value={extApiMethod}
                     onChange={e => setExtApiMethod(e.target.value as WorkspaceExternalApi['method'])}
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono focus:outline-none focus:border-[#5e6ad2]"
                   >
                     <option value="POST">POST</option>
                     <option value="GET">GET</option>
@@ -493,7 +508,7 @@ export const WorkspaceActionModal: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="ext-api-url" className="block text-[12px] text-[#8a8f98] mb-1">
+                <label htmlFor="ext-api-url" className="block text-[12px] text-[#9a9aa2] mb-1">
                   Endpoint URL
                 </label>
                 <input
@@ -502,19 +517,19 @@ export const WorkspaceActionModal: React.FC = () => {
                   value={extApiUrl}
                   onChange={e => setExtApiUrl(e.target.value)}
                   placeholder="https://plm.internal/api/v1/bom-sync"
-                  className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] font-mono text-[12px] focus:outline-none focus:border-[#5e6ad2]"
                 />
               </div>
 
               <div>
-                <label htmlFor="ext-api-auth" className="block text-[12px] text-[#8a8f98] mb-1">
+                <label htmlFor="ext-api-auth" className="block text-[12px] text-[#9a9aa2] mb-1">
                   鉴权协议
                 </label>
                 <select
                   id="ext-api-auth"
                   value={extApiAuth}
                   onChange={e => setExtApiAuth(e.target.value as ExternalApiAuthMode)}
-                  className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                 >
                   <option value="Bearer JWT">Bearer JWT</option>
                   <option value="API Key">API Key</option>
@@ -524,7 +539,7 @@ export const WorkspaceActionModal: React.FC = () => {
               </div>
 
               <div>
-                <label htmlFor="ext-api-purpose" className="block text-[12px] text-[#8a8f98] mb-1">
+                <label htmlFor="ext-api-purpose" className="block text-[12px] text-[#9a9aa2] mb-1">
                   用途说明 (可选)
                 </label>
                 <input
@@ -533,7 +548,7 @@ export const WorkspaceActionModal: React.FC = () => {
                   value={extApiPurpose}
                   onChange={e => setExtApiPurpose(e.target.value)}
                   placeholder="描述工作流或函数如何消费或回调该外部接口..."
-                  className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                  className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
                 />
               </div>
 

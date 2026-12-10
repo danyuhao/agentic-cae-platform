@@ -132,7 +132,7 @@ export const ToolGridHealthCard: React.FC = () => {
           className="flex items-center gap-2.5 cursor-pointer select-none"
         >
           <Radio className="w-4 h-4 text-[#8b95e8]" />
-          <h3 className="font-medium text-[14px] text-[#f7f8f8] tracking-tight">
+          <h3 className="font-medium text-[15px] text-[#e5e5ee] tracking-tight">
             工具网格连通性与 OTel 延迟监控
           </h3>
           <span className="text-[12px] font-mono text-[#27a66b]">
@@ -148,7 +148,7 @@ export const ToolGridHealthCard: React.FC = () => {
             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-[6px] text-[12px] font-mono transition-colors cursor-pointer ${
               autoProbe
                 ? 'bg-[#27a66b]/10 text-[#27a66b]'
-                : 'bg-white/[0.03] text-[#8a8f98] hover:text-[#d0d6e0]'
+                : 'bg-white/[0.03] text-[#9a9aa2] hover:text-[#e5e5ee]'
             }`}
             title="每 5 秒自动对工具网格节点进行心跳探测"
           >
@@ -162,17 +162,17 @@ export const ToolGridHealthCard: React.FC = () => {
             disabled={isPingingAll}
             className="linear-btn-secondary flex items-center gap-1.5 px-3 py-1 rounded-[6px] text-[12px] font-medium disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isPingingAll ? 'animate-spin' : 'text-[#8a8f98]'}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isPingingAll ? 'animate-spin' : 'text-[#9a9aa2]'}`} />
             <span>{isPingingAll ? '全网探测中...' : '全网测速'}</span>
           </button>
 
           {!isCollapsed && (
-            <div className="flex items-center bg-[#0e0f11] border border-white/[0.06] rounded-[6px] p-0.5 text-[12px]">
+            <div className="flex items-center bg-[#13131c] border border-white/[0.06] rounded-[6px] p-0.5 text-[12px]">
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
                 className={`px-2 py-0.5 rounded-[5px] cursor-pointer transition-colors ${
-                  viewMode === 'cards' ? 'bg-white/[0.09] text-[#f7f8f8] font-medium' : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+                  viewMode === 'cards' ? 'bg-white/[0.09] text-[#e5e5ee] font-medium' : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 网格
@@ -181,7 +181,7 @@ export const ToolGridHealthCard: React.FC = () => {
                 type="button"
                 onClick={() => setViewMode('table')}
                 className={`px-2 py-0.5 rounded-[5px] cursor-pointer transition-colors ${
-                  viewMode === 'table' ? 'bg-white/[0.09] text-[#f7f8f8] font-medium' : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+                  viewMode === 'table' ? 'bg-white/[0.09] text-[#e5e5ee] font-medium' : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 列表
@@ -192,7 +192,7 @@ export const ToolGridHealthCard: React.FC = () => {
           <button
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="flex items-center gap-1 px-2 py-1 rounded-[6px] text-[#8a8f98] hover:text-[#f7f8f8] hover:bg-white/[0.04] text-[12px] transition-colors cursor-pointer"
+            className="flex items-center gap-1 px-2 py-1 rounded-[6px] text-[#9a9aa2] hover:text-[#e5e5ee] hover:bg-white/[0.035] text-[12px] transition-colors cursor-pointer"
             title={isCollapsed ? '展开网格监控看板' : '收起监控看板'}
           >
             <span>{isCollapsed ? '展开' : '收起'}</span>
@@ -206,57 +206,57 @@ export const ToolGridHealthCard: React.FC = () => {
           {/* Hairline KPI Summary Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 border-y border-white/[0.06] divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06]">
             <div className="py-3 px-4 first:pl-0">
-              <span className="text-[11px] text-[#8a8f98] font-mono block">节点总数</span>
-              <span className="text-[14px] font-medium text-[#f7f8f8] font-mono mt-0.5 block">{totalCount} 个</span>
+              <span className="text-[11px] text-[#9a9aa2] font-mono block">节点总数</span>
+              <span className="text-[15px] font-medium text-[#e5e5ee] font-mono mt-0.5 block">{totalCount} 个</span>
             </div>
 
             <div className="py-3 px-4">
-              <span className="text-[11px] text-[#8a8f98] font-mono block">网格均值 (RTT)</span>
-              <span className="text-[14px] font-medium text-[#27a66b] font-mono mt-0.5 block">{avgLatency} ms</span>
+              <span className="text-[11px] text-[#9a9aa2] font-mono block">网格均值 (RTT)</span>
+              <span className="text-[15px] font-medium text-[#27a66b] font-mono mt-0.5 block">{avgLatency} ms</span>
             </div>
 
             <button
               type="button"
               onClick={() => setFilterStatus(filterStatus === 'healthy' ? 'all' : 'healthy')}
               className={`py-3 px-4 text-left cursor-pointer transition-colors ${
-                filterStatus === 'healthy' ? 'bg-white/[0.04]' : 'hover:bg-white/[0.02]'
+                filterStatus === 'healthy' ? 'bg-white/[0.04]' : 'hover:bg-white/[0.035]'
               }`}
             >
-              <span className="text-[11px] text-[#8a8f98] font-mono block">健康 (&lt;50ms)</span>
-              <span className="text-[14px] font-medium text-[#27a66b] font-mono mt-0.5 block">{healthyCount} 个</span>
+              <span className="text-[11px] text-[#9a9aa2] font-mono block">健康 (&lt;50ms)</span>
+              <span className="text-[15px] font-medium text-[#27a66b] font-mono mt-0.5 block">{healthyCount} 个</span>
             </button>
 
             <button
               type="button"
               onClick={() => setFilterStatus(filterStatus === 'issue' ? 'all' : 'issue')}
               className={`py-3 px-4 text-left cursor-pointer transition-colors ${
-                filterStatus === 'issue' ? 'bg-white/[0.04]' : 'hover:bg-white/[0.02]'
+                filterStatus === 'issue' ? 'bg-white/[0.04]' : 'hover:bg-white/[0.035]'
               }`}
             >
-              <span className="text-[11px] text-[#8a8f98] font-mono block">轻度排队</span>
-              <span className="text-[14px] font-medium text-[#e59325] font-mono mt-0.5 block">{degradedCount} 个</span>
+              <span className="text-[11px] text-[#9a9aa2] font-mono block">轻度排队</span>
+              <span className="text-[15px] font-medium text-[#e59325] font-mono mt-0.5 block">{degradedCount} 个</span>
             </button>
 
             <button
               type="button"
               onClick={() => setFilterStatus(filterStatus === 'issue' ? 'all' : 'issue')}
               className={`py-3 px-4 text-left cursor-pointer transition-colors ${
-                filterStatus === 'issue' ? 'bg-white/[0.04]' : 'hover:bg-white/[0.02]'
+                filterStatus === 'issue' ? 'bg-white/[0.04]' : 'hover:bg-white/[0.035]'
               }`}
             >
-              <span className="text-[11px] text-[#8a8f98] font-mono block">高延迟告警</span>
-              <span className="text-[14px] font-medium text-[#eb5757] font-mono mt-0.5 block">{criticalCount} 个</span>
+              <span className="text-[11px] text-[#9a9aa2] font-mono block">高延迟告警</span>
+              <span className="text-[15px] font-medium text-[#eb5757] font-mono mt-0.5 block">{criticalCount} 个</span>
             </button>
 
             <button
               type="button"
               onClick={() => setFilterStatus(filterStatus === 'standby' ? 'all' : 'standby')}
               className={`py-3 px-4 text-left cursor-pointer transition-colors ${
-                filterStatus === 'standby' ? 'bg-white/[0.04]' : 'hover:bg-white/[0.02]'
+                filterStatus === 'standby' ? 'bg-white/[0.04]' : 'hover:bg-white/[0.035]'
               }`}
             >
-              <span className="text-[11px] text-[#8a8f98] font-mono block">闲时缩容到零</span>
-              <span className="text-[14px] font-medium text-[#8a8f98] font-mono mt-0.5 block">{standbyCount} 个</span>
+              <span className="text-[11px] text-[#9a9aa2] font-mono block">闲时缩容到零</span>
+              <span className="text-[15px] font-medium text-[#9a9aa2] font-mono mt-0.5 block">{standbyCount} 个</span>
             </button>
           </div>
 
@@ -268,8 +268,8 @@ export const ToolGridHealthCard: React.FC = () => {
                 onClick={() => setFilterStatus('all')}
                 className={`px-2 py-0.5 rounded-[5px] cursor-pointer transition-colors ${
                   filterStatus === 'all'
-                    ? 'bg-white/[0.08] text-[#f7f8f8] font-medium'
-                    : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+                    ? 'bg-white/[0.075] text-[#e5e5ee] font-medium'
+                    : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 全部 ({totalCount})
@@ -280,7 +280,7 @@ export const ToolGridHealthCard: React.FC = () => {
                 className={`px-2 py-0.5 rounded-[5px] cursor-pointer transition-colors ${
                   filterStatus === 'healthy'
                     ? 'bg-[#27a66b]/15 text-[#27a66b] font-medium'
-                    : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+                    : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 健康 ({healthyCount})
@@ -291,7 +291,7 @@ export const ToolGridHealthCard: React.FC = () => {
                 className={`px-2 py-0.5 rounded-[5px] cursor-pointer transition-colors ${
                   filterStatus === 'issue'
                     ? 'bg-[#e59325]/15 text-[#e59325] font-medium'
-                    : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+                    : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 需关注 ({degradedCount + criticalCount})
@@ -301,8 +301,8 @@ export const ToolGridHealthCard: React.FC = () => {
                 onClick={() => setFilterStatus('standby')}
                 className={`px-2 py-0.5 rounded-[5px] cursor-pointer transition-colors ${
                   filterStatus === 'standby'
-                    ? 'bg-white/[0.08] text-[#d0d6e0] font-medium'
-                    : 'text-[#8a8f98] hover:text-[#d0d6e0]'
+                    ? 'bg-white/[0.075] text-[#e5e5ee] font-medium'
+                    : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 闲时 ({standbyCount})
@@ -325,13 +325,13 @@ export const ToolGridHealthCard: React.FC = () => {
                 return (
                   <div
                     key={tool.toolId}
-                    className="p-3.5 rounded-[8px] border border-white/[0.06] bg-white/[0.015] hover:bg-white/[0.025] space-y-3 transition-colors"
+                    className="p-3.5 rounded-[8px] border border-white/[0.06] bg-white/[0.015] hover:bg-white/[0.035] space-y-3 transition-colors"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <Icon className="w-3.5 h-3.5 text-[#8b95e8] shrink-0" />
                         <div className="min-w-0">
-                          <div className="font-medium text-[12px] text-[#f7f8f8] truncate" title={tool.name}>
+                          <div className="font-medium text-[12px] text-[#e5e5ee] truncate" title={tool.name}>
                             {tool.name}
                           </div>
                           <span className="text-[11px] font-mono text-[#5e636e]">
@@ -377,7 +377,7 @@ export const ToolGridHealthCard: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="text-[11px] font-mono text-[#8a8f98] truncate" title={tool.hostName}>
+                    <div className="text-[11px] font-mono text-[#9a9aa2] truncate" title={tool.hostName}>
                       {tool.protocol} · {tool.hostName}
                     </div>
 
@@ -385,7 +385,7 @@ export const ToolGridHealthCard: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setSelectedToolDetail(tool)}
-                        className="text-[11px] text-[#8a8f98] hover:text-[#f7f8f8] cursor-pointer transition-colors"
+                        className="text-[11px] text-[#9a9aa2] hover:text-[#e5e5ee] cursor-pointer transition-colors"
                       >
                         链路拆解
                       </button>
@@ -394,7 +394,7 @@ export const ToolGridHealthCard: React.FC = () => {
                         type="button"
                         onClick={() => handlePingSingle(tool.toolId)}
                         disabled={isPinging}
-                        className="text-[11px] text-[#8b95e8] hover:text-[#f7f8f8] flex items-center gap-1 cursor-pointer transition-colors"
+                        className="text-[11px] text-[#8b95e8] hover:text-[#e5e5ee] flex items-center gap-1 cursor-pointer transition-colors"
                       >
                         <RefreshCw className={`w-2.5 h-2.5 ${isPinging ? 'animate-spin' : ''}`} />
                         <span>{isPinging ? '测速中' : '测速'}</span>
@@ -409,8 +409,8 @@ export const ToolGridHealthCard: React.FC = () => {
           {/* View Mode 2: Compact Table */}
           {viewMode === 'table' && (
             <div className="overflow-x-auto border-y border-white/[0.06]">
-              <table className="w-full text-left text-[12px] text-[#d0d6e0]">
-                <thead className="border-b border-white/[0.06] text-[11px] font-mono text-[#8a8f98]">
+              <table className="w-full text-left text-[12px] text-[#e5e5ee]">
+                <thead className="border-b border-white/[0.06] text-[11px] font-mono text-[#9a9aa2]">
                   <tr>
                     <th className="py-2.5 px-3 font-medium">状态</th>
                     <th className="py-2.5 px-3 font-medium">解算器工具</th>
@@ -428,14 +428,14 @@ export const ToolGridHealthCard: React.FC = () => {
                     const isPinging = pingingToolId === tool.toolId;
 
                     return (
-                      <tr key={tool.toolId} className="hover:bg-white/[0.025] transition-colors">
+                      <tr key={tool.toolId} className="hover:bg-white/[0.035] transition-colors">
                         <td className="py-2.5 px-3 whitespace-nowrap">
                           <span className={`flex items-center gap-1.5 ${statusInfo.latencyColor}`}>
                             <span className={`w-1.5 h-1.5 rounded-full ${statusInfo.dotColor}`} />
                             <span>{statusInfo.label}</span>
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 font-medium text-[#f7f8f8] whitespace-nowrap font-sans">
+                        <td className="py-2.5 px-3 font-medium text-[#e5e5ee] whitespace-nowrap font-sans">
                           {tool.name}{' '}
                           <span className="text-[11px] font-mono text-[#5e636e]">
                             {tool.version.startsWith('v') ? tool.version : `v${tool.version}`}
@@ -446,16 +446,16 @@ export const ToolGridHealthCard: React.FC = () => {
                             {tool.status === 'standby' ? '0' : tool.latencyMs} ms
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-[#8a8f98] whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-[#9a9aa2] whitespace-nowrap">
                           {tool.p99LatencyMs} ms
                         </td>
-                        <td className="py-2.5 px-3 text-[#8a8f98] whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-[#9a9aa2] whitespace-nowrap">
                           {tool.protocol}
                         </td>
-                        <td className="py-2.5 px-3 text-[#8a8f98] whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-[#9a9aa2] whitespace-nowrap">
                           {tool.hostName}
                         </td>
-                        <td className="py-2.5 px-3 text-[#d0d6e0] whitespace-nowrap">
+                        <td className="py-2.5 px-3 text-[#e5e5ee] whitespace-nowrap">
                           {tool.uptimePercent}%
                         </td>
                         <td className="py-2.5 px-3 text-right whitespace-nowrap">
@@ -463,7 +463,7 @@ export const ToolGridHealthCard: React.FC = () => {
                             type="button"
                             onClick={() => handlePingSingle(tool.toolId)}
                             disabled={isPinging}
-                            className="text-[11px] text-[#8b95e8] hover:text-[#f7f8f8] cursor-pointer"
+                            className="text-[11px] text-[#8b95e8] hover:text-[#e5e5ee] cursor-pointer"
                           >
                             {isPinging ? '探测中...' : '测速'}
                           </button>
@@ -479,7 +479,7 @@ export const ToolGridHealthCard: React.FC = () => {
       )}
       {selectedToolDetail && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#101114] border border-white/[0.12] rounded-xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
+          <div className="bg-[#13131c] border border-white/[0.12] rounded-xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
               <div className="flex items-center gap-2.5">
                 <div className="p-1.5 rounded-lg bg-white/[0.04] border border-white/[0.08] text-[#5e6ad2]">
@@ -509,7 +509,7 @@ export const ToolGridHealthCard: React.FC = () => {
                 端到端 RTT 延迟耗时拆解 (Sidecar Reverse-Proxy Breakdown):
               </div>
 
-              <div className="space-y-2 p-3 rounded-lg bg-[#08090a] border border-white/[0.06] font-mono">
+              <div className="space-y-2 p-3 rounded-lg bg-[#13131c] border border-white/[0.06] font-mono">
                 {/* 1. PEP Auth Check */}
                 <div>
                   <div className="flex items-center justify-between text-[11px] text-white/70 mb-1">
@@ -561,12 +561,12 @@ export const ToolGridHealthCard: React.FC = () => {
 
               {/* Status details */}
               <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-                <div className="p-2.5 rounded bg-[#08090a] border border-white/[0.06]">
-                  <span className="text-white/40 block text-[10px]">健康探测路由:</span>
+                <div className="p-2.5 rounded bg-[#13131c] border border-white/[0.06]">
+                  <span className="text-white/40 block text-[11px]">健康探测路由:</span>
                   <span className="text-white/80">{selectedToolDetail.endpoint}/healthz</span>
                 </div>
-                <div className="p-2.5 rounded bg-[#08090a] border border-white/[0.06]">
-                  <span className="text-white/40 block text-[10px]">活跃并发租期:</span>
+                <div className="p-2.5 rounded bg-[#13131c] border border-white/[0.06]">
+                  <span className="text-white/40 block text-[11px]">活跃并发租期:</span>
                   <span className="text-[#27a66b]">{selectedToolDetail.activeInstances} 进程组在租</span>
                 </div>
               </div>

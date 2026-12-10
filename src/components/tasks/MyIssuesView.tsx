@@ -46,8 +46,8 @@ const CATEGORY_META: Record<TaskCategory, string> = {
 const PRIORITY_META: Record<TaskPriority, { label: string; tone: string }> = {
   urgent: { label: 'Urgent', tone: 'text-[#e57373]' },
   high: { label: 'High', tone: 'text-[#e59325]' },
-  medium: { label: 'Medium', tone: 'text-[#d0d6e0]' },
-  low: { label: 'Low', tone: 'text-[#8a8f98]' }
+  medium: { label: 'Medium', tone: 'text-[#e5e5ee]' },
+  low: { label: 'Low', tone: 'text-[#9a9aa2]' }
 };
 
 export const MyIssuesView: React.FC = () => {
@@ -127,7 +127,7 @@ export const MyIssuesView: React.FC = () => {
         </span>
       );
     }
-    return <Circle className="w-[15px] h-[15px] text-[#8a8f98] shrink-0" strokeWidth={1.5} />;
+    return <Circle className="w-[15px] h-[15px] text-[#9a9aa2] shrink-0" strokeWidth={1.5} />;
   };
 
   const handleCreateSubmit = (e: React.FormEvent) => {
@@ -198,28 +198,28 @@ export const MyIssuesView: React.FC = () => {
     const linkedMod = modules.find(m => m.id === selectedTask.moduleId);
 
     return (
-      <div className="flex-1 min-h-0 flex flex-col bg-[#121316]">
+      <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
         {/* Top Breadcrumb Bar */}
         <div className="h-11 px-6 border-b border-white/[0.06] flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setSelectedTaskId(null)}
-              className="flex items-center gap-1.5 text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 text-[13px] text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>My Issues</span>
             </button>
             <span className="text-[#5e636e]">›</span>
-            <span className="font-mono text-[12px] text-[#8a8f98] shrink-0">{selectedTask.code}</span>
-            <span className="text-[13px] text-[#d0d6e0] truncate">{selectedTask.title}</span>
+            <span className="font-mono text-[12px] text-[#9a9aa2] shrink-0">{selectedTask.code}</span>
+            <span className="text-[13px] text-[#e5e5ee] truncate">{selectedTask.title}</span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => jumpToLinkedSession(selectedTask)}
-              className="px-2.5 py-1 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.09] text-[12px] text-[#d0d6e0] hover:text-[#f7f8f8] flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-[6px] bg-white/[0.05] hover:bg-white/[0.09] text-[12px] text-[#e5e5ee] hover:text-[#e5e5ee] flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <span>打开关联工作区</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -234,10 +234,10 @@ export const MyIssuesView: React.FC = () => {
             <div className="max-w-[780px] space-y-9">
               {/* Title + Description */}
               <div className="space-y-3">
-                <h1 className="text-[20px] font-medium text-[#f7f8f8] tracking-tight leading-snug">
+                <h1 className="text-[24px] font-medium text-[#e5e5ee] tracking-tight leading-snug">
                   {selectedTask.title}
                 </h1>
-                <p className="text-[14px] text-[#d0d6e0]/85 leading-relaxed">
+                <p className="text-[15px] text-[#e5e5ee]/85 leading-relaxed">
                   {selectedTask.description}
                 </p>
               </div>
@@ -248,7 +248,7 @@ export const MyIssuesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setResourcesExpanded(prev => !prev)}
-                    className="flex items-center gap-1.5 text-[13px] font-medium text-[#8a8f98] hover:text-[#f7f8f8] cursor-pointer transition-colors"
+                    className="flex items-center gap-1.5 text-[13px] font-medium text-[#9a9aa2] hover:text-[#e5e5ee] cursor-pointer transition-colors"
                   >
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform ${
@@ -261,7 +261,7 @@ export const MyIssuesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => jumpToLinkedSession(selectedTask)}
-                    className="w-6 h-6 rounded-full hover:bg-white/[0.08] flex items-center justify-center text-[#8a8f98] hover:text-[#f7f8f8] transition-colors cursor-pointer"
+                    className="w-6 h-6 rounded-full hover:bg-white/[0.08] flex items-center justify-center text-[#9a9aa2] hover:text-[#e5e5ee] transition-colors cursor-pointer"
                     title="打开关联工程画布"
                     aria-label="打开关联工程画布"
                   >
@@ -273,21 +273,21 @@ export const MyIssuesView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => jumpToLinkedSession(selectedTask)}
-                    className="w-full px-2 -mx-2 py-2.5 border-y border-white/[0.06] hover:bg-white/[0.03] flex items-center justify-between gap-3 transition-colors cursor-pointer text-left"
+                    className="w-full px-2 -mx-2 py-2.5 border-y border-white/[0.06] hover:bg-white/[0.035] flex items-center justify-between gap-3 transition-colors cursor-pointer text-left"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="w-5 h-5 rounded-full bg-white/[0.06] flex items-center justify-center text-[#8b95e8] shrink-0">
                         <Bot className="w-3 h-3" strokeWidth={1.75} />
                       </span>
-                      <span className="text-[13px] font-medium text-[#f7f8f8] truncate">
+                      <span className="text-[13px] font-medium text-[#e5e5ee] truncate">
                         {selectedTask.sessionTitle}
                       </span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-[12px] text-[#8a8f98] font-mono">
+                      <span className="text-[12px] text-[#9a9aa2] font-mono">
                         {selectedTask.updatedLabel}
                       </span>
-                      <ArrowUpRight className="w-3.5 h-3.5 text-[#8a8f98]" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#9a9aa2]" />
                     </div>
                   </button>
                 )}
@@ -296,8 +296,8 @@ export const MyIssuesView: React.FC = () => {
             {/* Activity Section with Embedded Running Progress Card */}
             <section className="space-y-5 pt-4 border-t border-white/[0.06]">
               <div className="flex items-center justify-between">
-                <h2 className="text-[14px] font-medium text-[#f7f8f8]">Activity</h2>
-                <span className="text-[12px] text-[#8a8f98]">
+                <h2 className="text-[15px] font-medium text-[#e5e5ee]">Activity</h2>
+                <span className="text-[12px] text-[#9a9aa2]">
                   {delegateAgent ? `数字员工 ${delegateAgent.name} 协同中` : '等待分派数字员工'}
                 </span>
               </div>
@@ -311,16 +311,16 @@ export const MyIssuesView: React.FC = () => {
                         act.actorType === 'agent'
                           ? 'bg-[#5e6ad2]'
                           : act.actorType === 'human'
-                          ? 'bg-[#8a8f98]'
+                          ? 'bg-[#9a9aa2]'
                           : 'bg-[#27a66b]'
                       }`}
                     />
                     <div className="min-w-0 flex-1">
-                      <span className="text-[#d0d6e0] font-medium">{act.actor}</span>{' '}
-                      <span className="text-[#8a8f98]">{act.action}</span>{' '}
+                      <span className="text-[#e5e5ee] font-medium">{act.actor}</span>{' '}
+                      <span className="text-[#9a9aa2]">{act.action}</span>{' '}
                       <span className="text-[#5e636e] text-[12px] ml-1">· {act.timestampLabel}</span>
                       {act.detail && (
-                        <div className="text-[12px] text-[#8a8f98] mt-0.5">{act.detail}</div>
+                        <div className="text-[12px] text-[#9a9aa2] mt-0.5">{act.detail}</div>
                       )}
                     </div>
                   </div>
@@ -330,19 +330,19 @@ export const MyIssuesView: React.FC = () => {
               {/* Embedded Execution Progress Card (Strict: Running progress ONLY lives inside detail view!) */}
               <div
                 data-testid="task-detail-execution-card"
-                className="rounded-[8px] bg-[#15161a]/70 border border-white/[0.07] overflow-hidden"
+                className="rounded-[8px] bg-[#191a23]/70 border border-white/[0.07] overflow-hidden"
               >
                 <div className="px-4 py-2.5 border-b border-white/[0.06] flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2 text-[13px]">
                     <Bot className="w-4 h-4 text-[#8b95e8]" strokeWidth={1.6} />
-                    <span className="font-medium text-[#f7f8f8]">
+                    <span className="font-medium text-[#e5e5ee]">
                       {delegateAgent ? delegateAgent.name : 'Unassigned'}
                     </span>
-                    <span className="text-[#8a8f98] text-[12px]">
+                    <span className="text-[#9a9aa2] text-[12px]">
                       started by {selectedTask.ownerName}
                     </span>
                   </div>
-                  <span className="text-[12px] font-mono tabular-nums text-[#8a8f98]">
+                  <span className="text-[12px] font-mono tabular-nums text-[#9a9aa2]">
                     {liveExec.sessionState === 'running'
                       ? `Running · ${liveExec.progress}%`
                       : liveExec.sessionState === 'finished'
@@ -354,14 +354,14 @@ export const MyIssuesView: React.FC = () => {
                 <div className="px-4 py-3.5 space-y-3">
                   <div className="flex items-center justify-between gap-4">
                     <div className="flex items-center gap-2 min-w-0 text-[13px]">
-                      <Sparkles className="w-3.5 h-3.5 text-[#8a8f98] shrink-0" />
-                      <span className="text-[#d0d6e0] truncate">{liveExec.summary}</span>
+                      <Sparkles className="w-3.5 h-3.5 text-[#9a9aa2] shrink-0" />
+                      <span className="text-[#e5e5ee] truncate">{liveExec.summary}</span>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => jumpToLinkedSession(selectedTask)}
-                      className="text-[12px] text-[#8a8f98] hover:text-[#f7f8f8] flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
+                      className="text-[12px] text-[#9a9aa2] hover:text-[#e5e5ee] flex items-center gap-1 cursor-pointer shrink-0 transition-colors"
                     >
                       <span>查看运行现场</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -371,7 +371,7 @@ export const MyIssuesView: React.FC = () => {
                   {/* Clean Hairline Progress Bar (Detail Only) */}
                   <div className="h-1.5 w-full rounded-full bg-white/[0.06] overflow-hidden">
                     <div
-                      className={`h-full transition-all duration-500 ${
+                      className={`h-full transition-all duration-[350ms] ${
                         liveExec.sessionState === 'finished'
                           ? 'bg-[#27a66b]'
                           : 'bg-[#5e6ad2]'
@@ -384,8 +384,8 @@ export const MyIssuesView: React.FC = () => {
 
               {/* Digital Employee Structured Plan Steps */}
               <div className="pt-4 border-t border-white/[0.06] space-y-3">
-                <div className="flex items-center justify-between text-[12px] text-[#8a8f98]">
-                  <span className="font-medium text-[#d0d6e0]">
+                <div className="flex items-center justify-between text-[12px] text-[#9a9aa2]">
+                  <span className="font-medium text-[#e5e5ee]">
                     {delegateAgent ? `${delegateAgent.name} 执行计划` : '任务执行步骤清单'}
                   </span>
                   <span className="font-mono tabular-nums">
@@ -405,7 +405,7 @@ export const MyIssuesView: React.FC = () => {
                       >
                         <Check className="w-2.5 h-2.5" />
                       </span>
-                      <span className={step.done ? 'text-[#8a8f98] line-through' : 'text-[#d0d6e0]'}>
+                      <span className={step.done ? 'text-[#9a9aa2] line-through' : 'text-[#e5e5ee]'}>
                         {step.label}
                       </span>
                     </div>
@@ -419,9 +419,9 @@ export const MyIssuesView: React.FC = () => {
           {/* Right Properties Inspector Rail (Linear style) */}
           <aside
             aria-label="任务属性侧栏"
-            className="w-full lg:w-[300px] border-t lg:border-t-0 lg:border-l border-white/[0.06] bg-[#101114] px-5 py-6 space-y-6 shrink-0 overflow-y-auto"
+            className="w-full lg:w-[300px] border-t lg:border-t-0 lg:border-l border-white/[0.06] bg-[#13131c] px-5 py-6 space-y-6 shrink-0 overflow-y-auto"
           >
-            <div className="text-[12px] font-medium text-[#8a8f98]">Properties</div>
+            <div className="text-[12px] font-medium text-[#9a9aa2]">Properties</div>
 
             {/* Status */}
             <div className="space-y-1.5">
@@ -437,12 +437,12 @@ export const MyIssuesView: React.FC = () => {
                   id="task-status-select"
                   value={selectedTask.status}
                   onChange={e => updateTaskStatus(selectedTask.id, e.target.value as TaskStatus)}
-                  className="flex-1 bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] rounded-[6px] px-2.5 py-1.5 text-[13px] text-[#f7f8f8] focus:outline-none cursor-pointer"
+                  className="flex-1 bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] rounded-[6px] px-2.5 py-1.5 text-[13px] text-[#e5e5ee] focus:outline-none cursor-pointer"
                 >
-                  <option value="backlog" className="bg-[#15161a]">待委派 Backlog</option>
-                  <option value="in_progress" className="bg-[#15161a]">执行中 In Progress</option>
-                  <option value="in_review" className="bg-[#15161a]">待验收 In Review</option>
-                  <option value="done" className="bg-[#15161a]">已完成 Done</option>
+                  <option value="backlog" className="bg-[#191a23]">待委派 Backlog</option>
+                  <option value="in_progress" className="bg-[#191a23]">执行中 In Progress</option>
+                  <option value="in_review" className="bg-[#191a23]">待验收 In Review</option>
+                  <option value="done" className="bg-[#191a23]">已完成 Done</option>
                 </select>
               </div>
             </div>
@@ -459,8 +459,8 @@ export const MyIssuesView: React.FC = () => {
             <div className="space-y-2">
               <div className="text-[11px] text-[#5e636e]">Owner &amp; Delegate</div>
               <div className="space-y-1.5">
-                <div className="flex items-center gap-2 text-[13px] text-[#d0d6e0]">
-                  <span className="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center text-[10px] text-[#f7f8f8]">
+                <div className="flex items-center gap-2 text-[13px] text-[#e5e5ee]">
+                  <span className="w-5 h-5 rounded-full bg-white/[0.075] flex items-center justify-center text-[11px] text-[#e5e5ee]">
                     <User className="w-3 h-3" />
                   </span>
                   <span>{selectedTask.ownerName}</span>
@@ -472,11 +472,11 @@ export const MyIssuesView: React.FC = () => {
                     aria-label="委派数字员工"
                     value={selectedTask.delegateAgentId || ''}
                     onChange={e => delegateTaskToAgent(selectedTask.id, e.target.value || null)}
-                    className="min-w-0 flex-1 w-full bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] rounded-[6px] px-2 py-1 text-[13px] text-[#f7f8f8] focus:outline-none cursor-pointer truncate"
+                    className="min-w-0 flex-1 w-full bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] rounded-[6px] px-2 py-1 text-[13px] text-[#e5e5ee] focus:outline-none cursor-pointer truncate"
                   >
-                    <option value="" className="bg-[#15161a]">未委派 (Unassigned)</option>
+                    <option value="" className="bg-[#191a23]">未委派 (Unassigned)</option>
                     {digitalEmployees.map(agent => (
-                      <option key={agent.id} value={agent.id} className="bg-[#15161a]">
+                      <option key={agent.id} value={agent.id} className="bg-[#191a23]">
                         {agent.name} · {agent.roleTitle.replace('数字员工', '')}
                       </option>
                     ))}
@@ -492,7 +492,7 @@ export const MyIssuesView: React.FC = () => {
                 {selectedTask.labels.map(label => (
                   <span
                     key={label}
-                    className="px-2 py-0.5 rounded-[5px] bg-white/[0.04] border border-white/[0.06] text-[12px] text-[#d0d6e0]"
+                    className="px-2 py-0.5 rounded-[5px] bg-white/[0.04] border border-white/[0.06] text-[12px] text-[#e5e5ee]"
                   >
                     {label}
                   </span>
@@ -503,7 +503,7 @@ export const MyIssuesView: React.FC = () => {
             {/* Department & Module */}
             <div className="space-y-1.5">
               <div className="text-[11px] text-[#5e636e]">Department / Module</div>
-              <div className="text-[13px] text-[#d0d6e0]">{selectedTask.departmentLabel}</div>
+              <div className="text-[13px] text-[#e5e5ee]">{selectedTask.departmentLabel}</div>
               {linkedMod && (
                 <button
                   type="button"
@@ -511,7 +511,7 @@ export const MyIssuesView: React.FC = () => {
                     setSelectedModuleId(linkedMod.id);
                     setActiveTab('module-view');
                   }}
-                  className="text-[12px] text-[#8b95e8] hover:text-[#f7f8f8] flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-[12px] text-[#8b95e8] hover:text-[#e5e5ee] flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <Layers className="w-3.5 h-3.5" />
                   <span>{linkedMod.id}</span>
@@ -532,7 +532,7 @@ export const MyIssuesView: React.FC = () => {
                         key={code}
                         type="button"
                         onClick={() => setSelectedTaskId(rel.id)}
-                        className="w-full text-left px-2 py-1.5 rounded-[6px] hover:bg-white/[0.05] flex items-center gap-2 text-[12px] text-[#8a8f98] hover:text-[#f7f8f8] cursor-pointer transition-colors"
+                        className="w-full text-left px-2 py-1.5 rounded-[6px] hover:bg-white/[0.05] flex items-center gap-2 text-[12px] text-[#9a9aa2] hover:text-[#e5e5ee] cursor-pointer transition-colors"
                       >
                         {renderStatusIcon(rel.status)}
                         <span className="font-mono shrink-0">{rel.code}</span>
@@ -553,32 +553,23 @@ export const MyIssuesView: React.FC = () => {
   // LIST VIEW (Linear Issues Clean Table — ZERO progress bars on rows!)
   // =========================================================================
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#121316]">
-      {/* Page Header & Controls */}
-      <div className="px-6 py-4 border-b border-white/[0.06] flex flex-col gap-3 shrink-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-[16px] font-medium text-[#f7f8f8] tracking-tight">
-              My Issues · 我分发的任务与数字员工协同队列
-            </h1>
-            <p className="text-[12px] text-[#8a8f98] mt-0.5">
-              包含微服务编辑、工作流解耦编排与多物理场验证委托；详细运行进展点击具体任务查看。
-            </p>
-          </div>
-
+    <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
+      {/* Full-bleed two-row header (Linear my-issues spec): Row1 = title left + primary action right; Row2 = pill tabs left + filter controls right. No max-w centering — content spans full width. */}
+      <div className="px-6 pt-3 pb-3 border-b border-white/[0.06] shrink-0 space-y-3">
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-[13px] font-medium text-[#e5e5ee]">My Issues</span>
           <button
             type="button"
             onClick={() => setIsCreating(prev => !prev)}
-            className="linear-btn-primary px-3 py-1.5 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="linear-btn-primary px-3 py-1 rounded-[6px] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>分发新任务</span>
           </button>
         </div>
 
-        {/* Filter Row: Status Tabs + Search + Time Sort Dropdown + Delegate Filter */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div role="tablist" aria-label="任务状态过滤" className="flex items-center gap-1 text-[12px]">
+        <div className="flex items-center justify-between gap-4">
+          <div role="tablist" aria-label="任务状态过滤" className="flex items-center gap-1 text-[13px] overflow-x-auto">
             {(
               [
                 { id: 'all', label: `全部 (${counts.all})` },
@@ -594,10 +585,10 @@ export const MyIssuesView: React.FC = () => {
                 aria-selected={statusTab === tab.id}
                 type="button"
                 onClick={() => setStatusTab(tab.id)}
-                className={`px-2.5 py-1 rounded-[6px] transition-colors cursor-pointer ${
+                className={`px-3 py-1 rounded-full transition-colors cursor-pointer whitespace-nowrap ${
                   statusTab === tab.id
-                    ? 'bg-white/[0.08] text-[#f7f8f8] font-medium'
-                    : 'text-[#8a8f98] hover:text-[#d0d6e0] hover:bg-white/[0.03]'
+                    ? 'bg-white/[0.075] text-[#e5e5ee] font-medium'
+                    : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 {tab.label}
@@ -605,9 +596,9 @@ export const MyIssuesView: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Search */}
-            <div className="relative">
+            <div className="relative hidden md:block">
               <Search className="w-3.5 h-3.5 text-[#5e636e] absolute left-2.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -615,23 +606,23 @@ export const MyIssuesView: React.FC = () => {
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder="筛选任务编号或标题..."
                 aria-label="筛选任务"
-                className="w-44 bg-white/[0.03] border border-white/[0.07] rounded-[6px] pl-7 pr-2.5 py-1 text-[12px] text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-white/[0.15]"
+                className="w-36 bg-white/[0.03] border border-white/[0.07] rounded-[6px] pl-7 pr-2.5 py-1 text-[12px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-white/[0.15]"
               />
             </div>
 
             {/* Time Sort / Window Dropdown */}
-            <div className="flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.07] rounded-[6px] px-2 py-1">
-              <Clock className="w-3.5 h-3.5 text-[#8a8f98]" />
+            <div className="hidden lg:flex items-center gap-1.5 bg-white/[0.03] border border-white/[0.07] rounded-[6px] px-2 py-1">
+              <Clock className="w-3.5 h-3.5 text-[#9a9aa2]" />
               <select
                 aria-label="按时间排序或时间窗口筛选"
                 value={timeSort}
                 onChange={e => setTimeSort(e.target.value as TaskTimeSort)}
-                className="bg-transparent text-[12px] text-[#d0d6e0] focus:outline-none cursor-pointer"
+                className="bg-transparent text-[12px] text-[#e5e5ee] focus:outline-none cursor-pointer"
               >
-                <option value="updated_desc" className="bg-[#15161a]">最近更新优先</option>
-                <option value="created_desc" className="bg-[#15161a]">创建时间由近及远</option>
-                <option value="last_24h" className="bg-[#15161a]">近 24 小时</option>
-                <option value="last_7d" className="bg-[#15161a]">近 7 天</option>
+                <option value="updated_desc" className="bg-[#191a23]">最近更新优先</option>
+                <option value="created_desc" className="bg-[#191a23]">创建时间由近及远</option>
+                <option value="last_24h" className="bg-[#191a23]">近 24 小时</option>
+                <option value="last_7d" className="bg-[#191a23]">近 7 天</option>
               </select>
             </div>
 
@@ -640,11 +631,11 @@ export const MyIssuesView: React.FC = () => {
               aria-label="按数字员工委派筛选"
               value={delegateFilter}
               onChange={e => setDelegateFilter(e.target.value as TaskDelegateFilter)}
-              className="bg-white/[0.03] border border-white/[0.07] rounded-[6px] px-2.5 py-1 text-[12px] text-[#d0d6e0] focus:outline-none cursor-pointer"
+              className="hidden lg:block bg-white/[0.03] border border-white/[0.07] rounded-[6px] px-2.5 py-1 text-[12px] text-[#e5e5ee] focus:outline-none cursor-pointer"
             >
-              <option value="all" className="bg-[#15161a]">全部任务归属</option>
-              <option value="delegated" className="bg-[#15161a]">已委派数字员工</option>
-              <option value="unassigned" className="bg-[#15161a]">待指派</option>
+              <option value="all" className="bg-[#191a23]">全部任务归属</option>
+              <option value="delegated" className="bg-[#191a23]">已委派数字员工</option>
+              <option value="unassigned" className="bg-[#191a23]">待指派</option>
             </select>
           </div>
         </div>
@@ -654,17 +645,17 @@ export const MyIssuesView: React.FC = () => {
       {isCreating && (
         <form
           onSubmit={handleCreateSubmit}
-          className="px-6 py-4 bg-[#101114] border-b border-white/[0.08] space-y-3 shrink-0"
+          className="px-6 py-4 bg-[#13131c] border-b border-white/[0.08] space-y-3 shrink-0"
         >
           <div className="flex items-center justify-between">
-            <span className="text-[13px] font-medium text-[#f7f8f8]">
+            <span className="text-[13px] font-medium text-[#e5e5ee]">
               分发新任务并委派数字员工
             </span>
             <button
               type="button"
               onClick={() => setIsCreating(false)}
               aria-label="取消新建任务"
-              className="text-[#8a8f98] hover:text-[#f7f8f8] p-1 cursor-pointer"
+              className="text-[#9a9aa2] hover:text-[#e5e5ee] p-1 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -680,7 +671,7 @@ export const MyIssuesView: React.FC = () => {
               }}
               placeholder="输入任务标题（如：提取 Star-CCM+ 稳态 CFD 契约并过沙箱）"
               aria-label="新任务标题"
-              className="bg-[#15161a] border border-white/[0.08] rounded-[6px] px-3 py-1.5 text-[13px] text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+              className="bg-[#191a23] border border-white/[0.08] rounded-[6px] px-3 py-1.5 text-[13px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
             />
             <input
               type="text"
@@ -688,7 +679,7 @@ export const MyIssuesView: React.FC = () => {
               onChange={e => setNewDesc(e.target.value)}
               placeholder="补充边界要求或验收条件（可选）"
               aria-label="新任务说明"
-              className="bg-[#15161a] border border-white/[0.08] rounded-[6px] px-3 py-1.5 text-[13px] text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+              className="bg-[#191a23] border border-white/[0.08] rounded-[6px] px-3 py-1.5 text-[13px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
             />
           </div>
 
@@ -698,7 +689,7 @@ export const MyIssuesView: React.FC = () => {
                 aria-label="任务类别"
                 value={newCategory}
                 onChange={e => setNewCategory(e.target.value as TaskCategory)}
-                className="bg-[#15161a] border border-white/[0.08] rounded-[6px] px-2.5 py-1 text-[#d0d6e0]"
+                className="bg-[#191a23] border border-white/[0.08] rounded-[6px] px-2.5 py-1 text-[#e5e5ee]"
               >
                 <option value="service_edit">微服务编辑</option>
                 <option value="workflow_edit">工作流编排</option>
@@ -710,7 +701,7 @@ export const MyIssuesView: React.FC = () => {
                 aria-label="优先级"
                 value={newPriority}
                 onChange={e => setNewPriority(e.target.value as TaskPriority)}
-                className="bg-[#15161a] border border-white/[0.08] rounded-[6px] px-2.5 py-1 text-[#d0d6e0]"
+                className="bg-[#191a23] border border-white/[0.08] rounded-[6px] px-2.5 py-1 text-[#e5e5ee]"
               >
                 <option value="urgent">Urgent</option>
                 <option value="high">High</option>
@@ -722,7 +713,7 @@ export const MyIssuesView: React.FC = () => {
                 aria-label="委派目标数字员工"
                 value={newAgentId}
                 onChange={e => setNewAgentId(e.target.value)}
-                className="bg-[#15161a] border border-white/[0.08] rounded-[6px] px-2.5 py-1 text-[#d0d6e0]"
+                className="bg-[#191a23] border border-white/[0.08] rounded-[6px] px-2.5 py-1 text-[#e5e5ee]"
               >
                 <option value="">暂不委派</option>
                 {digitalEmployees.map(agent => (
@@ -736,7 +727,7 @@ export const MyIssuesView: React.FC = () => {
                 aria-label="所属研发部门"
                 value={newDept}
                 onChange={e => setNewDept(e.target.value as any)}
-                className="bg-[#15161a] border border-white/[0.08] rounded-[6px] px-2.5 py-1 text-[#d0d6e0]"
+                className="bg-[#191a23] border border-white/[0.08] rounded-[6px] px-2.5 py-1 text-[#e5e5ee]"
               >
                 <option value="ev-powertrain">电驱与三电部</option>
                 <option value="aero-research">航空气动部</option>
@@ -759,19 +750,16 @@ export const MyIssuesView: React.FC = () => {
 
       {/* Flat Linear Task Rows (STRICT: 5 clean fields, ZERO progress bars!) */}
       <div className="flex-1 overflow-y-auto">
-        <div className="max-w-[980px] mx-auto px-8 py-6">
+        <div className="px-6 py-3">
           {visibleTasks.length === 0 ? (
             <div className="py-16 text-center space-y-2">
-              <div className="text-[14px] text-[#d0d6e0]">当前过滤条件下暂无任务</div>
-              <div className="text-[12px] text-[#8a8f98]">
+              <div className="text-[15px] text-[#e5e5ee]">当前过滤条件下暂无任务</div>
+              <div className="text-[12px] text-[#9a9aa2]">
                 可切换状态标签或点击右上角“分发新任务”向数字员工下发工单。
               </div>
             </div>
           ) : (
-            <div
-              data-testid="my-issues-list"
-              className="divide-y divide-white/[0.05] border-y border-white/[0.06]"
-            >
+            <div data-testid="my-issues-list" className="space-y-0.5">
               {visibleTasks.map(task => {
                 const agent = digitalEmployees.find(a => a.id === task.delegateAgentId);
                 return (
@@ -779,7 +767,7 @@ export const MyIssuesView: React.FC = () => {
                     key={task.id}
                     type="button"
                     onClick={() => setSelectedTaskId(task.id)}
-                    className="w-full min-h-[46px] px-2 -mx-2 py-2.5 rounded-[6px] hover:bg-white/[0.03] transition-colors flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    className="w-full min-h-[40px] px-2 -mx-2 py-2 rounded-[6px] hover:bg-white/[0.035] transition-colors flex items-center justify-between gap-4 text-left cursor-pointer group"
                   >
                     {/* Left Group: 1. Code + 2. Status Ring + 3. Title */}
                     <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -789,22 +777,22 @@ export const MyIssuesView: React.FC = () => {
 
                       {renderStatusIcon(task.status)}
 
-                      <span className="text-[14px] font-medium text-[#d0d6e0] group-hover:text-[#f7f8f8] truncate transition-colors">
+                      <span className="text-[15px] font-medium text-[#e5e5ee] group-hover:text-[#e5e5ee] truncate transition-colors">
                         {task.title}
                       </span>
                     </div>
 
                     {/* Right Group: 4. Category + Digital Employee Delegate + 5. Time */}
                     <div className="flex items-center gap-4 shrink-0">
-                      <span className="hidden md:inline text-[12px] text-[#8a8f98]">
+                      <span className="hidden md:inline text-[12px] text-[#9a9aa2]">
                         {CATEGORY_META[task.category]}
                       </span>
 
-                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[12px] text-[#8a8f98]">
+                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[12px] text-[#9a9aa2]">
                         {agent ? (
                           <>
                             <Bot className="w-3.5 h-3.5 text-[#8b95e8]" strokeWidth={1.6} />
-                            <span className="text-[#d0d6e0]">{agent.name}</span>
+                            <span className="text-[#e5e5ee]">{agent.name}</span>
                           </>
                         ) : (
                           <span className="text-[#5e636e]">未委派</span>

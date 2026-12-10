@@ -165,14 +165,14 @@ export const ProvisionView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#121316]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
       {/* Edge-to-Edge Header with Underline Tabs */}
       <div className="px-8 pt-4 border-b border-white/[0.06] flex flex-col gap-3 shrink-0">
         <div>
-          <h1 className="text-[16px] font-medium text-[#f7f8f8] tracking-tight">
+          <h1 className="text-[16px] font-medium text-[#e5e5ee] tracking-tight">
             工具供应与主机注册 · Provision
           </h1>
-          <p className="text-[12px] text-[#8a8f98] mt-1">
+          <p className="text-[12px] text-[#9a9aa2] mt-1">
             运维工程师在此登记商业/开源求解器手册、上线算力宿主机 Profile 与 License 账本；App 与 Agent 通过 API 自动消费，无需前端感知。
           </p>
         </div>
@@ -188,8 +188,8 @@ export const ProvisionView: React.FC = () => {
             }}
             className={`pb-2.5 border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
               provisionTab === 'solvers'
-                ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
             }`}
           >
             <Wrench className="w-3.5 h-3.5" />
@@ -205,8 +205,8 @@ export const ProvisionView: React.FC = () => {
             }}
             className={`pb-2.5 border-b-2 -mb-px flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
               provisionTab === 'hosts'
-                ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
             }`}
           >
             <ServerCog className="w-3.5 h-3.5" />
@@ -235,7 +235,7 @@ export const ProvisionView: React.FC = () => {
                 setActiveTab('service-lifecycle');
                 setActiveNavId('service-lifecycle');
               }}
-              className="text-[12px] text-[#f7f8f8] underline cursor-pointer shrink-0 flex items-center gap-1"
+              className="text-[12px] text-[#e5e5ee] underline cursor-pointer shrink-0 flex items-center gap-1"
             >
               <span>前往微服务研发封装</span>
               <ArrowRight className="w-3 h-3" />
@@ -246,9 +246,9 @@ export const ProvisionView: React.FC = () => {
               type="button"
               onClick={() => {
                 setActiveTab('capacity');
-                setActiveNavId('ops-tasks');
+                setActiveNavId('ops-capacity');
               }}
-              className="text-[12px] text-[#f7f8f8] underline cursor-pointer shrink-0 flex items-center gap-1"
+              className="text-[12px] text-[#e5e5ee] underline cursor-pointer shrink-0 flex items-center gap-1"
             >
               <span>查看任务与主机视图</span>
               <ArrowRight className="w-3 h-3" />
@@ -263,12 +263,12 @@ export const ProvisionView: React.FC = () => {
         <div className="lg:col-span-7 border-r border-white/[0.06] overflow-y-auto px-8 py-6 space-y-3">
           {provisionTab === 'solvers' ? (
             <>
-              <div className="flex items-center justify-between pb-2 border-b border-white/[0.06] text-[12px] text-[#8a8f98]">
+              <div className="flex items-center justify-between pb-2 border-b border-white/[0.06] text-[12px] text-[#9a9aa2]">
                 <span>已纳管求解器底座清单 (tools/*.yaml)</span>
                 <button
                   type="button"
                   onClick={() => openAiAssistant('shim')}
-                  className="text-[#8b95e8] hover:text-[#f7f8f8] flex items-center gap-1 cursor-pointer transition-colors"
+                  className="text-[#8b95e8] hover:text-[#e5e5ee] flex items-center gap-1 cursor-pointer transition-colors"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>AI 逆向解析手册</span>
@@ -278,28 +278,28 @@ export const ProvisionView: React.FC = () => {
                 {tools.map(t => (
                   <div
                     key={t.tool}
-                    className="py-3 flex items-start justify-between gap-4 hover:bg-white/[0.02] px-2 rounded-[6px] transition-colors"
+                    className="py-3 flex items-start justify-between gap-4 hover:bg-white/[0.035] px-2 rounded-[6px] transition-colors"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="font-mono text-[13px] font-medium text-[#f7f8f8]">
+                        <span className="font-mono text-[13px] font-medium text-[#e5e5ee]">
                           {t.tool}
                         </span>
-                        <span className="font-mono text-[12px] text-[#8a8f98]">
+                        <span className="font-mono text-[12px] text-[#9a9aa2]">
                           {t.version.startsWith('v') ? t.version : `v${t.version}`}
                         </span>
                         <span className="text-[12px] text-[#5e636e]">·</span>
-                        <span className="font-mono text-[11px] text-[#8a8f98] uppercase">
+                        <span className="font-mono text-[11px] text-[#9a9aa2] uppercase">
                           {t.domain} / {t.os}
                         </span>
                       </div>
-                      <p className="text-[12px] text-[#8a8f98] line-clamp-2">{t.description}</p>
+                      <p className="text-[12px] text-[#9a9aa2] line-clamp-2">{t.description}</p>
                       <div className="font-mono text-[11px] text-[#5e636e] flex items-center gap-2 truncate">
                         <BookOpen className="w-3 h-3 shrink-0" />
                         <span className="truncate">{t.docs}</span>
                       </div>
                     </div>
-                    <div className="text-right font-mono text-[11px] text-[#8a8f98] shrink-0 tabular-nums">
+                    <div className="text-right font-mono text-[11px] text-[#9a9aa2] shrink-0 tabular-nums">
                       <div>{t.licenseType}</div>
                       <div className="text-[#5e636e] mt-0.5">{t.tokenCost} Tokens/job</div>
                     </div>
@@ -309,7 +309,7 @@ export const ProvisionView: React.FC = () => {
             </>
           ) : (
             <>
-              <div className="flex items-center justify-between pb-2 border-b border-white/[0.06] text-[12px] text-[#8a8f98]">
+              <div className="flex items-center justify-between pb-2 border-b border-white/[0.06] text-[12px] text-[#9a9aa2]">
                 <span>已接入计算宿主机清单 (Host Profiles)</span>
                 <span className="font-mono text-[11px] text-[#5e636e]">
                   支持 node-locked ENI 锁定与闲时缩容到零
@@ -319,18 +319,18 @@ export const ProvisionView: React.FC = () => {
                 {hosts.map(h => (
                   <div
                     key={h.id}
-                    className="py-3 flex items-start justify-between gap-4 hover:bg-white/[0.02] px-2 rounded-[6px] transition-colors"
+                    className="py-3 flex items-start justify-between gap-4 hover:bg-white/[0.035] px-2 rounded-[6px] transition-colors"
                   >
                     <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="text-[13px] font-medium text-[#f7f8f8]">{h.name}</span>
-                        <span className="font-mono text-[12px] text-[#8a8f98]">{h.id}</span>
+                        <span className="text-[13px] font-medium text-[#e5e5ee]">{h.name}</span>
+                        <span className="font-mono text-[12px] text-[#9a9aa2]">{h.id}</span>
                         <span className="text-[12px] text-[#5e636e]">·</span>
-                        <span className="font-mono text-[11px] text-[#8a8f98]">
+                        <span className="font-mono text-[11px] text-[#9a9aa2]">
                           {h.os} / {h.policies.runtimeConcurrency}
                         </span>
                       </div>
-                      <div className="font-mono text-[11px] text-[#8a8f98] flex flex-wrap items-center gap-3 tabular-nums">
+                      <div className="font-mono text-[11px] text-[#9a9aa2] flex flex-wrap items-center gap-3 tabular-nums">
                         <span className="flex items-center gap-1">
                           <Cpu className="w-3 h-3 text-[#5e636e]" />
                           CPU {h.resources.cpu.used}/{h.resources.cpu.total}C
@@ -347,7 +347,7 @@ export const ProvisionView: React.FC = () => {
                         已装工具：{h.installedTools.map(t => `${t.tool}@${t.version}`).join(', ')}
                       </div>
                     </div>
-                    <span className="font-mono text-[11px] text-[#8a8f98] shrink-0">
+                    <span className="font-mono text-[11px] text-[#9a9aa2] shrink-0">
                       {h.state}
                     </span>
                   </div>
@@ -358,19 +358,19 @@ export const ProvisionView: React.FC = () => {
         </div>
 
         {/* Right Form */}
-        <div className="lg:col-span-5 overflow-y-auto px-8 py-6 bg-[#101114]/70">
+        <div className="lg:col-span-5 overflow-y-auto px-8 py-6 bg-[#13131c]/70">
           {provisionTab === 'solvers' ? (
             <form onSubmit={handleRegisterSolver} className="space-y-4">
               <div>
-                <h2 className="text-[14px] font-medium text-[#f7f8f8]">登记新求解器工具底座</h2>
-                <p className="text-[12px] text-[#8a8f98] mt-0.5">
+                <h2 className="text-[15px] font-medium text-[#e5e5ee]">登记新求解器工具底座</h2>
+                <p className="text-[12px] text-[#9a9aa2] mt-0.5">
                   仅需提供最小元数据与手册 URI 快照，无需手写底层契约。
                 </p>
               </div>
 
               <div className="space-y-3 text-[12px]">
                 <div>
-                  <label htmlFor="solver-id-input" className="block text-[#8a8f98] mb-1">
+                  <label htmlFor="solver-id-input" className="block text-[#9a9aa2] mb-1">
                     求解器标识 (tool)
                   </label>
                   <input
@@ -379,13 +379,13 @@ export const ProvisionView: React.FC = () => {
                     value={solverId}
                     onChange={e => setSolverId(e.target.value)}
                     placeholder="例如 starccm-cfd-solver"
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] font-mono focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] font-mono focus:outline-none focus:border-[#5e6ad2]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="solver-ver-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="solver-ver-input" className="block text-[#9a9aa2] mb-1">
                       版本号
                     </label>
                     <input
@@ -393,18 +393,18 @@ export const ProvisionView: React.FC = () => {
                       type="text"
                       value={solverVersion}
                       onChange={e => setSolverVersion(e.target.value)}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="solver-domain-select" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="solver-domain-select" className="block text-[#9a9aa2] mb-1">
                       物理场域
                     </label>
                     <select
                       id="solver-domain-select"
                       value={solverDomain}
                       onChange={e => setSolverDomain(e.target.value as ToolContract['domain'])}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                     >
                       <option value="fluid">fluid (流体)</option>
                       <option value="em">em (电磁)</option>
@@ -416,28 +416,28 @@ export const ProvisionView: React.FC = () => {
 
                 <div className="grid grid-cols-12 gap-3">
                   <div className="col-span-4">
-                    <label htmlFor="solver-os-select" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="solver-os-select" className="block text-[#9a9aa2] mb-1">
                       宿主机 OS
                     </label>
                     <select
                       id="solver-os-select"
                       value={solverOs}
                       onChange={e => setSolverOs(e.target.value as ToolContract['os'])}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-2.5 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-2.5 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                     >
                       <option value="linux">Linux</option>
                       <option value="windows">Windows</option>
                     </select>
                   </div>
                   <div className="col-span-5">
-                    <label htmlFor="solver-lic-select" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="solver-lic-select" className="block text-[#9a9aa2] mb-1">
                       License 模式
                     </label>
                     <select
                       id="solver-lic-select"
                       value={solverLicense}
                       onChange={e => setSolverLicense(e.target.value as ToolContract['licenseType'])}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-2.5 py-2 text-[#f7f8f8] font-mono focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-2.5 py-2 text-[#e5e5ee] font-mono focus:outline-none focus:border-[#5e6ad2]"
                     >
                       <option value="license-server">license-server</option>
                       <option value="node-locked">node-locked</option>
@@ -445,7 +445,7 @@ export const ProvisionView: React.FC = () => {
                     </select>
                   </div>
                   <div className="col-span-3">
-                    <label htmlFor="solver-cost-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="solver-cost-input" className="block text-[#9a9aa2] mb-1">
                       Token 消耗
                     </label>
                     <input
@@ -454,13 +454,13 @@ export const ProvisionView: React.FC = () => {
                       min={0}
                       value={solverTokenCost}
                       onChange={e => setSolverTokenCost(Number(e.target.value))}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-2.5 py-2 text-[#f7f8f8] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-2.5 py-2 text-[#e5e5ee] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="solver-docs-input" className="block text-[#8a8f98] mb-1">
+                  <label htmlFor="solver-docs-input" className="block text-[#9a9aa2] mb-1">
                     手册快照 URI (可选)
                   </label>
                   <input
@@ -469,12 +469,12 @@ export const ProvisionView: React.FC = () => {
                     value={solverDocs}
                     onChange={e => setSolverDocs(e.target.value)}
                     placeholder="s3://cae-manuals/starccm-2025.pdf"
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] font-mono focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] font-mono focus:outline-none focus:border-[#5e6ad2]"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="solver-desc-input" className="block text-[#8a8f98] mb-1">
+                  <label htmlFor="solver-desc-input" className="block text-[#9a9aa2] mb-1">
                     能力说明
                   </label>
                   <textarea
@@ -483,7 +483,7 @@ export const ProvisionView: React.FC = () => {
                     value={solverDesc}
                     onChange={e => setSolverDesc(e.target.value)}
                     placeholder="描述求解器适用的网格格式、物理场收敛特点与静态 CLI 约定..."
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
                   />
                 </div>
               </div>
@@ -499,8 +499,8 @@ export const ProvisionView: React.FC = () => {
           ) : (
             <form onSubmit={handleRegisterHost} className="space-y-4">
               <div>
-                <h2 className="text-[14px] font-medium text-[#f7f8f8]">注册算力宿主机 Profile</h2>
-                <p className="text-[12px] text-[#8a8f98] mt-0.5">
+                <h2 className="text-[15px] font-medium text-[#e5e5ee]">注册算力宿主机 Profile</h2>
+                <p className="text-[12px] text-[#9a9aa2] mt-0.5">
                   接入后的主机将自动纳入装箱调度与 API 运行态可用槽位统计。
                 </p>
               </div>
@@ -508,7 +508,7 @@ export const ProvisionView: React.FC = () => {
               <div className="space-y-3 text-[12px]">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="host-id-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-id-input" className="block text-[#9a9aa2] mb-1">
                       宿主机 ID
                     </label>
                     <input
@@ -517,11 +517,11 @@ export const ProvisionView: React.FC = () => {
                       value={hostId}
                       onChange={e => setHostId(e.target.value)}
                       placeholder="例如 linux-hpc-cfd-04"
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] font-mono focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] font-mono focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="host-name-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-name-input" className="block text-[#9a9aa2] mb-1">
                       节点展示名称
                     </label>
                     <input
@@ -530,28 +530,28 @@ export const ProvisionView: React.FC = () => {
                       value={hostName}
                       onChange={e => setHostName(e.target.value)}
                       placeholder="例如 CFD 弹性节点 #04"
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-3">
                   <div>
-                    <label htmlFor="host-os-select" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-os-select" className="block text-[#9a9aa2] mb-1">
                       系统
                     </label>
                     <select
                       id="host-os-select"
                       value={hostOs}
                       onChange={e => setHostOs(e.target.value as 'linux' | 'windows')}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                     >
                       <option value="linux">Linux</option>
                       <option value="windows">Windows</option>
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="host-cpu-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-cpu-input" className="block text-[#9a9aa2] mb-1">
                       CPU 核数
                     </label>
                     <input
@@ -560,11 +560,11 @@ export const ProvisionView: React.FC = () => {
                       min={4}
                       value={hostCpu}
                       onChange={e => setHostCpu(Number(e.target.value))}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="host-mem-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-mem-input" className="block text-[#9a9aa2] mb-1">
                       内存 (GiB)
                     </label>
                     <input
@@ -573,28 +573,28 @@ export const ProvisionView: React.FC = () => {
                       min={16}
                       value={hostMem}
                       onChange={e => setHostMem(Number(e.target.value))}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="host-concurrency-select" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-concurrency-select" className="block text-[#9a9aa2] mb-1">
                       并发策略
                     </label>
                     <select
                       id="host-concurrency-select"
                       value={hostConcurrency}
                       onChange={e => setHostConcurrency(e.target.value as 'concurrent' | 'exclusive')}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] focus:outline-none focus:border-[#5e6ad2]"
                     >
                       <option value="concurrent">concurrent (多任务混部)</option>
                       <option value="exclusive">exclusive (单任务独占)</option>
                     </select>
                   </div>
                   <div>
-                    <label htmlFor="host-gpu-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-gpu-input" className="block text-[#9a9aa2] mb-1">
                       GPU 卡数
                     </label>
                     <input
@@ -603,20 +603,20 @@ export const ProvisionView: React.FC = () => {
                       min={0}
                       value={hostGpu}
                       onChange={e => setHostGpu(Number(e.target.value))}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="host-tool-select" className="block text-[#8a8f98] mb-1">
+                  <label htmlFor="host-tool-select" className="block text-[#9a9aa2] mb-1">
                     预装求解器
                   </label>
                   <select
                     id="host-tool-select"
                     value={hostTool}
                     onChange={e => setHostTool(e.target.value)}
-                    className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono focus:outline-none focus:border-[#5e6ad2]"
+                    className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono focus:outline-none focus:border-[#5e6ad2]"
                   >
                     {tools.map(t => (
                       <option key={t.tool} value={t.tool}>
@@ -628,7 +628,7 @@ export const ProvisionView: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="host-tokenkey-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-tokenkey-input" className="block text-[#9a9aa2] mb-1">
                       License Key
                     </label>
                     <input
@@ -636,11 +636,11 @@ export const ProvisionView: React.FC = () => {
                       type="text"
                       value={hostTokenKey}
                       onChange={e => setHostTokenKey(e.target.value)}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                   <div>
-                    <label htmlFor="host-tokentotal-input" className="block text-[#8a8f98] mb-1">
+                    <label htmlFor="host-tokentotal-input" className="block text-[#9a9aa2] mb-1">
                       Token 配额总数
                     </label>
                     <input
@@ -649,7 +649,7 @@ export const ProvisionView: React.FC = () => {
                       min={1}
                       value={hostTokenTotal}
                       onChange={e => setHostTokenTotal(Number(e.target.value))}
-                      className="w-full bg-[#0d0e10] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#f7f8f8] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-3 py-2 text-[#e5e5ee] font-mono tabular-nums focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                 </div>

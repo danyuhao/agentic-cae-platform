@@ -703,12 +703,12 @@ export const SolverTemplatePreviewModal: React.FC<SolverTemplatePreviewModalProp
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-[#16171b] border border-white/[0.08] rounded-xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[#191a23] border border-white/[0.08] rounded-xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
         {/* Modal Header */}
-        <div className="px-5 py-3.5 bg-[#131417] border-b border-white/[0.06] flex items-center justify-between">
+        <div className="px-5 py-3.5 bg-[#13131c] border-b border-white/[0.06] flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-medium text-white">
+              <h3 className="text-[15px] font-medium text-white">
                 解算器 Sidecar 脚手架注入模版
               </h3>
               <span className="text-[11px] font-mono text-white/40">
@@ -755,10 +755,10 @@ export const SolverTemplatePreviewModal: React.FC<SolverTemplatePreviewModalProp
         </div>
 
         {/* Solver Selector & Template Format Switcher */}
-        <div className="bg-[#131417] border-b border-white/[0.06] px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[#13131c] border-b border-white/[0.06] px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <span className="text-xs text-white/45">解算器</span>
-            <div className="flex items-center bg-[#0e0f11] p-0.5 rounded-md border border-white/[0.06]">
+            <div className="flex items-center bg-[#13131c] p-0.5 rounded-md border border-white/[0.06]">
               <button
                 onClick={() => setSelectedSolver('openfoam')}
                 className={`px-2.5 py-1 rounded text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
@@ -782,7 +782,7 @@ export const SolverTemplatePreviewModal: React.FC<SolverTemplatePreviewModalProp
             </div>
           </div>
 
-          <div className="flex items-center gap-1 bg-[#0e0f11] p-0.5 rounded-md border border-white/[0.06] text-xs">
+          <div className="flex items-center gap-1 bg-[#13131c] p-0.5 rounded-md border border-white/[0.06] text-xs">
             {[
               { id: 'dockerfile', label: 'Dockerfile' },
               { id: 'k8s-pod', label: 'K8s Pod YAML' },
@@ -808,14 +808,14 @@ export const SolverTemplatePreviewModal: React.FC<SolverTemplatePreviewModalProp
               type="checkbox"
               checked={highlightInjected}
               onChange={e => setHighlightInjected(e.target.checked)}
-              className="rounded bg-[#0e0f11] border-white/[0.15] accent-[#5e6ad2] cursor-pointer"
+              className="rounded bg-[#13131c] border-white/[0.15] accent-[#5e6ad2] cursor-pointer"
             />
             <span>高亮脚手架注入行</span>
           </label>
         </div>
 
         {/* Unboxed Feature Metadata Bar */}
-        <div className="px-5 py-2 bg-[#16171b] border-b border-white/[0.05] flex flex-wrap items-center justify-between text-[11px] gap-2 text-white/45">
+        <div className="px-5 py-2 bg-[#191a23] border-b border-white/[0.05] flex flex-wrap items-center justify-between text-[11px] gap-2 text-white/45">
           <div className="flex flex-wrap items-center gap-2 font-mono">
             <span>注入特性:</span>
             <span>6-Hook API</span>
@@ -840,7 +840,7 @@ export const SolverTemplatePreviewModal: React.FC<SolverTemplatePreviewModalProp
         </div>
 
         {/* Code Viewer */}
-        <div className="flex-1 bg-[#0e0f11] overflow-y-auto p-4 font-mono text-xs leading-relaxed select-text">
+        <div className="flex-1 bg-[#13131c] overflow-y-auto p-4 font-mono text-xs leading-relaxed select-text">
           <div className="space-y-0.5">
             {codeLines.map((line, idx) => {
               const lineNum = idx + 1;
@@ -853,7 +853,7 @@ export const SolverTemplatePreviewModal: React.FC<SolverTemplatePreviewModalProp
                   className={`flex items-start rounded px-2 py-0.5 group transition-colors ${
                     isHighlight
                       ? 'bg-[#5e6ad2]/[0.1] border-l-2 border-[#5e6ad2] text-white/90'
-                      : 'hover:bg-white/[0.03] text-white/70 border-l-2 border-transparent'
+                      : 'hover:bg-white/[0.035] text-white/70 border-l-2 border-transparent'
                   }`}
                 >
                   <span className="w-10 text-right pr-4 text-white/25 select-none text-[11px] shrink-0 font-mono tabular-nums">
@@ -891,7 +891,7 @@ export const SolverTemplatePreviewModal: React.FC<SolverTemplatePreviewModalProp
                   </div>
 
                   {isHighlight && (
-                    <span className="hidden group-hover:inline-block ml-2 text-[10px] text-[#8e97f0] font-sans select-none shrink-0">
+                    <span className="hidden group-hover:inline-block ml-2 text-[11px] text-[#8e97f0] font-sans select-none shrink-0">
                       Sidecar 注入
                     </span>
                   )}
@@ -902,7 +902,7 @@ export const SolverTemplatePreviewModal: React.FC<SolverTemplatePreviewModalProp
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 bg-[#131417] border-t border-white/[0.06] flex flex-wrap items-center justify-between text-xs text-white/45 gap-3">
+        <div className="px-5 py-3 bg-[#13131c] border-t border-white/[0.06] flex flex-wrap items-center justify-between text-xs text-white/45 gap-3">
           <span className="max-w-2xl truncate">
             Sidecar 垫片代理与裸解算器同 Pod 部署，通过 :9090/run 及 :9090/status 标准生命周期调用
           </span>

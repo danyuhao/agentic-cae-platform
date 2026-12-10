@@ -30,6 +30,7 @@ import {
   ExternalApiAuthMode,
   GitPrReviewItem
 } from '../types';
+import { AgentSession, createInitialSessions } from '../utils/agentSessionUtils';
 import {
   INITIAL_TOOLS,
   INITIAL_SERVICES,
@@ -148,6 +149,12 @@ interface AppContextType {
   setApisSubTab: React.Dispatch<React.SetStateAction<'pivot' | 'workflows' | 'tools' | 'functions'>>;
   knowledgeSubTab: 'manuals' | 'modules' | 'skills' | 'blueprint';
   setKnowledgeSubTab: React.Dispatch<React.SetStateAction<'manuals' | 'modules' | 'skills' | 'blueprint'>>;
+  documentsSubTab: 'apis' | 'manuals' | 'skills';
+  setDocumentsSubTab: React.Dispatch<React.SetStateAction<'apis' | 'manuals' | 'skills'>>;
+  agentSessions: AgentSession[];
+  setAgentSessions: React.Dispatch<React.SetStateAction<AgentSession[]>>;
+  activeAgentSessionId: string | null;
+  setActiveAgentSessionId: React.Dispatch<React.SetStateAction<string | null>>;
   capacitySubTab: 'resources' | 'tasks';
   setCapacitySubTab: React.Dispatch<React.SetStateAction<'resources' | 'tasks'>>;
   createDigitalTask: (payload: {
@@ -241,6 +248,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeNavId, setActiveNavId] = useState<string | null>(null);
   const [apisSubTab, setApisSubTab] = useState<'pivot' | 'workflows' | 'tools' | 'functions'>('pivot');
   const [knowledgeSubTab, setKnowledgeSubTab] = useState<'manuals' | 'modules' | 'skills' | 'blueprint'>('manuals');
+  const [documentsSubTab, setDocumentsSubTab] = useState<'apis' | 'manuals' | 'skills'>('apis');
+  // Workbench 会话提升到全局：Sidebar Workbench 聚类 panel 直接渲染会话管理列表（12-10 拍板）
+  const [agentSessions, setAgentSessions] = useState<AgentSession[]>(() => createInitialSessions());
+  const [activeAgentSessionId, setActiveAgentSessionId] = useState<string | null>(null);
   const [capacitySubTab, setCapacitySubTab] = useState<'resources' | 'tasks'>('tasks');
   const [workspaces, setWorkspaces] = useState<WorkspaceProfile[]>(INITIAL_WORKSPACES);
   const [allWorkspaceFunctions, setAllWorkspaceFunctions] = useState<WorkspaceFunctionItem[]>(
@@ -276,11 +287,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           '1': { tab: 'inbox', nav: 'inbox' },
           '2': { tab: 'my-issues', nav: 'my-issues' },
           '3': { tab: 'service-lifecycle', nav: 'service-lifecycle' },
-          '4': { tab: 'registry', nav: 'apis' },
+          '4': { tab: 'documents', nav: 'documents' },
           '5': { tab: 'agent-hub', nav: 'agent-hub' },
-          '6': { tab: 'capacity', nav: 'ops-tasks' },
+          '6': { tab: 'capacity', nav: 'ops-capacity' },
           '7': { tab: 'workflows', nav: 'workflows' },
-          '8': { tab: 'mesh-security', nav: 'ops-audit' }
+          '8': { tab: 'mesh-security', nav: 'ops-mesh' },
+          '9': { tab: 'hosts', nav: 'ops-hosts' }
         };
         if (tabMap[e.key]) {
           e.preventDefault();
@@ -1801,6 +1813,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setApisSubTab,
         knowledgeSubTab,
         setKnowledgeSubTab,
+        documentsSubTab,
+        setDocumentsSubTab,
+        agentSessions,
+        setAgentSessions,
+        activeAgentSessionId,
+        setActiveAgentSessionId,
         capacitySubTab,
         setCapacitySubTab,
         createDigitalTask,

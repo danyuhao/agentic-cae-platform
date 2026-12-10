@@ -167,20 +167,20 @@ export const SidecarMeshView: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col bg-[#121316]">
+    <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
       {/* Edge-to-Edge Linear Header & Sub-Tabs */}
       <div className="px-8 pt-4 border-b border-white/[0.06] flex flex-col gap-3 shrink-0">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-[16px] font-medium text-[#f7f8f8] tracking-tight">
+              <h1 className="text-[16px] font-medium text-[#e5e5ee] tracking-tight">
                 日志、网格监控与安全审计中心
               </h1>
-              <span className="text-[12px] font-mono text-[#8a8f98]">
+              <span className="text-[12px] font-mono text-[#9a9aa2]">
                 OTel + Sidecar PEP · 零信任 mTLS
               </span>
             </div>
-            <p className="text-[12px] text-[#8a8f98]">
+            <p className="text-[12px] text-[#9a9aa2]">
               汇聚工具网格 OTel 延迟探测、求解器运行日志流水与 PEP/PDP 不可绕过安全审计记录。
             </p>
           </div>
@@ -191,10 +191,10 @@ export const SidecarMeshView: React.FC = () => {
             className={`flex items-center gap-2 px-3 py-1.5 rounded-[6px] border cursor-pointer transition-colors text-[12px] font-medium ${
               failClosedActive
                 ? 'bg-[#eb5757]/15 border-[#eb5757]/40 text-[#eb5757]'
-                : 'bg-white/[0.03] border-white/[0.08] text-[#d0d6e0] hover:text-[#f7f8f8]'
+                : 'bg-white/[0.03] border-white/[0.08] text-[#e5e5ee] hover:text-[#e5e5ee]'
             }`}
           >
-            <AlertTriangle className={`w-3.5 h-3.5 ${failClosedActive ? 'text-[#eb5757] animate-pulse' : 'text-[#8a8f98]'}`} />
+            <AlertTriangle className={`w-3.5 h-3.5 ${failClosedActive ? 'text-[#eb5757] animate-pulse' : 'text-[#9a9aa2]'}`} />
             <span>
               {failClosedActive ? 'Fail-Closed 熔断已激活 (403 拒绝)' : 'Fail-Closed 待命 (正常模式)'}
             </span>
@@ -218,8 +218,8 @@ export const SidecarMeshView: React.FC = () => {
                 onClick={() => setActiveSubView(tab.id)}
                 className={`pb-2.5 border-b-2 -mb-px transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'border-[#5e6ad2] text-[#f7f8f8] font-medium'
-                    : 'border-transparent text-[#8a8f98] hover:text-[#d0d6e0]'
+                    ? 'border-[#5e6ad2] text-[#e5e5ee] font-medium'
+                    : 'border-transparent text-[#9a9aa2] hover:text-[#e5e5ee]'
                 }`}
               >
                 {tab.label}
@@ -236,11 +236,11 @@ export const SidecarMeshView: React.FC = () => {
           {(activeSubView === 'all' || activeSubView === 'logs') && (
             <section className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-[14px] font-medium text-[#f7f8f8]">
+                <div className="flex items-center gap-2 text-[15px] font-medium text-[#e5e5ee]">
                   <Terminal className="w-4 h-4 text-[#8b95e8]" />
                   <span>OTel 求解器与 Temporal 运行日志流水</span>
                 </div>
-                <span className="font-mono text-[12px] text-[#8a8f98] tabular-nums">
+                <span className="font-mono text-[12px] text-[#9a9aa2] tabular-nums">
                   {debugLogs.length} 条记录
                 </span>
               </div>
@@ -254,12 +254,12 @@ export const SidecarMeshView: React.FC = () => {
                           ? 'text-[#27a66b]'
                           : log.level === 'warn'
                           ? 'text-[#e59325]'
-                          : 'text-[#8a8f98]'
+                          : 'text-[#9a9aa2]'
                       }`}
                     >
                       {log.source}
                     </span>
-                    <span className="text-[#d0d6e0] break-all">{log.message}</span>
+                    <span className="text-[#e5e5ee] break-all">{log.message}</span>
                   </div>
                 ))}
               </div>
@@ -277,7 +277,7 @@ export const SidecarMeshView: React.FC = () => {
               {/* Left: Sidecar 8 Building Blocks */}
               <div className="lg:col-span-6 space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-[14px] font-medium text-[#f7f8f8]">
+                  <div className="flex items-center gap-2 text-[15px] font-medium text-[#e5e5ee]">
                     <Layers className="w-4 h-4 text-[#8b95e8]" />
                     <span>Sidecar 8 大构建块 (§5.2, ADR-0008)</span>
                   </div>
@@ -290,18 +290,18 @@ export const SidecarMeshView: React.FC = () => {
                   {buildingBlocks.map(bb => (
                     <div key={bb.id} className="py-3 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-medium text-[13px] text-[#f7f8f8]">{bb.name}</span>
+                        <span className="font-medium text-[13px] text-[#e5e5ee]">{bb.name}</span>
                         <span className="text-[11px] font-mono text-[#27a66b] shrink-0">
                           {bb.baasBacked ? '→ BaaS · 活跃' : '活跃运行'}
                         </span>
                       </div>
-                      <p className="text-[12px] text-[#8a8f98] leading-relaxed">{bb.desc}</p>
+                      <p className="text-[12px] text-[#9a9aa2] leading-relaxed">{bb.desc}</p>
                     </div>
                   ))}
                 </div>
 
-                <div className="space-y-1.5 text-[12px] text-[#8a8f98] pt-1">
-                  <div className="font-medium text-[#d0d6e0]">为什么必须下沉 Sidecar 而非共享库 (§5.3)</div>
+                <div className="space-y-1.5 text-[12px] text-[#9a9aa2] pt-1">
+                  <div className="font-medium text-[#e5e5ee]">为什么必须下沉 Sidecar 而非共享库 (§5.3)</div>
                   <p className="leading-relaxed">
                     网络层强拦截消除业务漏写风险；无论求解器采用 Python、C++ 还是 Shell，统一 mTLS 证书与策略审计。
                   </p>
@@ -312,11 +312,11 @@ export const SidecarMeshView: React.FC = () => {
               <div className="lg:col-span-6 space-y-5">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h2 className="text-[14px] font-medium text-[#f7f8f8] flex items-center gap-2">
+                    <h2 className="text-[15px] font-medium text-[#e5e5ee] flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-[#27a66b]" />
                       <span>PDP 授权拦截沙箱 (ReBAC + ABAC)</span>
                     </h2>
-                    <p className="text-[12px] text-[#8a8f98] mt-0.5">
+                    <p className="text-[12px] text-[#9a9aa2] mt-0.5">
                       以模组为授权边界，验证微服务能力级拦截与审计
                     </p>
                   </div>
@@ -334,7 +334,7 @@ export const SidecarMeshView: React.FC = () => {
                 {/* Test Inputs */}
                 <div className="grid grid-cols-2 gap-3 text-[12px] font-mono border-y border-white/[0.06] py-4">
                   <div>
-                    <label className="text-[11px] text-[#8a8f98] block mb-1">主体 (Subject)</label>
+                    <label className="text-[11px] text-[#9a9aa2] block mb-1">主体 (Subject)</label>
                     <select
                       value={testSubject}
                       onChange={e => {
@@ -344,7 +344,7 @@ export const SidecarMeshView: React.FC = () => {
                         else if (e.target.value.includes('guest')) setTestRole('Guest-Auditor');
                         else setTestRole('Simulation-Engineer');
                       }}
-                      className="w-full bg-[#0d0e11] border border-white/[0.08] rounded-[6px] px-2.5 py-1.5 text-[#d0d6e0] text-[12px] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-2.5 py-1.5 text-[#e5e5ee] text-[12px] focus:outline-none focus:border-[#5e6ad2]"
                     >
                       <option value="user:y67655@gmail.com">user:y67655@gmail.com (内部工程师)</option>
                       <option value="spiffe://cae.mesh/workflow-worker">spiffe://cae.mesh/... (Worker代理)</option>
@@ -354,21 +354,21 @@ export const SidecarMeshView: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#8a8f98] block mb-1">主体角色 (Role)</label>
+                    <label className="text-[11px] text-[#9a9aa2] block mb-1">主体角色 (Role)</label>
                     <input
                       type="text"
                       readOnly
                       value={testRole}
-                      className="w-full bg-[#0d0e11] border border-white/[0.08] rounded-[6px] px-2.5 py-1.5 text-[#8a8f98] text-[12px] focus:outline-none"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-2.5 py-1.5 text-[#9a9aa2] text-[12px] focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#8a8f98] block mb-1">目标动作 (Action)</label>
+                    <label className="text-[11px] text-[#9a9aa2] block mb-1">目标动作 (Action)</label>
                     <select
                       value={testAction}
                       onChange={e => setTestAction(e.target.value)}
-                      className="w-full bg-[#0d0e11] border border-white/[0.08] rounded-[6px] px-2.5 py-1.5 text-[#d0d6e0] text-[12px] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-2.5 py-1.5 text-[#e5e5ee] text-[12px] focus:outline-none focus:border-[#5e6ad2]"
                     >
                       <option value="run">run (作业提交执行)</option>
                       <option value="status">status (轮询与进度解析)</option>
@@ -379,12 +379,12 @@ export const SidecarMeshView: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-[11px] text-[#8a8f98] block mb-1">目标资源 (Resource)</label>
+                    <label className="text-[11px] text-[#9a9aa2] block mb-1">目标资源 (Resource)</label>
                     <input
                       type="text"
                       value={testResource}
                       onChange={e => setTestResource(e.target.value)}
-                      className="w-full bg-[#0d0e11] border border-white/[0.08] rounded-[6px] px-2.5 py-1.5 text-[#f7f8f8] text-[12px] focus:outline-none focus:border-[#5e6ad2]"
+                      className="w-full bg-[#13131c] border border-white/[0.08] rounded-[6px] px-2.5 py-1.5 text-[#e5e5ee] text-[12px] focus:outline-none focus:border-[#5e6ad2]"
                     />
                   </div>
                 </div>
@@ -409,18 +409,18 @@ export const SidecarMeshView: React.FC = () => {
                           PDP 裁决: {testResult.decision} (HTTP {testResult.decision === 'ALLOW' ? '200' : '403'})
                         </span>
                       </span>
-                      <span className="text-[11px] text-[#8a8f98]">
+                      <span className="text-[11px] text-[#9a9aa2]">
                         耗时: {testResult.decisionTimeMs}ms
                       </span>
                     </div>
-                    <p className="text-[12px] text-[#d0d6e0] font-sans mt-0.5">{testResult.details}</p>
+                    <p className="text-[12px] text-[#e5e5ee] font-sans mt-0.5">{testResult.details}</p>
                   </div>
                 )}
 
                 {/* Recent Audit Logs Stream */}
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between text-[12px] text-[#8a8f98]">
-                    <span className="font-medium text-[#d0d6e0]">实时全链路审计流水 (不可绕过)</span>
+                  <div className="flex items-center justify-between text-[12px] text-[#9a9aa2]">
+                    <span className="font-medium text-[#e5e5ee]">实时全链路审计流水 (不可绕过)</span>
                     <span className="font-mono text-[11px]">PDP Engine v3.1</span>
                   </div>
                   <div className="divide-y divide-white/[0.05] border-y border-white/[0.06] max-h-56 overflow-y-auto font-mono text-[11px]">
@@ -435,11 +435,11 @@ export const SidecarMeshView: React.FC = () => {
                             >
                               {log.decision}
                             </span>
-                            <span className="text-[#f7f8f8]">{log.action}</span>
+                            <span className="text-[#e5e5ee]">{log.action}</span>
                             <span className="text-[#5e636e]">→</span>
                             <span className="text-[#8b95e8] truncate">{log.resource}</span>
                           </div>
-                          <div className="text-[#8a8f98] font-sans mt-0.5 truncate">
+                          <div className="text-[#9a9aa2] font-sans mt-0.5 truncate">
                             {log.details}
                           </div>
                         </div>

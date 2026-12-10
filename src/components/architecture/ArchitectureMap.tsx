@@ -34,7 +34,7 @@ export const ArchitectureMap: React.FC = () => {
       {/* Edge-to-Edge Subheader Bar (Linear Style — no boxed card wrapper) */}
       <div className="px-6 py-3 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-4 shrink-0">
         <div className="flex items-center gap-3">
-          <h1 className="text-[14px] font-medium text-[#f4f5f7] tracking-tight">
+          <h1 className="text-[15px] font-medium text-[#e5e5ee] tracking-tight">
             平台概览与用户旅程
           </h1>
           <span className="text-white/20" aria-hidden="true">·</span>
@@ -43,7 +43,7 @@ export const ArchitectureMap: React.FC = () => {
           </span>
         </div>
 
-        <div className="flex p-0.5 bg-[#0e0f11] border border-white/[0.06] rounded-md text-xs shrink-0">
+        <div className="flex p-0.5 bg-[#13131c] border border-white/[0.06] rounded-md text-xs shrink-0">
           <button
             onClick={() => setActiveMainTab('journey_portal')}
             className={`px-3 py-1 rounded transition-colors cursor-pointer whitespace-nowrap ${
@@ -76,7 +76,7 @@ export const ArchitectureMap: React.FC = () => {
                 <span className="text-[11px] font-mono text-[#7c87e6] block">
                   Agentic CAE Runtime
                 </span>
-                <h2 className="text-xl font-medium text-[#f4f5f7] tracking-tight leading-snug text-balance">
+                <h2 className="text-xl font-medium text-[#e5e5ee] tracking-tight leading-snug text-balance">
                   将异构商业求解器封装为标准微服务，实现多物理场闭环编排
                 </h2>
                 <p className="text-xs text-white/50 leading-relaxed max-w-lg">
@@ -102,7 +102,7 @@ export const ArchitectureMap: React.FC = () => {
             </div>
 
             {/* Right: Floating Focal Topology Schematic */}
-            <div className="lg:col-span-6 bg-[#101115] border border-white/[0.07] rounded-lg p-4">
+            <div className="lg:col-span-6 bg-[#13131c] border border-white/[0.07] rounded-lg p-4">
               <div className="flex items-center justify-between text-[11px] mb-2.5">
                 <span className="font-medium text-white/70 flex items-center gap-1.5">
                   <Cpu className="w-3.5 h-3.5 text-white/40" />
@@ -143,7 +143,7 @@ export const ArchitectureMap: React.FC = () => {
                 <line x1="370" y1="90" x2="370" y2="106" stroke="rgba(255,255,255,0.28)" strokeWidth="1.2" markerEnd="url(#arrow-muted)" />
                 <line x1="260" y1="142" x2="260" y2="154" stroke="rgba(255,255,255,0.2)" strokeWidth="1" strokeDasharray="3 2" />
 
-                <rect x="24" y="8" width="472" height="28" rx="4" fill="#16171b" stroke="rgba(255,255,255,0.09)" />
+                <rect x="24" y="8" width="472" height="28" rx="4" fill="#191a23" stroke="rgba(255,255,255,0.09)" />
                 <circle cx="40" cy="22" r="2.5" fill="#7c87e6" />
                 <text x="52" y="25.5" fill="#e5e7eb" fontSize="10.5" fontWeight="500">体验面</text>
                 <text x="110" y="25.5" fill="rgba(255,255,255,0.48)" fontSize="9.5" fontFamily="monospace">
@@ -152,28 +152,28 @@ export const ArchitectureMap: React.FC = () => {
 
                 <rect x="24" y="54" width="472" height="36" rx="4" fill="#181a22" stroke="rgba(94,106,210,0.45)" />
                 <circle cx="40" cy="72" r="2.5" fill="#5e6ad2" />
-                <text x="52" y="75.5" fill="#f4f5f7" fontSize="10.5" fontWeight="500">控制面</text>
-                <rect x="122" y="61" width="84" height="22" rx="3" fill="#111216" stroke="rgba(255,255,255,0.08)" />
+                <text x="52" y="75.5" fill="#e5e5ee" fontSize="10.5" fontWeight="500">控制面</text>
+                <rect x="122" y="61" width="84" height="22" rx="3" fill="#13131c" stroke="rgba(255,255,255,0.08)" />
                 <text x="164" y="75" textAnchor="middle" fill="#e5e7eb" fontSize="9.5" fontFamily="monospace">Temporal</text>
-                <rect x="214" y="61" width="84" height="22" rx="3" fill="#111216" stroke="rgba(255,255,255,0.08)" />
+                <rect x="214" y="61" width="84" height="22" rx="3" fill="#13131c" stroke="rgba(255,255,255,0.08)" />
                 <text x="256" y="75" textAnchor="middle" fill="#e5e7eb" fontSize="9.5" fontFamily="monospace">Registry</text>
-                <rect x="306" y="61" width="84" height="22" rx="3" fill="#111216" stroke="rgba(255,255,255,0.08)" />
+                <rect x="306" y="61" width="84" height="22" rx="3" fill="#13131c" stroke="rgba(255,255,255,0.08)" />
                 <text x="348" y="75" textAnchor="middle" fill="#e5e7eb" fontSize="9.5" fontFamily="monospace">PDP 裁决</text>
-                <rect x="398" y="61" width="86" height="22" rx="3" fill="#111216" stroke="rgba(255,255,255,0.08)" />
+                <rect x="398" y="61" width="86" height="22" rx="3" fill="#13131c" stroke="rgba(255,255,255,0.08)" />
                 <text x="441" y="75" textAnchor="middle" fill="#e5e7eb" fontSize="9.5" fontFamily="monospace">装箱调度</text>
 
-                <rect x="24" y="108" width="472" height="34" rx="4" fill="#16171b" stroke="rgba(39,166,107,0.32)" />
+                <rect x="24" y="108" width="472" height="34" rx="4" fill="#191a23" stroke="rgba(39,166,107,0.32)" />
                 <circle cx="40" cy="125" r="2.5" fill="#27a66b" />
                 <text x="52" y="128.5" fill="#e5e7eb" fontSize="10.5" fontWeight="500">运行时</text>
-                <rect x="115" y="114" width="110" height="22" rx="3" fill="#111216" stroke="rgba(255,255,255,0.07)" />
+                <rect x="115" y="114" width="110" height="22" rx="3" fill="#13131c" stroke="rgba(255,255,255,0.07)" />
                 <text x="170" y="128" textAnchor="middle" fill="rgba(255,255,255,0.82)" fontSize="9.5" fontFamily="monospace">PEP / Sidecar Mesh</text>
                 <path d="M 227 125 L 247 125" stroke="#27a66b" strokeWidth="1.2" markerEnd="url(#arrow-muted)" />
-                <rect x="251" y="114" width="112" height="22" rx="3" fill="#111216" stroke="rgba(255,255,255,0.07)" />
+                <rect x="251" y="114" width="112" height="22" rx="3" fill="#13131c" stroke="rgba(255,255,255,0.07)" />
                 <text x="307" y="128" textAnchor="middle" fill="rgba(255,255,255,0.82)" fontSize="9.5" fontFamily="monospace">6-Hook Tool Shim</text>
-                <rect x="371" y="114" width="113" height="22" rx="3" fill="#111216" stroke="rgba(255,255,255,0.07)" />
+                <rect x="371" y="114" width="113" height="22" rx="3" fill="#13131c" stroke="rgba(255,255,255,0.07)" />
                 <text x="427" y="128" textAnchor="middle" fill="rgba(255,255,255,0.65)" fontSize="9.5" fontFamily="monospace">Host Agent (ENI)</text>
 
-                <rect x="24" y="154" width="472" height="22" rx="4" fill="#131417" stroke="rgba(255,255,255,0.06)" />
+                <rect x="24" y="154" width="472" height="22" rx="4" fill="#13131c" stroke="rgba(255,255,255,0.06)" />
                 <circle cx="40" cy="165" r="2.2" fill="#e59325" />
                 <text x="52" y="168.5" fill="rgba(255,255,255,0.75)" fontSize="10" fontWeight="500">数据面</text>
                 <text x="110" y="168.5" fill="rgba(255,255,255,0.45)" fontSize="9.5" fontFamily="monospace">
@@ -189,7 +189,7 @@ export const ArchitectureMap: React.FC = () => {
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="px-6 py-2.5 border-b border-white/[0.06] flex items-center justify-between text-xs shrink-0">
             <span className="text-white/50 font-medium">C4 系统模型分层视图</span>
-            <div className="flex p-0.5 bg-[#0e0f11] border border-white/[0.06] rounded-md">
+            <div className="flex p-0.5 bg-[#13131c] border border-white/[0.06] rounded-md">
               {[
                 { id: 'l2_planes', label: 'L2 四平面容器' },
                 { id: 'l1_context', label: 'L1 系统上下文' },
@@ -276,8 +276,8 @@ export const ArchitectureMap: React.FC = () => {
                           onClick={() => setSelectedComponent(item.detail)}
                           className={`text-left px-3.5 py-2.5 rounded-lg cursor-pointer transition-colors border ${
                             selectedComponent?.id === item.id
-                              ? 'bg-[#1a1c24] border-[#5e6ad2]/70'
-                              : 'bg-[#16171b]/70 border-white/[0.06] hover:border-white/[0.15]'
+                              ? 'bg-[#191a23] border-[#5e6ad2]/70'
+                              : 'bg-[#191a23]/70 border-white/[0.06] hover:border-white/[0.15]'
                           }`}
                         >
                           <div className="font-medium text-white/90 text-xs">{item.title}</div>
@@ -361,8 +361,8 @@ export const ArchitectureMap: React.FC = () => {
                           onClick={() => setSelectedComponent(item.detail)}
                           className={`text-left px-3.5 py-2.5 rounded-lg cursor-pointer transition-colors border ${
                             selectedComponent?.id === item.id
-                              ? 'bg-[#1a1c24] border-[#5e6ad2]/70'
-                              : 'bg-[#16171b]/70 border-white/[0.06] hover:border-white/[0.15]'
+                              ? 'bg-[#191a23] border-[#5e6ad2]/70'
+                              : 'bg-[#191a23]/70 border-white/[0.06] hover:border-white/[0.15]'
                           }`}
                         >
                           <div className="font-medium text-white/90 text-xs">{item.title}</div>
@@ -446,8 +446,8 @@ export const ArchitectureMap: React.FC = () => {
                           onClick={() => setSelectedComponent(item.detail)}
                           className={`text-left px-3.5 py-2.5 rounded-lg cursor-pointer transition-colors border ${
                             selectedComponent?.id === item.id
-                              ? 'bg-[#1a1c24] border-[#5e6ad2]/70'
-                              : 'bg-[#16171b]/70 border-white/[0.06] hover:border-white/[0.15]'
+                              ? 'bg-[#191a23] border-[#5e6ad2]/70'
+                              : 'bg-[#191a23]/70 border-white/[0.06] hover:border-white/[0.15]'
                           }`}
                         >
                           <div className="font-medium text-white/90 text-xs">{item.title}</div>
@@ -531,8 +531,8 @@ export const ArchitectureMap: React.FC = () => {
                           onClick={() => setSelectedComponent(item.detail)}
                           className={`text-left px-3.5 py-2.5 rounded-lg cursor-pointer transition-colors border ${
                             selectedComponent?.id === item.id
-                              ? 'bg-[#1a1c24] border-[#5e6ad2]/70'
-                              : 'bg-[#16171b]/70 border-white/[0.06] hover:border-white/[0.15]'
+                              ? 'bg-[#191a23] border-[#5e6ad2]/70'
+                              : 'bg-[#191a23]/70 border-white/[0.06] hover:border-white/[0.15]'
                           }`}
                         >
                           <div className="font-medium text-white/90 text-xs">{item.title}</div>
@@ -550,7 +550,7 @@ export const ArchitectureMap: React.FC = () => {
                     平台与外部应用、MaaS 大模型、磐石 BaaS、License 服务器及云主机的系统边界：
                   </div>
 
-                  <div className="p-5 rounded-lg bg-[#101115] border border-white/[0.06]">
+                  <div className="p-5 rounded-lg bg-[#13131c] border border-white/[0.06]">
                     <svg viewBox="0 0 680 170" className="w-full h-auto" role="img" aria-label="L1 系统上下文交互图">
                       <defs>
                         <marker id="l1-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
@@ -560,8 +560,8 @@ export const ArchitectureMap: React.FC = () => {
                       <line x1="190" y1="85" x2="245" y2="85" stroke="#5e6ad2" strokeWidth="1.3" markerEnd="url(#l1-arrow)" />
                       <line x1="435" y1="85" x2="490" y2="85" stroke="#5e6ad2" strokeWidth="1.3" markerEnd="url(#l1-arrow)" />
 
-                      <rect x="16" y="25" width="170" height="120" rx="6" fill="#16171b" stroke="rgba(255,255,255,0.08)" />
-                      <text x="32" y="50" fill="#f4f5f7" fontSize="11.5" fontWeight="600">外部用户与应用</text>
+                      <rect x="16" y="25" width="170" height="120" rx="6" fill="#191a23" stroke="rgba(255,255,255,0.08)" />
+                      <text x="32" y="50" fill="#e5e5ee" fontSize="11.5" fontWeight="600">外部用户与应用</text>
                       <text x="32" y="74" fill="rgba(255,255,255,0.65)" fontSize="10">· 仿真工程师 (双模 DSL)</text>
                       <text x="32" y="96" fill="rgba(255,255,255,0.65)" fontSize="10">· 外部 WebApp (只读 API)</text>
                       <text x="32" y="118" fill="rgba(255,255,255,0.65)" fontSize="10">· 审批负责人 (契约签字)</text>
@@ -573,8 +573,8 @@ export const ArchitectureMap: React.FC = () => {
                       <text x="270" y="98" fill="#46c289" fontSize="10" fontFamily="monospace">运行时: Sidecar · Shim</text>
                       <text x="270" y="121" fill="#eab354" fontSize="10" fontFamily="monospace">数据面: Lineage · OTel</text>
 
-                      <rect x="494" y="25" width="170" height="120" rx="6" fill="#16171b" stroke="rgba(255,255,255,0.08)" />
-                      <text x="510" y="50" fill="#f4f5f7" fontSize="11.5" fontWeight="600">外部底座与资源</text>
+                      <rect x="494" y="25" width="170" height="120" rx="6" fill="#191a23" stroke="rgba(255,255,255,0.08)" />
+                      <text x="510" y="50" fill="#e5e5ee" fontSize="11.5" fontWeight="600">外部底座与资源</text>
                       <text x="510" y="74" fill="rgba(255,255,255,0.65)" fontSize="10">· MaaS 大模型 (提案生成)</text>
                       <text x="510" y="96" fill="rgba(255,255,255,0.65)" fontSize="10">· 磐石 BaaS (权限/S3)</text>
                       <text x="510" y="118" fill="rgba(255,255,255,0.65)" fontSize="10">· License 池 &amp; 云主机</text>
@@ -626,7 +626,7 @@ export const ArchitectureMap: React.FC = () => {
                       <p className="text-white/45 text-[11px] leading-relaxed">
                         Worker 与求解器微服务间的长任务调用，经 Sidecar mTLS 互信与 PEP 审计。
                       </p>
-                      <div className="p-3 bg-[#0e0f11] border border-white/[0.06] rounded font-mono text-[11px] text-white/75">
+                      <div className="p-3 bg-[#13131c] border border-white/[0.06] rounded font-mono text-[11px] text-white/75">
                         Worker (Sidecar W) ⇄ Maxwell (Sidecar A) ⇄ Fluent (Sidecar B)
                       </div>
                     </div>
@@ -639,7 +639,7 @@ export const ArchitectureMap: React.FC = () => {
                       <p className="text-white/45 text-[11px] leading-relaxed">
                         外部应用经 Ingress API 接入；网格对外交互 License、云主机与 BaaS 对象库。
                       </p>
-                      <div className="p-3 bg-[#0e0f11] border border-white/[0.06] rounded font-mono text-[11px] text-white/75">
+                      <div className="p-3 bg-[#13131c] border border-white/[0.06] rounded font-mono text-[11px] text-white/75">
                         WebApp → Ingress Gateway → Sidecar Egress → License / HPC
                       </div>
                     </div>
@@ -649,7 +649,7 @@ export const ArchitectureMap: React.FC = () => {
             </div>
 
             {/* Flat Edge-to-Edge Inspector Rail (nTop / Linear style) */}
-            <div className="w-[310px] border-l border-white/[0.06] bg-[#111216] p-5 flex flex-col justify-between shrink-0 overflow-y-auto">
+            <div className="w-[310px] border-l border-white/[0.06] bg-[#13131c] p-5 flex flex-col justify-between shrink-0 overflow-y-auto">
               {selectedComponent ? (
                 <div className="space-y-5 text-xs">
                   <div className="pb-3 border-b border-white/[0.06]">

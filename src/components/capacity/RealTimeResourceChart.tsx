@@ -206,7 +206,7 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
       {/* Header */}
       <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="flex items-center gap-2 text-[13px] font-medium text-[#f4f5f7]">
+          <div className="flex items-center gap-2 text-[13px] font-medium text-[#e5e5ee]">
             <span className="whitespace-nowrap">实时算力遥测</span>
             <span className="text-white/25" aria-hidden="true">·</span>
             <span className="font-mono text-xs text-white/55 font-normal whitespace-nowrap">
@@ -221,7 +221,7 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
 
         {/* Quiet Segmented Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
-          <div className="flex p-0.5 bg-[#0e0f11] border border-white/[0.06] rounded-md text-[11px]">
+          <div className="flex p-0.5 bg-[#13131c] border border-white/[0.06] rounded-md text-[11px]">
             <button
               onClick={() => setMetricTab('trends')}
               className={`px-2.5 py-1 rounded transition-colors cursor-pointer whitespace-nowrap ${
@@ -248,7 +248,7 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
             onClick={() => setIsPaused(!isPaused)}
             title={isPaused ? '恢复数据采样' : '暂停数据流'}
             aria-label={isPaused ? '恢复数据采样' : '暂停数据流'}
-            className="p-1.5 rounded-md bg-[#0e0f11] border border-white/[0.06] text-white/55 hover:text-white cursor-pointer transition-colors"
+            className="p-1.5 rounded-md bg-[#13131c] border border-white/[0.06] text-white/55 hover:text-white cursor-pointer transition-colors"
           >
             {isPaused ? <Play className="w-3 h-3" /> : <Pause className="w-3 h-3" />}
           </button>
@@ -257,11 +257,11 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
             aria-label="采样频率"
             value={samplingInterval}
             onChange={e => setSamplingInterval(Number(e.target.value))}
-            className="bg-[#0e0f11] border border-white/[0.06] rounded-md px-2 py-1 text-[11px] text-white/75 font-mono tabular-nums focus:outline-none cursor-pointer"
+            className="bg-[#13131c] border border-white/[0.06] rounded-md px-2 py-1 text-[11px] text-white/75 font-mono tabular-nums focus:outline-none cursor-pointer"
           >
-            <option value={1000} className="bg-[#16171b]">1.0s</option>
-            <option value={1500} className="bg-[#16171b]">1.5s</option>
-            <option value={3000} className="bg-[#16171b]">3.0s</option>
+            <option value={1000} className="bg-[#191a23]">1.0s</option>
+            <option value={1500} className="bg-[#191a23]">1.5s</option>
+            <option value={3000} className="bg-[#191a23]">3.0s</option>
           </select>
         </div>
       </div>
@@ -273,12 +273,12 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
             <span className="whitespace-nowrap">CPU</span>
             <span className="font-mono tabular-nums">{selectedHost.resources.cpu.total}C</span>
           </div>
-          <div className="text-base font-medium font-mono tabular-nums text-[#f4f5f7] mt-1 whitespace-nowrap">
+          <div className="text-base font-medium font-mono tabular-nums text-[#e5e5ee] mt-1 whitespace-nowrap">
             {currentMetric.cpuPercent}%
           </div>
           <div className="w-full h-1 bg-white/[0.06] rounded-full mt-2 overflow-hidden">
             <div
-              className={`h-full transition-all duration-300 ${
+              className={`h-full transition-all duration-[350ms] ${
                 currentMetric.cpuPercent > 85 ? 'bg-[#e5484d]' : 'bg-[#5e6ad2]'
               }`}
               style={{ width: `${currentMetric.cpuPercent}%` }}
@@ -291,12 +291,12 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
             <span className="whitespace-nowrap">RAM</span>
             <span className="font-mono tabular-nums">{totalMem}G</span>
           </div>
-          <div className="text-base font-medium font-mono tabular-nums text-[#f4f5f7] mt-1 whitespace-nowrap">
+          <div className="text-base font-medium font-mono tabular-nums text-[#e5e5ee] mt-1 whitespace-nowrap">
             {currentMetric.memUsedGiB} <span className="text-[11px] text-white/40 font-normal">G</span>
           </div>
           <div className="w-full h-1 bg-white/[0.06] rounded-full mt-2 overflow-hidden">
             <div
-              className={`h-full transition-all duration-300 ${
+              className={`h-full transition-all duration-[350ms] ${
                 memPercent > 85 ? 'bg-[#e59325]' : 'bg-white/55'
               }`}
               style={{ width: `${memPercent}%` }}
@@ -311,12 +311,12 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
               {selectedHost.resources.gpu.total > 0 ? `${selectedHost.resources.gpu.total}x` : '—'}
             </span>
           </div>
-          <div className="text-base font-medium font-mono tabular-nums text-[#f4f5f7] mt-1 whitespace-nowrap">
+          <div className="text-base font-medium font-mono tabular-nums text-[#e5e5ee] mt-1 whitespace-nowrap">
             {selectedHost.resources.gpu.total > 0 ? `${currentMetric.gpuPercent}%` : 'N/A'}
           </div>
           <div className="w-full h-1 bg-white/[0.06] rounded-full mt-2 overflow-hidden">
             <div
-              className="h-full bg-[#27a66b]/80 transition-all duration-300"
+              className="h-full bg-[#27a66b]/80 transition-all duration-[350ms]"
               style={{ width: `${selectedHost.resources.gpu.total > 0 ? currentMetric.gpuPercent : 0}%` }}
             />
           </div>
@@ -329,7 +329,7 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
               {selectedHost.resources.gpu.total > 0 ? `${selectedHost.resources.gpu.total * 16}G` : '0G'}
             </span>
           </div>
-          <div className="text-base font-medium font-mono tabular-nums text-[#f4f5f7] mt-1 whitespace-nowrap">
+          <div className="text-base font-medium font-mono tabular-nums text-[#e5e5ee] mt-1 whitespace-nowrap">
             {selectedHost.resources.gpu.total > 0 ? (
               <>
                 {currentMetric.gpuVramGiB} <span className="text-[11px] text-white/40 font-normal">G</span>
@@ -340,7 +340,7 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
           </div>
           <div className="w-full h-1 bg-white/[0.06] rounded-full mt-2 overflow-hidden">
             <div
-              className="h-full bg-white/45 transition-all duration-300"
+              className="h-full bg-white/45 transition-all duration-[350ms]"
               style={{
                 width: `${
                   selectedHost.resources.gpu.total > 0
@@ -373,7 +373,7 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
                 </span>
               )}
             </div>
-            <span className="font-mono text-[10px] text-white/35 whitespace-nowrap">近 36s 采样</span>
+            <span className="font-mono text-[11px] text-white/35 whitespace-nowrap">近 36s 采样</span>
           </div>
 
           <div className="w-full overflow-hidden">
@@ -468,7 +468,7 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
                   cy={padding.top + (1 - currentMetric.cpuPercent / 100) * graphHeight}
                   r="3"
                   fill="#5e6ad2"
-                  stroke="#131417"
+                  stroke="#13131c"
                   strokeWidth="1.5"
                 />
               )}
@@ -495,12 +495,12 @@ export const RealTimeResourceChart: React.FC<RealTimeResourceChartProps> = ({ se
               processes.map(proc => (
                 <div
                   key={proc.pid}
-                  className="grid grid-cols-6 py-2 border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02] transition-colors items-center"
+                  className="grid grid-cols-6 py-2 border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.035] transition-colors items-center"
                 >
                   <span className="text-white/45 tabular-nums">{proc.pid}</span>
                   <div className="col-span-2 min-w-0 pr-2">
                     <span className="text-white/90 block truncate">{proc.name}</span>
-                    <span className="text-[10px] text-white/40 block truncate">{proc.phase}</span>
+                    <span className="text-[11px] text-white/40 block truncate">{proc.phase}</span>
                   </div>
                   <span className="text-white/60 tabular-nums">{proc.threads}T</span>
                   <span className={`tabular-nums ${proc.cpuPercent > 50 ? 'text-[#e59325]' : 'text-white/80'}`}>

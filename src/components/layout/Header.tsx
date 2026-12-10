@@ -25,7 +25,8 @@ export const Header: React.FC = () => {
     simulationStep,
     openAiAssistant,
     setActiveTab,
-    capacitySubTab
+    capacitySubTab,
+    documentsSubTab
   } = useApp();
 
   const [showArchDocModal, setShowArchDocModal] = useState(false);
@@ -44,6 +45,16 @@ export const Header: React.FC = () => {
         return { section: '文档 Documents', item: 'APIs 静态接口文档' };
       case 'knowledge':
         return { section: '文档 Documents', item: '开发知识库' };
+      case 'documents':
+        return {
+          section: '文档 Documents',
+          item:
+            documentsSubTab === 'apis'
+              ? 'APIs 静态接口文档'
+              : documentsSubTab === 'manuals'
+                ? '工具手册与开发知识'
+                : '模组规范与技能'
+        };
       case 'agent-hub':
         return { section: 'Work Queue', item: '数字员工 Agent' };
       case 'capacity':
@@ -93,7 +104,7 @@ export const Header: React.FC = () => {
               {breadcrumb.section}
             </span>
             <ChevronRight className="w-3.5 h-3.5 text-white/20 shrink-0 hidden md:inline" />
-            <span className="text-[#f0f1f4] font-medium truncate">
+            <span className="text-[#e5e5ee] font-medium truncate">
               {breadcrumb.item}
             </span>
           </div>
@@ -104,10 +115,10 @@ export const Header: React.FC = () => {
                 aria-label="选择当前工程模组"
                 value={selectedModule.id}
                 onChange={e => setSelectedModuleId(e.target.value)}
-                className="bg-transparent hover:bg-white/[0.04] rounded px-1.5 py-0.5 text-xs text-white/60 hover:text-white/90 focus:outline-none cursor-pointer transition-colors"
+                className="bg-transparent hover:bg-white/[0.035] rounded px-1.5 py-0.5 text-xs text-white/60 hover:text-white/90 focus:outline-none cursor-pointer transition-colors"
               >
                 {workspaceModules.map(mod => (
-                  <option key={mod.id} value={mod.id} className="bg-[#16171b] text-white">
+                  <option key={mod.id} value={mod.id} className="bg-[#191a23] text-white">
                     {mod.id.includes('DriveMotor')
                       ? 'DriveMotor-800V'
                       : mod.id.includes('AeroFoil')
@@ -159,7 +170,7 @@ export const Header: React.FC = () => {
 
           {isSimulationWorkspace && (
             <>
-              <div className="w-px h-3.5 bg-white/[0.08] mx-1" />
+              <div className="w-px h-3.5 bg-white/[0.075] mx-1" />
 
               {!isSimulating ? (
                 <button
@@ -172,7 +183,7 @@ export const Header: React.FC = () => {
               ) : (
                 <button
                   onClick={pauseSimulation}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#d98a22] hover:bg-[#e59325] text-[#0e0f11] text-xs font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#d98a22] hover:bg-[#e59325] text-[#13131c] text-xs font-medium transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   <Pause className="w-3 h-3 fill-current shrink-0" />
                   <span>暂停</span>
@@ -186,10 +197,10 @@ export const Header: React.FC = () => {
       {/* Architecture Spec Modal in Quiet Linear Style */}
       {showArchDocModal && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#16171b] border border-white/[0.08] rounded-xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+          <div className="bg-[#191a23] border border-white/[0.08] rounded-xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
             <div className="px-5 py-3.5 border-b border-white/[0.06] flex items-center justify-between">
               <div>
-                <h3 className="font-medium text-white text-sm">
+                <h3 className="font-medium text-white text-[15px]">
                   Agentic CAE 平台架构决策矩阵 (ADR Matrix)
                 </h3>
                 <p className="text-xs text-white/45 mt-0.5">
@@ -207,7 +218,7 @@ export const Header: React.FC = () => {
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs text-white/75 leading-relaxed">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                <div className="p-4 rounded-lg bg-[#131417] border border-white/[0.06]">
+                <div className="p-4 rounded-lg bg-[#13131c] border border-white/[0.06]">
                   <div className="font-medium text-white text-[13px] mb-2">
                     平台四大平面 (C4 L2)
                   </div>
@@ -219,7 +230,7 @@ export const Header: React.FC = () => {
                   </ul>
                 </div>
 
-                <div className="p-4 rounded-lg bg-[#131417] border border-white/[0.06]">
+                <div className="p-4 rounded-lg bg-[#13131c] border border-white/[0.06]">
                   <div className="font-medium text-white text-[13px] mb-2">
                     微服务统一生命周期 (§4.1)
                   </div>
@@ -234,7 +245,7 @@ export const Header: React.FC = () => {
                 </div>
               </div>
 
-              <div className="p-4 rounded-lg bg-[#131417] border border-white/[0.06]">
+              <div className="p-4 rounded-lg bg-[#13131c] border border-white/[0.06]">
                 <h4 className="font-medium text-white text-[13px] mb-2.5">平台关键铁律与 ADR 原则</h4>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-white/55 text-[11px]">
                   <div className="border border-white/[0.06] p-3 rounded-lg bg-white/[0.015]">

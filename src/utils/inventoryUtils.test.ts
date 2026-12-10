@@ -82,6 +82,8 @@ test('buildHomeInboxData populates attention, in-progress, completed groups and 
   assert.ok(inbox.needsAttention.length >= 2, 'Expected pending proposal + queued/DENY attention items');
   assert.ok(inbox.inProgress.length >= 1, 'Expected live workflow progress');
   assert.ok(inbox.completed.length >= 1, 'Expected completed runs');
+  assert.ok(inbox.messages.length >= 3, 'Expected mocked human/agent message notifications');
+  assert.ok(inbox.messages.every(m => m.actorKind && m.actorName && m.message), 'Message items must carry actor + message payload');
   assert.equal(inbox.summary.totalHosts, INITIAL_HOSTS.length);
   assert.equal(inbox.summary.totalApis, apiRows.length);
   assert.ok(inbox.summary.totalRunningSlots >= 1);

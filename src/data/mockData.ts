@@ -1524,36 +1524,83 @@ export const INITIAL_TOOL_HEALTH: ToolHealthMetric[] = [
   }
 ];
 
+/** 平台核心仓：人类主导维护，数字员工只读消费（Sidecar 网格 / 调度器是核心代码） */
+export const PLATFORM_CORE_REPO = 'cae/platform-core';
+/** 业务消费仓：数字员工的写权限范围（微服务 / 函数 / 服务 / 工作流） */
+export const BUSINESS_CODE_REPO = 'cae/business-apps';
+
 export const INITIAL_DIGITAL_EMPLOYEES: import('../types').DigitalEmployee[] = [
+  {
+    id: 'agent-intake',
+    name: 'Intake-Agent',
+    handle: '@intake',
+    roleTitle: '需求分析数字员工',
+    specialty: '澄清需求口径、补全验收标准，把模糊意图拆分为可派发的 issue 并移交开发',
+    avatarCode: 'IA',
+    status: 'active',
+    capabilities: ['需求澄清反问', '验收口径补全', 'issue 拆分建档', '业务上下文检索'],
+    phase: '需求',
+    scopeNote: '无代码写权限；产出需求文档与 issue 后移交开发数字员工。'
+  },
   {
     id: 'agent-shim-builder',
     name: 'Shim-Agent',
     handle: '@shim-builder',
-    roleTitle: '微服务封装数字员工',
-    specialty: '解析工具手册、生成 6-Hook FastAPI 垫片并执行沙箱冒烟校验',
+    roleTitle: '微服务开发数字员工',
+    specialty: '解析工具手册、生成 6-Hook FastAPI 垫片并向业务仓提交 PR',
     avatarCode: 'SA',
     status: 'active',
-    capabilities: ['6-Hook 生成', 'Schema 推断', '正则进度提取', '沙箱冒烟测试']
+    capabilities: ['6-Hook 生成', 'Schema 推断', '正则进度提取', '业务仓 PR 提交'],
+    phase: '开发',
+    scopeNote: '写权限仅限业务仓 cae/business-apps；平台核心仓只读消费。'
   },
   {
     id: 'agent-workflow-arch',
     name: 'Workflow-Agent',
     handle: '@workflow-architect',
-    roleTitle: '工作流编排数字员工',
+    roleTitle: '工作流开发数字员工',
     specialty: '搭建多物理场耦合 DAG、配置 Temporal Continue-as-New 闭环与边界映射',
     avatarCode: 'WA',
     status: 'active',
-    capabilities: ['多场 DAG 合成', '网格插值对齐', 'Temporal 状态编排', 'DSL Round-Trip']
+    capabilities: ['多场 DAG 合成', '网格插值对齐', 'Temporal 状态编排', 'DSL Round-Trip'],
+    phase: '开发',
+    scopeNote: '写权限仅限业务仓 cae/business-apps；平台核心仓只读消费。'
   },
   {
-    id: 'agent-temporal-ops',
-    name: 'Runner-Agent',
-    handle: '@temporal-ops',
-    roleTitle: '算力执行与调度数字员工',
-    specialty: '追踪作业装箱、监控 License Token 释放、执行异构计算巡检与归档',
-    avatarCode: 'RA',
+    id: 'agent-test-runner',
+    name: 'Test-Agent',
+    handle: '@test-runner',
+    roleTitle: '验证数字员工',
+    specialty: '编写自动化测试用例与验证脚本提交业务仓，通过算力 API 发起冒烟/回归/收敛校验',
+    avatarCode: 'TA',
     status: 'idle',
-    capabilities: ['Host Profile 装箱', 'License 账本巡检', 'PEP 审计归因', '产物血缘封印']
+    capabilities: ['测试用例编写', '沙箱冒烟执行', '回归基线比对', '验证报告出具'],
+    phase: '测试',
+    scopeNote: '可向业务仓 cae/business-apps 提交测试用例与验证脚本；算力调度 API 仅消费调用，不持有调度器等平台核心代码写权限。'
+  },
+  {
+    id: 'agent-review-gate',
+    name: 'Review-Agent',
+    handle: '@review-gate',
+    roleTitle: '代码检视数字员工',
+    specialty: '对业务仓 PR 做静态检视与 6-Hook 契约合规检查，出具门禁意见与风险热区标注',
+    avatarCode: 'RA',
+    status: 'active',
+    capabilities: ['Diff 静态检视', '契约合规检查', '门禁意见出具', '风险热区标注'],
+    phase: '检视',
+    scopeNote: '仅可写评审意见；合并与发布永远由人类裁决。'
+  },
+  {
+    id: 'agent-delivery',
+    name: 'Delivery-Agent',
+    handle: '@delivery',
+    roleTitle: '交付数字员工',
+    specialty: '将验证通过的产物登记到注册中心业务区、封印版本并归档血缘谱系',
+    avatarCode: 'DA',
+    status: 'idle',
+    capabilities: ['产物登记上架', '版本封印归档', '血缘谱系生成', '交付清单出具'],
+    phase: '交付',
+    scopeNote: '写权限仅限注册中心业务区；平台服务生命周期由人类主导。'
   }
 ];
 
@@ -1603,7 +1650,7 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
     category: 'simulation_run',
     priority: 'urgent',
     ownerName: 'CAE Lead',
-    delegateAgentId: 'agent-temporal-ops',
+    delegateAgentId: 'agent-test-runner',
     departmentId: 'ev-powertrain',
     departmentLabel: '电驱与三电部',
     moduleId: 'DriveMotor-Model-800V',
@@ -1625,8 +1672,8 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
     ],
     activities: [
       { id: 'act-21', actor: 'CAE Lead', actorType: 'human', action: 'created task', timestampLabel: '4h ago' },
-      { id: 'act-22', actor: 'CAE Lead', actorType: 'human', action: 'delegated to Runner-Agent', timestampLabel: '4h ago' },
-      { id: 'act-23', actor: 'Runner-Agent', actorType: 'agent', action: 'dispatched workflow on ec2-cae-win-01 & linux-hpc-fluent-01', timestampLabel: '4m ago', detail: 'Checkpoint 已每 50 步同步写入 PostgreSQL' }
+      { id: 'act-22', actor: 'CAE Lead', actorType: 'human', action: 'delegated to Test-Agent', timestampLabel: '4h ago' },
+      { id: 'act-23', actor: 'Test-Agent', actorType: 'agent', action: 'dispatched workflow on ec2-cae-win-01 & linux-hpc-fluent-01', timestampLabel: '4m ago', detail: 'Checkpoint 已每 50 步同步写入 PostgreSQL' }
     ],
     relatedTaskCodes: ['CAE-102']
   },
@@ -1705,7 +1752,7 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
     category: 'simulation_run',
     priority: 'high',
     ownerName: 'CAE Lead',
-    delegateAgentId: 'agent-temporal-ops',
+    delegateAgentId: 'agent-test-runner',
     departmentId: 'ev-powertrain',
     departmentLabel: '电驱与三电部',
     moduleId: 'DriveMotor-Model-800V',
@@ -1725,8 +1772,8 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
       { label: '写入 BaaS 元数据与血缘追踪链', done: true }
     ],
     activities: [
-      { id: 'act-51', actor: 'CAE Lead', actorType: 'human', action: 'delegated to Runner-Agent', timestampLabel: '3d ago' },
-      { id: 'act-52', actor: 'Runner-Agent', actorType: 'agent', action: 'completed workflow and archived artifacts', timestampLabel: '2d ago' },
+      { id: 'act-51', actor: 'CAE Lead', actorType: 'human', action: 'delegated to Test-Agent', timestampLabel: '3d ago' },
+      { id: 'act-52', actor: 'Test-Agent', actorType: 'agent', action: 'completed workflow and archived artifacts', timestampLabel: '2d ago' },
       { id: 'act-53', actor: 'CAE Lead', actorType: 'human', action: 'marked as Done', timestampLabel: '2d ago' }
     ],
     relatedTaskCodes: ['CAE-103']
