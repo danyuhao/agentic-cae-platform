@@ -28,8 +28,16 @@ export interface SessionMessage {
   eventKind?: SessionEventKind;
   createdTaskCode?: string;
   createdTaskId?: string;
+  /** 直通介入徽章（IA-Design §4：介入消息带类型 + baseVersion 乐观锁） */
+  intervention?: SessionInterventionBadge;
   timestampLabel: string;
   fullTimestamp: string;
+}
+
+/** 直通介入类型徽章：纠错（correction）/ 改判（override）+ baseVersion */
+export interface SessionInterventionBadge {
+  kind: 'correction' | 'override';
+  baseVersion: string;
 }
 
 export interface AgentSession {
@@ -84,6 +92,42 @@ export function appendUserMessage(text: string): SessionMessage {
     text,
     timestampLabel: 'just now',
     fullTimestamp: formatFullTimestamp(new Date())
+  };
+}
+
+/**
+ * 直通校验表（IA-Design §4：@handle 直通按权力映射校验）。
+ * Review 只读检视、禁直通派活 → 降级为 Intake 转派；其余成员允许直通。
+ */
+export interface InterventionRouteCheck {
+  allowed: boolean;
+  /** 不允许时的降级说明（直通将降级为 Intake 转派） */
+  degradeReason?: string;
+}
+
+export function validateInterventionRoute(agentId: string): InterventionRouteCheck {
+  if (agentId === 'agent-review-gate') {
+    return {
+      allowed: false,
+      degradeReason: 'Review 只查代码质量（只读），直通将降级为 Intake 转派检视请求'
+    };
+  }
+  return { allowed: true };
+}
+
+/**
+ * 构造带介入徽章的用户消息（IA-Design §4：介入消息带类型徽章 + baseVersion 乐观锁）。
+ * 介入类型由内容前缀约定：「纠错：」= correction，「改判：」= override。
+ */
+export function appendInterventionMessage(
+  text: string,
+  baseVersion: string
+): SessionMessage | null {
+  const kind = text.startsWith('纠错：') ? 'correction' : text.startsWith('改判：') ? 'override' : null;
+  if (!kind) return null;
+  return {
+    ...appendUserMessage(text),
+    intervention: { kind, baseVersion }
   };
 }
 

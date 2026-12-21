@@ -9,7 +9,6 @@ import {
   Server,
   ServerCog,
   ShieldAlert,
-  Database,
   PackageCheck,
   Compass,
   Zap,
@@ -92,7 +91,7 @@ export const CommandPalette: React.FC = () => {
     {
       id: 'nav-my-issues',
       category: '页面跳转 (Navigation)',
-      title: '我的任务 My Issues (Task & Digital Employee)',
+      title: 'Issues (Task & Digital Employee)',
       subtitle: '任务分发队列 · 按状态与时间窗口筛选 · 详情内嵌执行进展',
       icon: ListTodo,
       hotkey: '⌘2',
@@ -180,6 +179,19 @@ export const CommandPalette: React.FC = () => {
       }
     },
     {
+      id: 'nav-uxkb',
+      category: '页面跳转 (Navigation)',
+      title: '文档 Documents · 设计知识库 UI/UX',
+      subtitle: '八分类知识体系 · 三流程（自查 / 学习路径 / 设计顺序）· 平台实践案例互链',
+      icon: Compass,
+      action: () => {
+        setDocumentsSubTab('uxkb');
+        setActiveTab('documents');
+        setActiveNavId('documents');
+        setIsCommandPaletteOpen(false);
+      }
+    },
+    {
       id: 'nav-lifecycle',
       category: '页面跳转 (Navigation)',
       title: '代码检视 Reviews (Git Reviews)',
@@ -245,13 +257,15 @@ export const CommandPalette: React.FC = () => {
       }
     },
     {
-      id: 'nav-database',
+      id: 'nav-arch',
       category: '页面跳转 (Navigation)',
-      title: '元数据与磐石 BaaS SQL (Settings)',
-      subtitle: 'BaaS 模型库 · 动态数据源解耦 · 实时 SQL',
-      icon: Database,
+      title: '文档 Documents · 平台架构与 ADR 蓝图',
+      subtitle: 'C4 蓝图 · 用户旅程向导 · 架构决策记录',
+      icon: Compass,
       action: () => {
-        setActiveTab('database');
+        setDocumentsSubTab('arch');
+        setActiveTab('documents');
+        setActiveNavId('documents');
         setIsCommandPaletteOpen(false);
       }
     },

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useApp } from '../../context/AppContext';
+import { INITIAL_AGENT_SKILLS } from '../../data/mockData';
 import { ArchitectureMap } from '../architecture/ArchitectureMap';
 import {
   ArrowRight,
@@ -29,39 +30,8 @@ export const KnowledgeView: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
+  const agentSkills = INITIAL_AGENT_SKILLS;
 
-  const agentSkills = [
-    {
-      id: 'skill-shim-extractor',
-      name: '6-Hook 微服务垫片提取 (6-Hook Shim Extractor)',
-      agentId: 'agent-shim-builder',
-      agentName: 'Shim-Agent',
-      triggerDesc: '读取商业/开源求解器手册，自动抽取 /prepare /run /status /control /collect /describe 契约与正则进度表达式。',
-      tags: ['Tool Manual', 'FastAPI', 'Sandbox'],
-      defaultTaskTitle: '基于 OpenFOAM 手册补充压力场切片输出契约',
-      category: 'service_edit' as const
-    },
-    {
-      id: 'skill-workflow-decouple',
-      name: '多物理场工作流解耦编排 (Multiphysics DAG Decoupling)',
-      agentId: 'agent-workflow-arch',
-      agentName: 'Workflow-Agent',
-      triggerDesc: '将物理场 DAG 与具体工程模组（几何/网格/边界）解耦，生成 Temporal Continue-as-New 闭环收敛流。',
-      tags: ['Temporal DSL', 'RBF 插值', '模组复用'],
-      defaultTaskTitle: '为 DriveMotor-800V 合成降阶快速热评估工作流',
-      category: 'workflow_edit' as const
-    },
-    {
-      id: 'skill-binpack-audit',
-      name: '算例收敛与回归验证巡检 (Convergence & Regression Audit)',
-      agentId: 'agent-test-runner',
-      agentName: 'Test-Agent',
-      triggerDesc: '通过算力 API 拉取作业日志与残差序列，比对回归基线并出具验证报告；调度策略本身由平台团队人类维护。',
-      tags: ['收敛基线', '回归比对', 'Lineage'],
-      defaultTaskTitle: '核查电池包温升算例的收敛基线并执行回归验证',
-      category: 'simulation_run' as const
-    }
-  ];
 
   const dispatchFromKnowledge = (
     title: string,

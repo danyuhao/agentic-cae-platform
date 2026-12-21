@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  appendInterventionMessage,
   appendUserMessage,
   branchSession,
   buildAgentReplyText,
@@ -12,7 +13,8 @@ import {
   formatWorkedLabel,
   insertMentionHandle,
   parseAgentMention,
-  resolveAgentRoute
+  resolveAgentRoute,
+  validateInterventionRoute
 } from './agentSessionUtils';
 import { INITIAL_DIGITAL_EMPLOYEES } from '../data/mockData';
 
@@ -161,4 +163,28 @@ test('buildAgentReplyText embeds workspace context', () => {
   });
   assert.equal(reply.includes('CAE-105'), true);
   assert.equal(reply.includes('exp_motor_v2'), true);
+});
+
+test('validateInterventionRoute：Review 禁直通降级，其余允许', () => {
+  const review = validateInterventionRoute('agent-review-gate');
+  assert.equal(review.allowed, false);
+  assert.equal(
+    review.degradeReason,
+    'Review 只查代码质量（只读），直通将降级为 Intake 转派检视请求'
+  );
+  assert.equal(validateInterventionRoute('agent-shim-builder').allowed, true);
+  assert.equal(validateInterventionRoute('agent-test-runner').allowed, true);
+  assert.equal(validateInterventionRoute('agent-intake').allowed, true);
+});
+
+test('appendInterventionMessage：前缀约定挂介入徽章 + baseVersion', () => {
+  const correction = appendInterventionMessage('纠错：v2 边界条件未覆盖 320A 峰值电流', 'v2');
+  assert.equal(correction?.intervention?.kind, 'correction');
+  assert.equal(correction?.intervention?.baseVersion, 'v2');
+  assert.equal(correction?.role, 'user');
+
+  const override = appendInterventionMessage('改判：指定垫片路由合并', 'v1');
+  assert.equal(override?.intervention?.kind, 'override');
+
+  assert.equal(appendInterventionMessage('普通消息没有徽章', 'v1'), null);
 });

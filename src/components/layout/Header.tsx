@@ -6,130 +6,30 @@ import {
   RotateCcw,
   BookOpen,
   X,
-  Sparkles,
-  ChevronRight
+  Sparkles
 } from 'lucide-react';
 
 export const Header: React.FC = () => {
   const {
     activeTab,
-    selectedWorkflow,
-    workspaceModules,
-    currentWorkspace,
-    selectedModule,
-    setSelectedModuleId,
     isSimulating,
     startSimulation,
     pauseSimulation,
     resetSimulation,
     simulationStep,
-    openAiAssistant,
-    setActiveTab,
-    capacitySubTab,
-    documentsSubTab
+    openAiAssistant
   } = useApp();
 
   const [showArchDocModal, setShowArchDocModal] = useState(false);
-
-  const getTabBreadcrumb = () => {
-    switch (activeTab) {
-      case 'inbox':
-      case 'home':
-        return { section: 'Work Queue', item: '收件箱 Inbox' };
-      case 'my-issues':
-        return { section: 'Work Queue', item: '我的任务 My Issues' };
-      case 'service-lifecycle':
-      case 'agent-gate':
-        return { section: 'Work Queue', item: '代码检视 Reviews' };
-      case 'registry':
-        return { section: '文档 Documents', item: 'APIs 静态接口文档' };
-      case 'knowledge':
-        return { section: '文档 Documents', item: '开发知识库' };
-      case 'documents':
-        return {
-          section: '文档 Documents',
-          item:
-            documentsSubTab === 'apis'
-              ? 'APIs 静态接口文档'
-              : documentsSubTab === 'manuals'
-                ? '工具手册与开发知识'
-                : '模组规范与技能'
-        };
-      case 'agent-hub':
-        return { section: 'Work Queue', item: '数字员工 Agent' };
-      case 'capacity':
-        return {
-          section: '视图 Views',
-          item: capacitySubTab === 'tasks' ? '任务视图' : '宿主机调度'
-        };
-      case 'mesh-security':
-        return { section: '视图 Views', item: '审计视图' };
-      case 'provision':
-        return { section: '视图 Views', item: '工具供应(接入)' };
-      case 'ws-overview':
-        return { section: '工作空间 Workspace', item: '概览 Overview' };
-      case 'workflows':
-        return { section: '工作空间 Workspace', item: selectedWorkflow.name.split(' (')[0] };
-      case 'module-view':
-        return { section: '工作空间 Workspace', item: selectedModule.id };
-      case 'ws-functions':
-        return { section: '工作空间 Workspace', item: '函数' };
-      case 'architecture':
-        return { section: '视图 Views', item: '平台架构与 ADR 蓝图' };
-      case 'database':
-        return { section: '视图 Views', item: '元数据与磐石 BaaS SQL' };
-      default:
-        return { section: '平台工作台', item: activeTab };
-    }
-  };
-
-  const breadcrumb = getTabBreadcrumb();
 
   const isSimulationWorkspace = activeTab === 'workflows' || activeTab === 'module-view';
 
   return (
     <>
       <header className="h-11 border-b border-white/[0.06] px-5 flex items-center justify-between shrink-0 select-none">
-        {/* Left: Linear-style quiet breadcrumb (+ module selector ONLY in simulation workspace) */}
-        <div className="flex items-center gap-2 min-w-0 pr-3">
-          <div className="flex items-center gap-1.5 text-[13px] text-white/45 truncate">
-            <button
-              onClick={() => setActiveTab('inbox')}
-              className="text-white/80 font-medium hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-            >
-              {currentWorkspace.name}
-            </button>
-            <ChevronRight className="w-3.5 h-3.5 text-white/20 shrink-0" />
-            <span className="hidden md:inline text-white/45 whitespace-nowrap">
-              {breadcrumb.section}
-            </span>
-            <ChevronRight className="w-3.5 h-3.5 text-white/20 shrink-0 hidden md:inline" />
-            <span className="text-[#e5e5ee] font-medium truncate">
-              {breadcrumb.item}
-            </span>
-          </div>
+        {/* Left: 面包屑已删（12-11 拍板——Linear 实测形态，主区顶部放选中邮件标题） */}
+        <div className="flex-1 min-w-0" />
 
-          {isSimulationWorkspace && (
-            <div className="hidden xl:flex items-center gap-1 pl-2.5 ml-1 border-l border-white/[0.07]">
-              <select
-                aria-label="选择当前工程模组"
-                value={selectedModule.id}
-                onChange={e => setSelectedModuleId(e.target.value)}
-                className="bg-transparent hover:bg-white/[0.035] rounded px-1.5 py-0.5 text-xs text-white/60 hover:text-white/90 focus:outline-none cursor-pointer transition-colors"
-              >
-                {workspaceModules.map(mod => (
-                  <option key={mod.id} value={mod.id} className="bg-[#191a23] text-white">
-                    {mod.id.includes('DriveMotor')
-                      ? 'DriveMotor-800V'
-                      : mod.id.includes('AeroFoil')
-                      ? 'AeroFoil-FSI'
-                      : 'BatteryPack-800V'}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
 
         {/* Right: Contextual ghost utilities + Simulation CTA only when inside simulation workspace */}
         <div className="flex items-center gap-1.5 shrink-0">

@@ -3,24 +3,34 @@ import { DigitalTask, TaskStatus, WorkflowContract } from '../types';
 export type TaskStatusTab = 'all' | TaskStatus;
 export type TaskTimeSort = 'updated_desc' | 'created_desc' | 'last_24h' | 'last_7d';
 export type TaskDelegateFilter = 'all' | 'delegated' | 'unassigned';
+/** 门禁队列过滤（12-16 拍板：G1/G2 队列并入 Issues——state7 过滤，g1=待签/g2=待批） */
+export type TaskGateFilter = 'all' | 'g1' | 'g2';
 
 export function filterAndSortTasks({
   tasks,
   statusTab,
   timeSort,
   delegateFilter,
-  searchQuery
+  searchQuery,
+  gateFilter = 'all'
 }: {
   tasks: DigitalTask[];
   statusTab: TaskStatusTab;
   timeSort: TaskTimeSort;
   delegateFilter: TaskDelegateFilter;
   searchQuery: string;
+  gateFilter?: TaskGateFilter;
 }): DigitalTask[] {
   const q = searchQuery.trim().toLowerCase();
 
   const filtered = tasks.filter(task => {
     if (statusTab !== 'all' && task.status !== statusTab) {
+      return false;
+    }
+    if (gateFilter === 'g1' && task.state7 !== 'pending-sign') {
+      return false;
+    }
+    if (gateFilter === 'g2' && task.state7 !== 'pending-approval') {
       return false;
     }
     if (delegateFilter === 'delegated' && !task.delegateAgentId) {

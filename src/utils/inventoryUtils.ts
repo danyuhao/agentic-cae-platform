@@ -5,8 +5,13 @@ import {
   WorkflowRunRecord,
   ToolHealthMetric,
   AuditRecord,
-  AgentProposal
+  AgentProposal,
+  CheckItem,
+  DigitalTask,
+  InterventionRecord,
+  LeadItem
 } from '../types';
+import { state7Label } from './requirementUtils';
 
 export type SlotState = 'running' | 'idle' | 'cold' | 'queued';
 
@@ -489,6 +494,62 @@ export function buildHostPivotRows({
   });
 }
 
+/** 静态同事消息（Linear inbox 实测形态：actor + 动作 + 消息摘要 + 相对时间）。
+ *  抽出为模块级常量，供 buildHomeInboxData 与侧栏邮件列表共用。 */
+export const INBOX_STATIC_MESSAGES: HomeInboxItem[] = [
+  {
+    id: 'msg-01',
+    group: 'message',
+    code: 'MSG-01',
+    title: '余浩 回复了 CAE-104',
+    subtitle: '边界条件建议先用固定支承跑一版，载荷谱数据我下午同步到对象存储，跑完把云图链接发我。',
+    roleTag: 'engineer',
+    statusLabel: '新消息',
+    tone: 'neutral',
+    metaRight: '3min',
+    targetTab: 'my-issues',
+    actionLabel: '查看关联任务',
+    actorKind: 'human',
+    actorName: '余浩',
+    message: '边界条件建议先用固定支承跑一版，载荷谱数据我下午同步到对象存储，跑完把云图链接发我。',
+    timeAgo: '3min'
+  },
+  {
+    id: 'msg-02',
+    group: 'message',
+    code: 'MSG-02',
+    title: '余浩 委托给数字员工 mesh-01',
+    subtitle: '收到：本周内完成曲面后视镜网格收敛性验证，先出 3 组网格密度的对比表，完成后直接提 PR。',
+    roleTag: 'engineer',
+    statusLabel: '新消息',
+    tone: 'neutral',
+    metaRight: '1h',
+    targetTab: 'my-issues',
+    actionLabel: '查看关联任务',
+    actorKind: 'human',
+    actorName: '余浩',
+    message: '收到：本周内完成曲面后视镜网格收敛性验证，先出 3 组网格密度的对比表，完成后直接提 PR。',
+    timeAgo: '1h'
+  },
+  {
+    id: 'msg-03',
+    group: 'message',
+    code: 'MSG-03',
+    title: '数字员工 mesh-01 汇报完成',
+    subtitle: '网格收敛性验证已完成：3 组密度误差分别 5.1% / 2.3% / 1.8%，PR #14 已提待检视。',
+    roleTag: 'engineer',
+    statusLabel: '新消息',
+    tone: 'neutral',
+    metaRight: '8d',
+    targetTab: 'my-issues',
+    actionLabel: '查看关联任务',
+    actorKind: 'agent',
+    actorName: 'mesh-01',
+    message: '网格收敛性验证已完成：3 组密度误差分别 5.1% / 2.3% / 1.8%，PR #14 已提待检视。',
+    timeAgo: '8d'
+  }
+];
+
 export function buildHomeInboxData({
   proposals,
   auditLogs,
@@ -646,59 +707,7 @@ export function buildHomeInboxData({
   const totalQueued = apiRows.reduce((acc, r) => acc + r.queuedCount, 0);
 
   // 6. Human/agent messages —— 通知 = actor + 动作 + 消息摘要 + 相对时间（Linear inbox 实测形态）
-  const messages: HomeInboxItem[] = [
-    {
-      id: 'msg-01',
-      group: 'message',
-      code: 'MSG-01',
-      title: '余浩 回复了 CAE-104',
-      subtitle: '边界条件建议先用固定支承跑一版，载荷谱数据我下午同步到对象存储，跑完把云图链接发我。',
-      roleTag: 'engineer',
-      statusLabel: '新消息',
-      tone: 'neutral',
-      metaRight: '3min',
-      targetTab: 'my-issues',
-      actionLabel: '查看关联任务',
-      actorKind: 'human',
-      actorName: '余浩',
-      message: '边界条件建议先用固定支承跑一版，载荷谱数据我下午同步到对象存储，跑完把云图链接发我。',
-      timeAgo: '3min'
-    },
-    {
-      id: 'msg-02',
-      group: 'message',
-      code: 'MSG-02',
-      title: '余浩 委托给数字员工 mesh-01',
-      subtitle: '收到：本周内完成曲面后视镜网格收敛性验证，先出 3 组网格密度的对比表，完成后直接提 PR。',
-      roleTag: 'engineer',
-      statusLabel: '新消息',
-      tone: 'neutral',
-      metaRight: '1h',
-      targetTab: 'my-issues',
-      actionLabel: '查看关联任务',
-      actorKind: 'human',
-      actorName: '余浩',
-      message: '收到：本周内完成曲面后视镜网格收敛性验证，先出 3 组网格密度的对比表，完成后直接提 PR。',
-      timeAgo: '1h'
-    },
-    {
-      id: 'msg-03',
-      group: 'message',
-      code: 'MSG-03',
-      title: '数字员工 mesh-01 汇报完成',
-      subtitle: '网格收敛性验证已完成：3 组密度误差分别 5.1% / 2.3% / 1.8%，PR #14 已提待检视。',
-      roleTag: 'engineer',
-      statusLabel: '新消息',
-      tone: 'neutral',
-      metaRight: '8d',
-      targetTab: 'my-issues',
-      actionLabel: '查看关联任务',
-      actorKind: 'agent',
-      actorName: 'mesh-01',
-      message: '网格收敛性验证已完成：3 组密度误差分别 5.1% / 2.3% / 1.8%，PR #14 已提待检视。',
-      timeAgo: '8d'
-    }
-  ];
+  const messages: HomeInboxItem[] = INBOX_STATIC_MESSAGES;
 
   return {
     needsAttention,
@@ -758,3 +767,448 @@ export function buildGlobalApiSummary(
   };
 }
 
+// ===== Inbox 五分类（IA-Design §5：越界告警置顶 / 决策点 / 需求线索 / Agent 报告 / 同事消息）=====
+export type InboxCategory = 'boundary' | 'decision' | 'lead' | 'report' | 'message';
+
+export interface InboxCategoryItem {
+  id: string;
+  category: InboxCategory;
+  title: string;
+  subtitle: string;
+  metaRight: string;
+  /** 指针跳转目标（IA-Design §5：Inbox 只装指针） */
+  targetTab: string;
+  targetTaskId?: string;
+  actionLabel: string;
+  tone: HomeInboxItem['tone'];
+}
+
+/** 决策点四件事（G1 待签 / G2 待批 / 解除阻塞）从七态推导 */
+export function decisionLabelForTask(task: DigitalTask): string | null {
+  if (task.state7 === 'pending-sign') return 'G1 需求签字';
+  if (task.state7 === 'pending-approval') return 'G2 发布放行';
+  if (task.state7 === 'blocked') return '解除阻塞（核心任务）';
+  return null;
+}
+
+export function buildInboxCategories({
+  digitalTasks,
+  leadItems,
+  interventionRecords,
+  checkItems
+}: {
+  digitalTasks: DigitalTask[];
+  leadItems: LeadItem[];
+  interventionRecords: InterventionRecord[];
+  checkItems: CheckItem[];
+}): InboxCategoryItem[] {
+  const items: InboxCategoryItem[] = [];
+
+  // 1. 越界告警（置顶）：触线检查项（拦截动作含升级至人）的待命告警
+  checkItems
+    .filter(c => c.enabled && c.action.includes('升级至人'))
+    .forEach(c => {
+      items.push({
+        id: `boundary-${c.id}`,
+        category: 'boundary',
+        title: `${c.id} 触线告警待命`,
+        subtitle: c.trigger,
+        metaRight: '置顶',
+        targetTab: 'service-lifecycle',
+        actionLabel: '查看门禁看板',
+        tone: 'rose'
+      });
+    });
+
+  // 2. 决策点：四件只有人能做的事
+  digitalTasks.forEach(t => {
+    const label = decisionLabelForTask(t);
+    if (!label) return;
+    items.push({
+      id: `decision-${t.id}`,
+      category: 'decision',
+      title: `${label}：${t.title}`,
+      subtitle: `${t.code} · ${state7Label(t.state7)} · 返工 ${t.reworkCount} 轮`,
+      metaRight: t.updatedLabel,
+      targetTab: 'my-issues',
+      targetTaskId: t.id,
+      actionLabel: '前往处理',
+      tone: 'amber'
+    });
+  });
+
+  // 3. 需求线索（候选材料，未转化）
+  leadItems
+    .filter(l => l.status === 'pending')
+    .forEach(l => {
+      items.push({
+        id: `lead-${l.id}`,
+        category: 'lead',
+        title: l.summary,
+        subtitle: `${l.sourceChannel} · Intake 草案待转化`,
+        metaRight: l.createdLabel,
+        targetTab: 'home',
+        actionLabel: '转化为需求',
+        tone: 'indigo'
+      });
+    });
+
+  // 4. Agent 报告：直通门禁失败 / 排查材料整理好了
+  interventionRecords
+    .filter(iv => iv.gateResult === 'failed')
+    .forEach(iv => {
+      const task = digitalTasks.find(t => t.id === iv.taskId);
+      items.push({
+        id: `report-${iv.id}`,
+        category: 'report',
+        title: `直通导致的门禁失败（${iv.id}）`,
+        subtitle: `${task?.code ?? iv.taskId} · baseVersion=${iv.baseVersion} · 已计入度量`,
+        metaRight: iv.createdLabel,
+        targetTab: 'my-issues',
+        targetTaskId: iv.taskId,
+        actionLabel: '查看介入记录',
+        tone: 'rose'
+      });
+    });
+
+  return items;
+}
+
+/** 五分类固定顺序（越界告警置顶）与白话名 */
+export const INBOX_CATEGORY_META: Array<{ key: InboxCategory; label: string }> = [
+  { key: 'boundary', label: '越界告警' },
+  { key: 'decision', label: '决策点' },
+  { key: 'lead', label: '需求线索' },
+  { key: 'report', label: 'Agent 报告' },
+  { key: 'message', label: '同事消息' }
+];
+
+/**
+ * 相对时间标签 → 分钟数（用于 inbox 扁平列表按时间排序，12-11 拍板）。
+ * 支持 'just now' / '3min' / '18m ago' / '1h' / '2h ago' / '1d ago' / '8d' / 'HH:MM'。
+ * 无法解析的标签返回 Infinity（排最后）。
+ */
+export function parseTimeLabelMinutes(label: string): number {
+  const s = label.trim().toLowerCase();
+  if (s === 'just now') return 0;
+  const m = s.match(/^(\d+)\s*(?:m|min)(?:\s*ago)?$/);
+  if (m) return Number(m[1]);
+  const h = s.match(/^(\d+)\s*h(?:\s*ago)?$/);
+  if (h) return Number(h[1]) * 60;
+  const d = s.match(/^(\d+)\s*d(?:\s*ago)?$/);
+  if (d) return Number(d[1]) * 1440;
+  const clock = s.match(/^(\d{1,2}):(\d{2})$/);
+  if (clock) return Number(clock[1]) * 60 + Number(clock[2]);
+  return Infinity;
+}
+
+// ===== Inbox 邮件列表（12-11 拍板：侧栏 panel 不分类，直接扁平邮件列表，
+//       对齐 Linear 实测——panel = 列表、主区 = 详情）=====
+export interface InboxMailItem {
+  id: string;
+  /** 邮件标题（actor + 动作形态，如「CAE-104 等待 G2 发布放行」） */
+  title: string;
+  /** 摘要一行 */
+  subtitle: string;
+  timeLabel: string;
+  tone: 'rose' | 'amber' | 'indigo' | 'neutral';
+  targetTab: string;
+  targetTaskId?: string;
+  /** 头像语义（人 / agent / 系统告警） */
+  actorKind: 'human' | 'agent' | 'system';
+  actorName: string;
+}
+
+/** 扁平邮件列表：不分类，按「待处理优先 → 同事消息 → 线索与报告」混排 */
+export function buildInboxMailList({
+  digitalTasks,
+  leadItems,
+  interventionRecords
+}: {
+  digitalTasks: DigitalTask[];
+  leadItems: LeadItem[];
+  interventionRecords: InterventionRecord[];
+}): InboxMailItem[] {
+  const items: InboxMailItem[] = [];
+
+  // 1. 待处理通知：决策点（G1/G2/解除阻塞）
+  digitalTasks.forEach(t => {
+    const label = decisionLabelForTask(t);
+    if (!label) return;
+    items.push({
+      id: `mail-decision-${t.id}`,
+      title: `${t.code} ${label}`,
+      subtitle: t.title,
+      timeLabel: t.updatedLabel,
+      tone: 'amber',
+      targetTab: 'my-issues',
+      targetTaskId: t.id,
+      actorKind: 'system',
+      actorName: 'Gate'
+    });
+  });
+
+  // 2. 同事消息（静态 mock，与 HomeWorkstation 同源）
+  INBOX_STATIC_MESSAGES.forEach(m => {
+    items.push({
+      id: `mail-${m.id}`,
+      title: m.title,
+      subtitle: m.subtitle,
+      timeLabel: m.timeAgo ?? m.metaRight,
+      tone: 'neutral',
+      targetTab: m.targetTab,
+      actorKind: m.actorKind === 'agent' ? 'agent' : 'human',
+      actorName: m.actorName ?? '?'
+    });
+  });
+
+  // 3. Agent 报告：直通门禁失败（计入度量的越界上报）
+  interventionRecords
+    .filter(iv => iv.gateResult === 'failed')
+    .forEach(iv => {
+      const task = digitalTasks.find(t => t.id === iv.taskId);
+      items.push({
+        id: `mail-report-${iv.id}`,
+        title: `直通门禁失败（${iv.id}）`,
+        subtitle: `${task?.code ?? iv.taskId} · baseVersion=${iv.baseVersion} · 已计入度量`,
+        timeLabel: iv.createdLabel,
+        tone: 'rose',
+        targetTab: 'my-issues',
+        targetTaskId: iv.taskId,
+        actorKind: 'agent',
+        actorName: iv.targetAgent
+      });
+    });
+
+  // 4. 需求线索（Intake 挖掘，未转化）
+  leadItems
+    .filter(l => l.status === 'pending')
+    .forEach(l => {
+      items.push({
+        id: `mail-lead-${l.id}`,
+        title: `需求线索：${l.summary}`,
+        subtitle: `${l.sourceChannel} · Intake 草案待转化`,
+        timeLabel: l.createdLabel,
+        tone: 'indigo',
+        targetTab: 'home',
+        actorKind: 'agent',
+        actorName: 'Intake'
+      });
+    });
+
+  return items;
+}
+
+
+// ===== 统一扁平通知列表（12-11 拍板：侧栏 panel = 唯一 master 列表，
+//       主区 = 详情，两份列表冗余合并；类型用 label 徽章 + icon 区分，
+//       默认按时间排序）=====
+export type InboxIconKind = 'gate' | 'alert' | 'pr' | 'check' | 'clock' | 'bot' | 'human' | 'lead';
+
+export interface InboxFlatEntry {
+  id: string;
+  title: string;
+  subtitle: string;
+  timeLabel: string;
+  /** 相对时间分钟数（排序用，Infinity = 无时间语义排最后） */
+  minutes: number;
+  /** 类型 label 徽章文字与配色（不分类，徽章区分） */
+  label: string;
+  labelCls: string;
+  iconKind: InboxIconKind;
+  actorName?: string;
+  /** 详情选中映射（master-detail）：有值则可选中渲染详情 */
+  entryKind?: 'pr' | 'task' | 'item';
+  entryId?: string;
+  /** filter tabs 归组 */
+  group: 'attention' | 'messages' | 'updates';
+  /** 需求线索的行内转化按钮 id */
+  leadId?: string;
+}
+
+export function buildInboxFlatList({
+  digitalTasks,
+  leadItems,
+  interventionRecords,
+  gitPrs,
+  proposals,
+  auditLogs,
+  workflowRuns,
+  workflows,
+  hosts,
+  apiRows
+}: {
+  digitalTasks: DigitalTask[];
+  leadItems: LeadItem[];
+  interventionRecords: InterventionRecord[];
+  gitPrs: Array<{
+    id: string;
+    title: string;
+    authorAgent: string;
+    repo: string;
+    branch: string;
+    diffStats: { additions: number; deletions: number };
+    updatedLabel: string;
+    status: string;
+  }>;
+  proposals: AgentProposal[];
+  auditLogs: AuditRecord[];
+  workflowRuns: WorkflowRunRecord[];
+  workflows: WorkflowContract[];
+  hosts: HostProfile[];
+  apiRows: ApiPivotRow[];
+}): InboxFlatEntry[] {
+  const list: InboxFlatEntry[] = [];
+  const inbox = buildHomeInboxData({ proposals, auditLogs, workflowRuns, workflows, hosts, apiRows });
+  const messages = inbox.messages ?? [];
+
+  // 1. 决策点（G1/G2/解除阻塞）→ task 详情
+  digitalTasks.forEach(t => {
+    const label = decisionLabelForTask(t);
+    if (!label) return;
+    list.push({
+      id: `flat-decision-${t.id}`,
+      title: `${label}：${t.title}`,
+      subtitle: `${t.code} · ${state7Label(t.state7)} · 返工 ${t.reworkCount} 轮`,
+      timeLabel: t.updatedLabel,
+      minutes: parseTimeLabelMinutes(t.updatedLabel),
+      label: '决策',
+      labelCls: 'bg-[#f2c94c]/20 text-[#f2c94c]',
+      iconKind: 'gate',
+      entryKind: 'task',
+      entryId: t.id,
+      group: 'attention'
+    });
+  });
+
+  // 2. 待检视 PR
+  gitPrs
+    .filter(p => p.status === 'pending_review')
+    .forEach(pr => {
+      list.push({
+        id: `flat-pr-${pr.id}`,
+        title: pr.title,
+        subtitle: `${pr.authorAgent} · ${pr.repo}@${pr.branch} (+${pr.diffStats.additions} -${pr.diffStats.deletions})`,
+        timeLabel: pr.updatedLabel,
+        minutes: parseTimeLabelMinutes(pr.updatedLabel),
+        label: 'PR',
+        labelCls: 'bg-[#5e6ad2]/20 text-[#8b95e8]',
+        iconKind: 'pr',
+        entryKind: 'pr',
+        entryId: pr.id,
+        group: 'attention'
+      });
+    });
+
+  // 3. 待验收任务 → task 详情
+  digitalTasks
+    .filter(t => t.status === 'in_review')
+    .forEach(task => {
+      list.push({
+        id: `flat-review-${task.id}`,
+        title: task.title,
+        subtitle: `${task.code} · ${task.executionSummary}`,
+        timeLabel: task.updatedLabel,
+        minutes: parseTimeLabelMinutes(task.updatedLabel),
+        label: '验收',
+        labelCls: 'bg-[#4cb782]/20 text-[#4cb782]',
+        iconKind: 'check',
+        entryKind: 'task',
+        entryId: task.id,
+        group: 'attention'
+      });
+    });
+
+  // 4. 平台 triage（提案审批 / 排队 / 拦截告警）
+  inbox.needsAttention.forEach(item => {
+    list.push({
+      id: `flat-${item.id}`,
+      title: item.title,
+      subtitle: `${item.code} · ${item.subtitle}`,
+      timeLabel: item.metaRight,
+      minutes: parseTimeLabelMinutes(item.metaRight),
+      label: '平台',
+      labelCls: 'bg-[#f2994a]/20 text-[#f2994a]',
+      iconKind: item.tone === 'rose' ? 'alert' : 'clock',
+      entryKind: 'item',
+      entryId: item.id,
+      group: 'attention'
+    });
+  });
+
+  // 5. 同事消息
+  messages.forEach(m => {
+    list.push({
+      id: `flat-${m.id}`,
+      title: m.title,
+      subtitle: m.subtitle,
+      timeLabel: m.timeAgo ?? m.metaRight,
+      minutes: parseTimeLabelMinutes(m.timeAgo ?? m.metaRight),
+      label: '消息',
+      labelCls: 'bg-white/[0.06] text-[#9a9aa2]',
+      iconKind: m.actorKind === 'agent' ? 'bot' : 'human',
+      actorName: m.actorName,
+      entryKind: 'item',
+      entryId: m.id,
+      group: 'messages'
+    });
+  });
+
+  // 6. 近期动态（编排进度 / 血缘归档）
+  [...inbox.inProgress, ...inbox.completed].forEach(item => {
+    list.push({
+      id: `flat-${item.id}`,
+      title: item.title,
+      subtitle: `${item.code} · ${item.subtitle}`,
+      timeLabel: item.metaRight,
+      minutes: parseTimeLabelMinutes(item.metaRight),
+      label: '动态',
+      labelCls: 'bg-white/[0.06] text-[#9a9aa2]',
+      iconKind: item.group === 'completed' ? 'check' : 'clock',
+      entryKind: 'item',
+      entryId: item.id,
+      group: 'updates'
+    });
+  });
+
+  // 7. Agent 报告：直通门禁失败 → task 详情
+  interventionRecords
+    .filter(iv => iv.gateResult === 'failed')
+    .forEach(iv => {
+      const task = digitalTasks.find(t => t.id === iv.taskId);
+      list.push({
+        id: `flat-report-${iv.id}`,
+        title: `直通导致的门禁失败（${iv.id}）`,
+        subtitle: `${task?.code ?? iv.taskId} · baseVersion=${iv.baseVersion} · 已计入度量`,
+        timeLabel: iv.createdLabel,
+        minutes: parseTimeLabelMinutes(iv.createdLabel),
+        label: '报告',
+        labelCls: 'bg-[#e5484d]/20 text-[#e5484d]',
+        iconKind: 'bot',
+        entryKind: 'task',
+        entryId: iv.taskId,
+        group: 'attention'
+      });
+    });
+
+  // 8. 需求线索（Intake 挖掘，行内转化按钮）
+  leadItems
+    .filter(l => l.status === 'pending')
+    .forEach(l => {
+      list.push({
+        id: `flat-lead-${l.id}`,
+        title: l.summary,
+        subtitle: `${l.sourceChannel} · Intake 草案待转化`,
+        timeLabel: l.createdLabel,
+        minutes: parseTimeLabelMinutes(l.createdLabel),
+        label: '线索',
+        labelCls: 'bg-[#8b95e8]/20 text-[#8b95e8]',
+        iconKind: 'lead',
+        group: 'updates',
+        leadId: l.id
+      });
+    });
+
+  // 默认按时间排序（新的在前；无时间语义的排最后）
+  return list.sort((a, b) => a.minutes - b.minutes);
+}

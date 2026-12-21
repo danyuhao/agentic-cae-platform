@@ -765,3 +765,37 @@ Host Profile 的「隔离形态」字段声明微服务（shim）进程与宿主
 | `vm`        | 硬件虚拟化：独占虚拟机，内核独立；microVM（Firecracker / Kata）为同档更轻实现  | 内核级隔离，独立 Guest OS             | 边界只剩 hypervisor 本身                 |
 
 选型依据是计算软件的可容器化程度与租户隔离要求：默认可容器化的计算软件用 `container`；无法容器化的商业软件（GUI、license 绑定机器标识）按资源效率选 `process`（同机多软件）或按隔离强度选 `vm`（独占主机）；不可信代码与强多租户场景固定 `vm`。
+
+## 附录 D. 数字团队模型落地映射
+
+> 总纲见 `docs/Digital-Workforce-Model.md`（名册 5 职 / 门禁 / 直通 / 配额）。本附录是信息架构层的施工清单，随实现演进。
+
+### D.1 名册 ↔ 实现
+
+总纲名册 5 职：`Intake`（默认入口；从外部渠道挖掘需求；连续失败时产出排查材料）、`Dev`（开发）、`Test`（测试）、`Review`（代码质量检查，只输出扫描结果，不替人做通过与否的判断）、`Delivery`（CICD）。现有 mock 6 人名册收敛为 5 职：shim/workflow 两实例合并入 Dev 职（领域分工属实例池化细节，落地时保留两 handle 或合一均可）。
+
+### D.2 视图映射
+
+| 视图                     | 模型角色                                          |
+| ---------------------- | --------------------------------------------- |
+| 数字员工 Hub（Workbench）    | 对话与执行现场；Intake 默认承接；@mention 直通按权力映射校验     |
+| My Issues              | 需求线（真实代码仓 issue，`cae/business-apps#N`），七态状态机；评论流与仓侧双向同步（仓未提供服务则先 mock） |
+| Inbox · 决策点            | 四件只有人能做的事：G1 待签 / G2 待批 / 终止 / 解除阻塞（核心任务）  |
+| Review Gate → **门禁看板** | G1/G2 队列（◇）+ 检查项执行记录（▸）+ 检查项册 tab + 连续失败的排查材料 |
+| ServiceLifecycle（代码检视） | G2 批准现场：发布包 · 版本 · 回滚方案                       |
+| Documents              | 规格/手册/API 文档                                  |
+| Ops                    | 容量/配额监控（80% 预警）、度量三项面板                        |
+
+### D.3 数据实体
+
+```
+DigitalTask    + github{repo,number,url,state}（追溯链） · 七态 · 配额 · 轮次计数 · 分级（轻量/核心）
+AgentSession   + issueRef · 配额用量（workedSeconds/token） · 冻结态
+CheckItem      id · 触发条件 · 判定方式 · 违反时的动作 · 来源
+三类记录       需求单（澄清/变更，挂已有需求线）/ 缺陷单 / 介入记录（含 baseVersion）；候选材料不是记录，是 Inbox 需求线索条目（转化才生成 Issue）
+消息类型       介入消息带类型徽章（纠错/改判），agent 响应消息引用该记录
+```
+
+## 附录 E. 视图整改：Inbox / Chat / Issue（IA 施工方案）
+
+> 已迁移至独立文档 `docs/IA-Design.md`（信息架构设计：三层定位 / 数据模型 / 直通校验 / Inbox 五分类 / 单据生成路径 / 施工顺序 / 待拍板点），本节仅保留指针，不再维护内容。

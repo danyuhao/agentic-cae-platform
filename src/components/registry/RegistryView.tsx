@@ -30,6 +30,7 @@ export const RegistryView: React.FC = () => {
     tools,
     services,
     workflows,
+    checkItems,
     addAuditLog,
     setActiveTab,
     apisSubTab,
@@ -111,7 +112,8 @@ export const RegistryView: React.FC = () => {
             { id: 'pivot', label: '全局视图 Overview' },
             { id: 'workflows', label: '工作流 APIs' },
             { id: 'tools', label: '微服务 APIs' },
-            { id: 'functions', label: '函数 APIs (设计中)' }
+            { id: 'functions', label: '函数 APIs (设计中)' },
+            { id: 'checkitems', label: '检查项册' }
           ].map(tab => {
             const isSelected = apisSubTab === tab.id;
             return (
@@ -236,6 +238,45 @@ export const RegistryView: React.FC = () => {
             </button>
           </div>
         </div>
+      ) : apisSubTab === 'checkitems' ? (
+      /* 检查项册（12-16 拍板：自 Review Gate 拆解迁入 Documents/apis——检查标准属注册中心语义） */
+      <div className="flex-1 min-h-0 overflow-y-auto px-8 lg:px-14 py-8">
+        <div className="max-w-[960px] mx-auto space-y-3">
+          <div className="flex items-baseline gap-2">
+            <h2 className="text-[14px] font-medium text-[#e5e5ee]">检查项册</h2>
+            <span className="text-[11px] text-[#5e636e]">
+              与业务代码同等维护；新增检查项必须标注规则来源（事故转化 / 人工沉淀 / 排查材料起草）
+            </span>
+          </div>
+          <div className="rounded-[8px] border border-white/[0.07] overflow-hidden">
+            <div className="grid grid-cols-[80px_1.2fr_1.6fr_1.2fr_1fr_56px] px-4 py-2 bg-white/[0.03] text-[11px] text-[#5e636e] font-medium">
+              <span>ID</span>
+              <span>触发时机</span>
+              <span>校验逻辑</span>
+              <span>拦截动作</span>
+              <span>规则来源</span>
+              <span>状态</span>
+            </div>
+            <div className="divide-y divide-white/[0.05]">
+              {checkItems.map(c => (
+                <div
+                  key={c.id}
+                  className="grid grid-cols-[80px_1.2fr_1.6fr_1.2fr_1fr_56px] px-4 py-2.5 text-[12px] items-center"
+                >
+                  <span className="font-mono text-[#8b95e8]">{c.id}</span>
+                  <span className="text-[#e5e5ee] pr-3">{c.trigger}</span>
+                  <span className="text-[#9a9aa2] pr-3">{c.logic}</span>
+                  <span className="text-[#9a9aa2] pr-3">{c.action}</span>
+                  <span className="text-[#5e636e] text-[11px] pr-3">{c.source}</span>
+                  <span className={c.enabled ? 'text-[#4cb782]' : 'text-[#5e636e]'}>
+                    {c.enabled ? '启用' : '停用'}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
       ) : (
       <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Tier 1: 工具视图 (Lightweight tool contract + Multimodal manual) */}

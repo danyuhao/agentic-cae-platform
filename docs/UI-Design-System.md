@@ -607,3 +607,26 @@ App.tsx:29-33
   --duration-interaction: 140ms;
 }
 ```
+
+### 12.7 Devin Session 页实测（2026-12-10 · Devin.html 494KB · 用户 Firefox Ctrl+S 渲染后 DOM）
+
+**获取方式**：curl/Playwright 均被 Linear/Devin 服务端防护拦截（旧 cookie 失效 + 可能的 IP/指纹绑定）；**Firefox「网页，完整」保存的 HTML 序列化的是渲染后 DOM**，是可行采集路径（标题 `[CUT-5] 实现纯 Python…- Devin` 证明完整）。
+
+**实测结构**：
+
+| 区域 | DOM 证据 | 数值/规格 |
+|---|---|---|
+| 图标 Rail | `nav[aria-label="Services"][data-slot="service-rail"]` | **width: 52px**（Linear 48px，我们 48px） |
+| Sessions 面板 | `--sidebar-width: 18.75rem` | **= 300px**；组件族 sidebar-menu-button / sidebar-group / scroll-area / sidebar-fade-top|bottom |
+| 会话列表行 | 以 **`[CUT-x] issue 标题`命名** + 时间戳（1 hour ago）+ 状态徽标（Review plan / Unblock CUT-5） | **session = issue 的执行现场，命名直接绑定** |
+| Agent 消息 | `aria-label="Devin message"` | 与 hover 操作行 `aria-label="Message actions"` 配套（与我们复刻同构） |
+| Worked 步骤块 | `Worked for <span class="normal-nums">5m 2s</span>` + 右侧 `h-[18px]` 时间戳 chip（absolute right-0 top-0） | tabular-nums |
+| PR 面板 | `Pull requests` 标题 + `group/prrow` 行（`hover:bg-tint-secondary`）+ diff 统计（+508 绿 −13 红） | 环境面板与会话并排 |
+| 终端 | `ubuntu@devin:~$`（SVG ASCII art）+ Computer/Changes/Progress/Files tabs | |
+| Composer | textarea + Normal/New tab/Alt 快捷键提示 | |
+| 底部导航 | All / Sessions / Bots / Apps / Actions + "Start session with a prompt…" + Search sessions | **站内邮件 = sessions 列表本身**，无独立 inbox 层 |
+| 主题 | localStorage `devin-webapp-theme`（light/dark）+ body class | |
+
+**为什么 Devin 比 Linear 清晰**（用户观察验证）：Linear = issue（抽象工件）+ session（挂靠）+ inbox（汇总）三层投影，同一事件写三处；Devin = **session 是唯一中心**——会话列表行直接以 `[CUT-x] issue 标题` 命名（绑定关系一眼可见）、无抽象 issue 评论流、PR/终端/文件环境面板与会话并排。需求源头只是 session 的标签，对话全在 session 里。
+
+**对我们产品的映射**：直接支撑 12-10 拍板的「issue = 有效 GitHub issue」——Workbench 会话应以 `cae/business-apps#104 · 标题` 命名（Devin 的 `[CUT-x]` 风格），原始需求一屏可见；Worked 块 / hover Message actions / tabular-nums 时间戳与我们已复刻的元素实测一致。

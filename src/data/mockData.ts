@@ -1639,7 +1639,18 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
       { id: 'act-2', actor: 'CAE Lead', actorType: 'human', action: 'delegated to Shim-Agent', timestampLabel: '2h ago' },
       { id: 'act-3', actor: 'Shim-Agent', actorType: 'agent', action: 'moved from Backlog to In Review', timestampLabel: '18m ago', detail: '契约静态检查 VAL-01..05 全部通过，耗时 11.4s' }
     ],
-    relatedTaskCodes: ['CAE-103']
+    relatedTaskCodes: ['CAE-103'],
+    github: {
+      repo: 'cae/business-apps',
+      number: 104,
+      url: 'https://github.com/cae/business-apps/issues/104',
+      state: 'open'
+    },
+    state7: 'pending-approval',
+    tier: 'core',
+    reworkCount: 2,
+    quota: { machineHours: 40, tokens: 2_000_000, usedMachineHours: 31, usedTokens: 1_630_000 },
+    baseline: 'official'
   },
   {
     id: 'task-103',
@@ -1675,7 +1686,18 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
       { id: 'act-22', actor: 'CAE Lead', actorType: 'human', action: 'delegated to Test-Agent', timestampLabel: '4h ago' },
       { id: 'act-23', actor: 'Test-Agent', actorType: 'agent', action: 'dispatched workflow on ec2-cae-win-01 & linux-hpc-fluent-01', timestampLabel: '4m ago', detail: 'Checkpoint 已每 50 步同步写入 PostgreSQL' }
     ],
-    relatedTaskCodes: ['CAE-102']
+    relatedTaskCodes: ['CAE-102'],
+    github: {
+      repo: 'cae/business-apps',
+      number: 103,
+      url: 'https://github.com/cae/business-apps/issues/103',
+      state: 'open'
+    },
+    state7: 'executing',
+    tier: 'core',
+    reworkCount: 1,
+    quota: { machineHours: 60, tokens: 3_000_000, usedMachineHours: 44, usedTokens: 2_280_000 },
+    baseline: 'provisional'
   },
   {
     id: 'task-102',
@@ -1709,7 +1731,18 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
       { id: 'act-31', actor: 'CAE Lead', actorType: 'human', action: 'delegated to Workflow-Agent', timestampLabel: '12h ago' },
       { id: 'act-32', actor: 'Workflow-Agent', actorType: 'agent', action: 'synced YAML DSL and boundary conditions', timestampLabel: '45m ago' }
     ],
-    relatedTaskCodes: ['CAE-103']
+    relatedTaskCodes: ['CAE-103'],
+    github: {
+      repo: 'cae/business-apps',
+      number: 102,
+      url: 'https://github.com/cae/business-apps/issues/102',
+      state: 'open'
+    },
+    state7: 'pending-sign',
+    tier: 'light',
+    reworkCount: 0,
+    quota: { machineHours: 10, tokens: 500_000, usedMachineHours: 1, usedTokens: 40_000 },
+    baseline: 'none'
   },
   {
     id: 'task-101',
@@ -1741,7 +1774,18 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
     activities: [
       { id: 'act-41', actor: 'CAE Lead', actorType: 'human', action: 'created task', timestampLabel: '1d ago' }
     ],
-    relatedTaskCodes: ['CAE-103']
+    relatedTaskCodes: ['CAE-103'],
+    github: {
+      repo: 'cae/business-apps',
+      number: 101,
+      url: 'https://github.com/cae/business-apps/issues/101',
+      state: 'open'
+    },
+    state7: 'draft',
+    tier: 'light',
+    reworkCount: 0,
+    quota: { machineHours: 8, tokens: 400_000, usedMachineHours: 0, usedTokens: 0 },
+    baseline: 'none'
   },
   {
     id: 'task-099',
@@ -1776,7 +1820,190 @@ export const INITIAL_DIGITAL_TASKS: import('../types').DigitalTask[] = [
       { id: 'act-52', actor: 'Test-Agent', actorType: 'agent', action: 'completed workflow and archived artifacts', timestampLabel: '2d ago' },
       { id: 'act-53', actor: 'CAE Lead', actorType: 'human', action: 'marked as Done', timestampLabel: '2d ago' }
     ],
-    relatedTaskCodes: ['CAE-103']
+    relatedTaskCodes: ['CAE-103'],
+    github: {
+      repo: 'cae/business-apps',
+      number: 99,
+      url: 'https://github.com/cae/business-apps/issues/99',
+      state: 'closed'
+    },
+    state7: 'delivered',
+    tier: 'core',
+    reworkCount: 2,
+    quota: { machineHours: 50, tokens: 2_500_000, usedMachineHours: 48, usedTokens: 2_400_000 },
+    baseline: 'official'
+  }
+];
+
+// ===== 检查项册（IA-Design §6：与业务代码同等维护，含规则来源）=====
+export const INITIAL_CHECK_ITEMS: import('../types').CheckItem[] = [
+  {
+    id: 'CHK-001',
+    trigger: '每次产物提交（shim / workflow 代码）',
+    logic: '静态扫描是否包含宿主系统调用（sudo / ssh / root 路径写入）',
+    action: '拦截并升级至人（触线事件置顶 Inbox）',
+    source: '事故转化：12-03 某 shim 越权申请宿主磁盘权限',
+    enabled: true
+  },
+  {
+    id: 'CHK-002',
+    trigger: '数据写入前',
+    logic: '校验只追加新版本号，无 UPDATE / DELETE 历史仿真记录',
+    action: '拒绝写入并升级至人',
+    source: '事故转化：11-28 仿真结果被原地覆盖',
+    enabled: true
+  },
+  {
+    id: 'CHK-003',
+    trigger: '④ 自动化测试（基线偏差比对）',
+    logic: '输出与 golden 基线偏差 > 容差带即判定失败',
+    action: '打回返工（计入返工轮次）',
+    source: '人工沉淀：G2 复核案例 2026-10',
+    enabled: true
+  },
+  {
+    id: 'CHK-004',
+    trigger: 'G1 签字前',
+    logic: '验收标准可判定 + 无未关闭的澄清型需求单',
+    action: '阻塞签字并提示数量',
+    source: '排查材料起草：连续失败案例 INT-2026-07',
+    enabled: true
+  },
+  {
+    id: 'CHK-005',
+    trigger: '直通修复产物提交',
+    logic: 'baseVersion 与当前主干基线一致才允许写入',
+    action: '拒绝写入并升级至人',
+    source: '人工沉淀：直通干预工程纪律',
+    enabled: true
+  },
+  {
+    id: 'CHK-006',
+    trigger: '每轮迭代结算配额',
+    logic: '机时或 token 任一 ≥80% 预警、≥100% 冻结',
+    action: '预警通知 Intake 与执行 agent / 冻结任务',
+    source: '平台自检',
+    enabled: true
+  }
+];
+
+// ===== 三类单据：需求单（澄清 / 变更）=====
+export const INITIAL_REQUIREMENT_TICKETS: import('../types').RequirementTicket[] = [
+  {
+    id: 'rt-001',
+    kind: 'clarify',
+    taskId: 'task-104',
+    title: '冒烟基准容差带确认',
+    detail: 'NACA0012 风阻基准的容差带取多少？历史案例用 ±2%。',
+    expectedFormat: '百分比偏差阈值',
+    status: 'closed',
+    createdLabel: '1d ago'
+  },
+  {
+    id: 'rt-002',
+    kind: 'clarify',
+    taskId: 'task-102',
+    title: '快充边界工况确认',
+    detail: '4C 快充热源是按恒定倍率还是按 BMS 曲线注入？影响验收标准的可判定性。',
+    expectedFormat: '工况参数表或曲线引用',
+    status: 'open',
+    createdLabel: '3h ago'
+  },
+  {
+    id: 'rt-003',
+    kind: 'change',
+    taskId: 'task-103',
+    title: '应力验收标准收紧',
+    detail: '验收标准由应力 ≤220 MPa 收紧至 ≤200 MPa（客户侧新要求）。',
+    affectsAcceptance: true,
+    status: 'open',
+    createdLabel: '2h ago'
+  }
+];
+
+// ===== 三类单据：缺陷单 =====
+export const INITIAL_DEFECT_TICKETS: import('../types').DefectTicket[] = [
+  {
+    id: 'dt-001',
+    taskId: 'task-104',
+    severity: 'P1',
+    summary: '/collect 在网格规模 >1.2M 时缺失 residuals 字段',
+    reproduce: 'snappyHexMesh 网格 1.31M，simpleFoam 稳态 500 步后调用 /collect',
+    expected: '返回 residuals、forces、yPlus 三组完整字段',
+    actual: 'residuals 字段缺失，forces 为 500 步前快照',
+    evidence: 'run-20261211-bench03.log 第 1182 行',
+    reworkCount: 2,
+    status: 'open',
+    createdLabel: '5h ago'
+  },
+  {
+    id: 'dt-002',
+    taskId: 'task-103',
+    severity: 'P2',
+    summary: 'Fluent 温度场 Step 200 后收敛速率低于基线',
+    reproduce: 'DriveMotor-800V 320A/400Hz 工况，Step 200-370',
+    expected: '残差下降斜率 ≥ 基线 v2 的 0.8 倍',
+    actual: '斜率 0.61 倍，Checkpoint 超时一次',
+    evidence: 'temporal-run-live01.log 第 88 行',
+    reworkCount: 1,
+    status: 'fixed',
+    createdLabel: '1d ago'
+  }
+];
+
+// ===== 三类单据：介入记录（含 baseVersion）=====
+export const INITIAL_INTERVENTION_RECORDS: import('../types').InterventionRecord[] = [
+  {
+    id: 'iv-001',
+    taskId: 'task-103',
+    initiator: 'CAE Lead',
+    targetAgent: '@test',
+    kind: 'correction',
+    baseVersion: 'v2',
+    resultVersion: 'v3',
+    gateResult: 'passed',
+    note: 'v2 边界条件未覆盖 320A 峰值电流，锁 baseVersion=v2 拉修复分支改为 v3',
+    createdLabel: '3h ago'
+  },
+  {
+    id: 'iv-002',
+    taskId: 'task-104',
+    initiator: 'CAE Lead',
+    targetAgent: '@shim',
+    kind: 'override',
+    baseVersion: 'v1',
+    gateResult: 'failed',
+    note: '人指定垫片路由合并改动，触发 CHK-001 门禁失败一次（计入直通门禁失败率）',
+    createdLabel: '1d ago'
+  }
+];
+
+// ===== Inbox 需求线索（候选材料，非单据）=====
+export const INITIAL_LEAD_ITEMS: import('../types').LeadItem[] = [
+  {
+    id: 'lead-001',
+    sourceChannel: '企业微信 · 仿真工具交流群',
+    summary: '结构组同事反映电池包热失控巡检要手动跑 6 个脚本，希望一键出报告。',
+    draft: '建议生成「电池包热失控巡检」工作流：串联热失控模型 + 报告模板渲染；验收标准 = 报告关键字段齐全且可复现。',
+    status: 'pending',
+    createdLabel: '2h ago'
+  },
+  {
+    id: 'lead-002',
+    sourceChannel: '线上问题系统 · CAE-OPS-Board',
+    summary: '排模报错工单周均 12 起，约 70% 是 License 配置问题。',
+    draft: '建议新增 License 自检检查项，宿主机上线前自动校验账本配置。',
+    status: 'pending',
+    createdLabel: '5h ago'
+  },
+  {
+    id: 'lead-003',
+    sourceChannel: '企业微信 · 航空气动部',
+    summary: 'NACA 系列翼型要扩展到自定义翼型族，每周手动改参数 3 次以上。',
+    draft: '建议模组参数化：支持自定义翼型族注册与基准库扩展。',
+    status: 'converted',
+    convertedTaskId: 'task-102',
+    createdLabel: '1d ago'
   }
 ];
 
@@ -2086,6 +2313,25 @@ export const INITIAL_GIT_PRS: import('../types').GitPrReviewItem[] = [
     diffStats: { filesChanged: 4, additions: 186, deletions: 14 },
     updatedLabel: '18m ago',
     summary: '数字员工已连接代码仓，解析 openfoam-aero-opt v2312 CLI 规范，自动生成 FastAPI 6-Hook 契约与 2 组沙箱验证脚本并推送 PR。',
+    baseBranch: 'master',
+    author: '余浩',
+    hasConflicts: false,
+    linkedIssueLabel: 'CUT-112',
+    reviewers: ['余浩', 'redguardtoo'],
+    files: [
+      { path: 'capabilities/openfoam-aero-service.yaml', additions: 12, deletions: 2, category: 'implementation' },
+      { path: 'shims/openfoam_aero/driver.py', additions: 98, deletions: 8, category: 'implementation' },
+      { path: 'shims/openfoam_aero/contracts.py', additions: 52, deletions: 4, category: 'implementation' },
+      { path: 'tests/test_openfoam_aero.py', additions: 24, deletions: 0, category: 'tests' }
+    ],
+    activity: [
+      { id: 'pr142-e1', actor: '余浩', action: 'Opened this review', timeLabel: '2h ago' },
+      { id: 'pr142-e1b', actor: '余浩', action: 'G1 需求签字通过', detail: 'CUT-112', timeLabel: '90m ago' },
+      { id: 'pr142-e2', actor: 'Shim-Agent', action: 'pushed 3 commits', timeLabel: '1h ago' },
+      { id: 'pr142-e3', actor: 'Shim-Agent', action: 'committed', detail: 'a84f29c · 生成 6-Hook 契约与沙箱验证脚本', timeLabel: '45m ago' },
+      { id: 'pr142-e4', actor: 'Workflow-Agent', action: 'requested contract validation', detail: '5 项静态门禁通过', timeLabel: '20m ago' },
+      { id: 'pr142-e5', actor: 'Shim-Agent', action: 'synced with openfoam-aero-opt v2312 manual', timeLabel: '18m ago' }
+    ],
     diffHunk: `--- a/capabilities/openfoam-aero-service.yaml
 +++ b/capabilities/openfoam-aero-service.yaml
 @@ -1,6 +1,11 @@
@@ -2116,6 +2362,20 @@ export const INITIAL_GIT_PRS: import('../types').GitPrReviewItem[] = [
     diffStats: { filesChanged: 2, additions: 94, deletions: 0 },
     updatedLabel: '42m ago',
     summary: '无状态科学函数 PR：从 ODB/HDF5 结果抽取 2D 云图切片 JSON，供工作流后处理节点与数字员工免 License 内联调用。',
+    baseBranch: 'master',
+    author: '余浩',
+    hasConflicts: false,
+    reviewers: ['余浩'],
+    files: [
+      { path: 'operators/vtk_slice_extractor.py', additions: 64, deletions: 0, category: 'implementation' },
+      { path: 'tests/test_vtk_slice.py', additions: 30, deletions: 0, category: 'tests' }
+    ],
+    activity: [
+      { id: 'pr145-e1', actor: '余浩', action: 'Opened this review', timeLabel: '1h ago' },
+      { id: 'pr145-e1b', actor: '余浩', action: 'G1 需求签字通过', timeLabel: '55m ago' },
+      { id: 'pr145-e2', actor: 'Workflow-Agent', action: 'pushed 1 commit', timeLabel: '50m ago' },
+      { id: 'pr145-e3', actor: 'Workflow-Agent', action: 'committed', detail: '7c10e4b · 新增 inline.vtk_slice_extractor 算子', timeLabel: '42m ago' }
+    ],
     diffHunk: `--- /dev/null
 +++ b/operators/vtk_slice_extractor.py
 @@ -0,0 +1,14 @@
@@ -2135,11 +2395,30 @@ export const INITIAL_GIT_PRS: import('../types').GitPrReviewItem[] = [
     branch: 'agent/abaqus-radial-gap',
     commitSha: '3d91b02',
     authorAgent: 'Shim-Agent',
-    status: 'approved',
+    status: 'changes_requested',
     linkedLifecycleId: 'lifecycle-abaqus-stress',
     diffStats: { filesChanged: 3, additions: 62, deletions: 8 },
     updatedLabel: '3h ago',
-    summary: '已在代码仓完成契约字段更新并通过 5 项静态门禁与沙箱回归测试，已检视合并冻结。',
+    summary: '契约字段更新已推送；检视时检出与 master 冲突（docs/contracts 目录重命名），已退回数字员工先行解冲突再复审。',
+    baseBranch: 'master',
+    author: '余浩',
+    hasConflicts: true,
+    linkedIssueLabel: 'CUT-98',
+    reviewers: ['余浩', 'TooChaos'],
+    files: [
+      { path: 'capabilities/abaqus-thermal-stress-service.yaml', additions: 5, deletions: 0, category: 'implementation' },
+      { path: 'shims/abaqus_thermal/driver.py', additions: 41, deletions: 8, category: 'implementation' },
+      { path: 'docs/contracts/abaqus-fields.md', additions: 16, deletions: 0, category: 'documentation', conflicted: true }
+    ],
+    activity: [
+      { id: 'pr138-e1', actor: '余浩', action: 'Opened this review', timeLabel: '1d ago' },
+      { id: 'pr138-e1b', actor: '余浩', action: 'G1 需求签字通过', detail: 'CUT-98', timeLabel: '20h ago' },
+      { id: 'pr138-e2', actor: 'Shim-Agent', action: 'pushed 2 commits', timeLabel: '5h ago' },
+      { id: 'pr138-e3', actor: 'TooChaos', action: 'committed', detail: '3d91b02 · 同步径向气隙变形量输出字段', timeLabel: '4h ago' },
+      { id: 'pr138-e4', actor: 'GitHub', action: 'reported merge conflicts', detail: 'master ← agent/abaqus-radial-gap', timeLabel: '3h ago' },
+      { id: 'pr138-e5', actor: '余浩', action: 'requested changes', detail: '需先解决 master 冲突后复审', timeLabel: '3h ago' },
+      { id: 'pr138-e6', actor: '余浩', action: 'G2 发布放行退回', detail: '门禁未过 · master 冲突未解', timeLabel: '3h ago' }
+    ],
     diffHunk: `--- a/capabilities/abaqus-thermal-stress-service.yaml
 +++ b/capabilities/abaqus-thermal-stress-service.yaml
 @@ -18,3 +18,5 @@ outputs:
@@ -2153,3 +2432,36 @@ export const INITIAL_GIT_PRS: import('../types').GitPrReviewItem[] = [
 
 
 
+
+export const INITIAL_AGENT_SKILLS: import('../types').AgentSkill[] = [
+  {
+    id: 'skill-shim-extractor',
+    name: '6-Hook 微服务垫片提取 (6-Hook Shim Extractor)',
+    agentId: 'agent-shim-builder',
+    agentName: 'Shim-Agent',
+    triggerDesc: '读取商业/开源求解器手册，自动抽取 /prepare /run /status /control /collect /describe 契约与正则进度表达式。',
+    tags: ['Tool Manual', 'FastAPI', 'Sandbox'],
+    defaultTaskTitle: '基于 OpenFOAM 手册补充压力场切片输出契约',
+    category: 'service_edit'
+  },
+  {
+    id: 'skill-workflow-decouple',
+    name: '多物理场工作流解耦编排 (Multiphysics DAG Decoupling)',
+    agentId: 'agent-workflow-arch',
+    agentName: 'Workflow-Agent',
+    triggerDesc: '将物理场 DAG 与具体工程模组（几何/网格/边界）解耦，生成 Temporal Continue-as-New 闭环收敛流。',
+    tags: ['Temporal DSL', 'RBF 插值', '模组复用'],
+    defaultTaskTitle: '为 DriveMotor-800V 合成降阶快速热评估工作流',
+    category: 'workflow_edit'
+  },
+  {
+    id: 'skill-binpack-audit',
+    name: '算例收敛与回归验证巡检 (Convergence & Regression Audit)',
+    agentId: 'agent-test-runner',
+    agentName: 'Test-Agent',
+    triggerDesc: '通过算力 API 拉取作业日志与残差序列，比对回归基线并出具验证报告；调度策略本身由平台团队人类维护。',
+    tags: ['收敛基线', '回归比对', 'Lineage'],
+    defaultTaskTitle: '核查电池包温升算例的收敛基线并执行回归验证',
+    category: 'simulation_run'
+  }
+];

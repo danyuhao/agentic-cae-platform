@@ -1,16 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../../context/AppContext';
-import { buildApiPivotRows, buildHomeInboxData, HomeInboxItem } from '../../utils/inventoryUtils';
+import { buildApiPivotRows, buildHomeInboxData, buildInboxFlatList, HomeInboxItem } from '../../utils/inventoryUtils';
 import { DigitalTask, GitPrReviewItem, TaskActivityItem } from '../../types';
 import {
   Activity,
-  AlertCircle,
   ArrowUpRight,
   Bot,
-  CheckCircle2,
-  Clock,
-  GitPullRequest,
   MessageSquare,
+  MoreHorizontal,
+  Star,
   User
 } from 'lucide-react';
 
@@ -60,16 +58,18 @@ export const HomeWorkstation: React.FC = () => {
     digitalTasks,
     gitPrs,
     digitalEmployees,
-    currentWorkspace,
     setActiveTab,
     setSelectedWorkflow,
     setSelectedArtifactForModal,
     setSelectedTaskId,
-    setActiveNavId
+    selectedEntry,
+    setSelectedEntry,
+    setActiveNavId,
+    leadItems,
+    interventionRecords
   } = useApp();
 
   const [inboxFilter, setInboxFilter] = useState<'all' | 'attention' | 'messages' | 'updates'>('all');
-  const [selectedEntry, setSelectedEntry] = useState<SelectedEntry | null>(null);
   const [showMinorEvents, setShowMinorEvents] = useState(false);
   const [draft, setDraft] = useState('');
   const [replies, setReplies] = useState<Record<string, TaskActivityItem[]>>({});
@@ -117,22 +117,10 @@ export const HomeWorkstation: React.FC = () => {
     setActiveTab(item.targetTab);
   };
 
-  const renderToneIcon = (tone: HomeInboxItem['tone'], group: HomeInboxItem['group']) => {
-    if (group === 'completed') {
-      return <CheckCircle2 className="w-[15px] h-[15px] text-[#27a66b] shrink-0" strokeWidth={1.6} />;
-    }
-    if (tone === 'rose') {
-      return <AlertCircle className="w-[15px] h-[15px] text-[#e57373] shrink-0" strokeWidth={1.6} />;
-    }
-    return <Clock className="w-[15px] h-[15px] text-[#e59325] shrink-0" strokeWidth={1.6} />;
-  };
-
   const triageItems = inbox.needsAttention;
   const recentUpdates = [...inbox.inProgress, ...inbox.completed];
   // Defensive: HMR may keep a pre-messages useMemo cache alive for one render.
   const inboxMessages = inbox.messages ?? [];
-
-  const attentionCount = pendingPrs.length + triageItems.length + reviewTasks.length;
 
   // ---------------------------------------------------------------
   // Detail model builders (PR / Task / generic inbox item)
@@ -251,7 +239,7 @@ export const HomeWorkstation: React.FC = () => {
         })
         .filter((r): r is NonNullable<typeof r> => r !== null),
       cta: {
-        label: '在 My Issues 中验收',
+        label: '在 Issues 中验收',
         onClick: () => {
           setSelectedTaskId(task.id);
           setActiveTab('my-issues');
@@ -344,29 +332,47 @@ export const HomeWorkstation: React.FC = () => {
     setDraft('');
   };
 
-  const openEntry = (entry: SelectedEntry) => {
-    setSelectedEntry(entry);
-    setShowMinorEvents(false);
-    setDraft('');
-  };
+
+  // ---------------------------------------------------------------
+  // 统一扁平通知列表（12-11 拍板：侧栏 panel = 唯一 master 列表，主区 = 详情，
+  // 两份列表冗余合并；类型用 label 徽章 + icon 区分，默认按时间排序）
+  // ---------------------------------------------------------------
+  const flatEntries = useMemo(
+    () =>
+      buildInboxFlatList({
+        digitalTasks,
+        leadItems,
+        interventionRecords,
+        gitPrs,
+        proposals,
+        auditLogs,
+        workflowRuns,
+        workflows,
+        hosts,
+        apiRows
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [digitalTasks, leadItems, interventionRecords, gitPrs, proposals, auditLogs, workflowRuns, workflows, hosts, apiRows]
+  );
+
+  const filteredFlatEntries = useMemo(
+    () =>
+      inboxFilter === 'all'
+        ? flatEntries
+        : flatEntries.filter(e => e.group === inboxFilter),
+    [flatEntries, inboxFilter]
+  );
+
 
   // Master-detail: entries currently visible in the left rail, in display order
   const visibleEntries = useMemo(() => {
     const list: SelectedEntry[] = [];
-    if (inboxFilter === 'all' || inboxFilter === 'messages') {
-      inboxMessages.forEach(m => list.push({ kind: 'item', id: m.id }));
-    }
-    if (inboxFilter === 'all' || inboxFilter === 'attention') {
-      pendingPrs.forEach(p => list.push({ kind: 'pr', id: p.id }));
-      reviewTasks.forEach(t => list.push({ kind: 'task', id: t.id }));
-      triageItems.forEach(i => list.push({ kind: 'item', id: i.id }));
-    }
-    if (inboxFilter === 'all' || inboxFilter === 'updates') {
-      recentUpdates.forEach(i => list.push({ kind: 'item', id: i.id }));
-    }
+    filteredFlatEntries.forEach(f => {
+      if (f.entryKind && f.entryId) list.push({ kind: f.entryKind, id: f.entryId });
+    });
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [inboxFilter, inboxMessages, pendingPrs, reviewTasks, triageItems, recentUpdates]);
+  }, [filteredFlatEntries]);
 
   // Keep the selection inside the visible rail; default-select the first entry
   useEffect(() => {
@@ -402,11 +408,25 @@ export const HomeWorkstation: React.FC = () => {
 
     return (
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-        {/* Detail top bar: code + title + CTA (list stays resident, no back button) */}
+        {/* Detail top bar: 邮件标题（Linear 实测形态——标题 + 星标 + 更多，
+            无 code 前缀；面包屑已删） */}
         <div className="h-11 px-6 border-b border-white/[0.06] flex items-center justify-between gap-4 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-mono text-[12px] text-[#9a9aa2] shrink-0">{detail.code}</span>
-            <span className="text-[13px] text-[#e5e5ee] truncate">{detail.title}</span>
+            <span className="text-[13px] font-medium text-[#e5e5ee] truncate">{detail.title}</span>
+            <button
+              type="button"
+              aria-label="收藏"
+              className="p-1 rounded text-[#5e636e] hover:text-[#f2c94c] hover:bg-white/[0.035] transition-colors cursor-pointer shrink-0"
+            >
+              <Star className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              aria-label="更多操作"
+              className="p-1 rounded text-[#5e636e] hover:text-[#e5e5ee] hover:bg-white/[0.035] transition-colors cursor-pointer shrink-0"
+            >
+              <MoreHorizontal className="w-3.5 h-3.5" />
+            </button>
           </div>
 
           <button
@@ -614,21 +634,15 @@ export const HomeWorkstation: React.FC = () => {
   // ---------------------------------------------------------------
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
-      {/* Full-bleed two-row header (Linear spec): Row1 = title + workspace; Row2 = pill filter tabs. No max-w centering. */}
-      <div className="px-6 pt-3 pb-3 border-b border-white/[0.06] shrink-0 space-y-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="text-[13px] font-medium text-[#e5e5ee] shrink-0">Inbox</span>
-          <span className="hidden md:inline font-mono text-[12px] text-[#5e636e] truncate">
-            {currentWorkspace.name}
-          </span>
-        </div>
-
+      {/* Header: 只留 pill filter tabs（12-11 拍板：rail 与 panel 标题已是 Inbox，
+          主区不再重复标题与 workspace 名） */}
+      <div className="px-6 pt-3 pb-3 border-b border-white/[0.06] shrink-0">
         <div role="tablist" aria-label="收件箱过滤" className="flex items-center gap-1 text-[13px]">
           {[
-            { id: 'all', label: `全部 (${attentionCount + inboxMessages.length + recentUpdates.length})` },
-            { id: 'attention', label: `需我裁决 (${attentionCount})` },
-            { id: 'messages', label: `用户消息 (${inboxMessages.length})` },
-            { id: 'updates', label: `动态同步 (${recentUpdates.length})` }
+            { id: 'all', label: `全部 (${flatEntries.length})` },
+            { id: 'attention', label: `需我裁决 (${flatEntries.filter(e => e.group === 'attention').length})` },
+            { id: 'messages', label: `同事消息 (${flatEntries.filter(e => e.group === 'messages').length})` },
+            { id: 'updates', label: `动态同步 (${flatEntries.filter(e => e.group === 'updates').length})` }
           ].map(tab => (
             <button
               key={tab.id}
@@ -648,214 +662,8 @@ export const HomeWorkstation: React.FC = () => {
         </div>
       </div>
 
-      {/* Master-detail split */}
+      {/* Detail pane（12-11 拍板：侧栏 panel = 唯一 master 列表，主区只渲染详情） */}
       <div className="flex-1 min-h-0 flex overflow-hidden">
-        <aside className="w-[340px] shrink-0 border-r border-white/[0.06] overflow-y-auto">
-          <div className="px-3 py-4 space-y-5">
-            {(inboxFilter === 'all' || inboxFilter === 'messages') && (
-              <section className="space-y-0.5">
-                <div className="py-1 px-2 text-[11px] font-medium text-[#9a9aa2]">
-                  用户消息 ({inboxMessages.length})
-                </div>
-
-                <div>
-                  {inboxMessages.map(item => {
-                    const selected = selectedEntry?.kind === 'item' && selectedEntry.id === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => openEntry({ kind: 'item', id: item.id })}
-                        className={`w-full px-2 py-2 rounded-[6px] text-left transition-colors cursor-pointer ${
-                          selected ? 'bg-white/[0.075]' : 'hover:bg-white/[0.035]'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2 min-w-0">
-                          <span className="text-[13px] font-medium text-[#e5e5ee] truncate">
-                            {item.title}
-                          </span>
-                          <span className="text-[11px] font-mono text-[#5e636e] shrink-0">
-                            {item.timeAgo}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 mt-1 min-w-0">
-                          {item.actorKind === 'agent' ? (
-                            <span
-                              aria-label={item.actorName}
-                              className="w-[18px] h-[18px] rounded-full bg-[#5e6ad2]/20 flex items-center justify-center shrink-0"
-                            >
-                              <Bot className="w-2.5 h-2.5 text-[#8b95e8]" />
-                            </span>
-                          ) : (
-                            <span
-                              aria-label={item.actorName}
-                              className="w-[18px] h-[18px] rounded-full bg-[#5e6ad2] flex items-center justify-center text-[9px] font-medium text-white shrink-0"
-                            >
-                              {item.actorName?.charAt(0)}
-                            </span>
-                          )}
-                          <span className="text-[12px] text-[#9a9aa2] truncate">
-                            {item.subtitle}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-
-            {(inboxFilter === 'all' || inboxFilter === 'attention') && (
-            <section className="space-y-0.5">
-              <div className="py-1 px-2 text-[11px] font-medium text-[#9a9aa2] flex items-center justify-between">
-                <span>待检视 PR 与待裁决 ({attentionCount})</span>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('my-issues')}
-                  className="text-[11px] text-[#5e636e] hover:text-[#e5e5ee] cursor-pointer transition-colors"
-                >
-                  My Issues →
-                </button>
-              </div>
-
-              <div>
-                {/* Digital Employee Git PRs Pending Review */}
-                {pendingPrs.map(pr => {
-                  const selected = selectedEntry?.kind === 'pr' && selectedEntry.id === pr.id;
-                  return (
-                    <button
-                      key={pr.id}
-                      type="button"
-                      onClick={() => openEntry({ kind: 'pr', id: pr.id })}
-                      className={`w-full px-2 py-2 rounded-[6px] text-left transition-colors cursor-pointer ${
-                        selected ? 'bg-white/[0.075]' : 'hover:bg-white/[0.035]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 min-w-0">
-                        <span className="text-[13px] font-medium text-[#e5e5ee] truncate">
-                          {pr.title}
-                        </span>
-                        <span className="text-[11px] font-mono text-[#e59325] shrink-0">待检视</span>
-                      </div>
-                      <div className="flex items-center gap-2 mt-1 min-w-0">
-                        <GitPullRequest className="w-[14px] h-[14px] text-[#7c87e6] shrink-0" strokeWidth={1.6} />
-                        <span className="text-[12px] text-[#9a9aa2] truncate">
-                          {pr.authorAgent} · {pr.repo}@{pr.branch} (+{pr.diffStats.additions} -{pr.diffStats.deletions})
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-
-                {/* Pending Digital Employee Reviews */}
-                {reviewTasks.map(task => {
-                  const selected = selectedEntry?.kind === 'task' && selectedEntry.id === task.id;
-                  return (
-                    <button
-                      key={task.id}
-                      type="button"
-                      onClick={() => openEntry({ kind: 'task', id: task.id })}
-                      className={`w-full px-2 py-2 rounded-[6px] text-left transition-colors cursor-pointer ${
-                        selected ? 'bg-white/[0.075]' : 'hover:bg-white/[0.035]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 min-w-0">
-                        <span className="text-[13px] font-medium text-[#e5e5ee] truncate">
-                          {task.title}
-                        </span>
-                        <span className="text-[11px] font-mono text-[#5e636e] shrink-0">
-                          {task.updatedLabel}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 mt-1 min-w-0">
-                        <Clock className="w-[14px] h-[14px] text-[#27a66b] shrink-0" strokeWidth={1.6} />
-                        <span className="text-[12px] text-[#9a9aa2] truncate">
-                          {task.code} · {task.executionSummary}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-
-                {/* Platform Triage Items */}
-                {triageItems.map(item => {
-                  const selected = selectedEntry?.kind === 'item' && selectedEntry.id === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => openEntry({ kind: 'item', id: item.id })}
-                      className={`w-full px-2 py-2 rounded-[6px] text-left transition-colors cursor-pointer ${
-                        selected ? 'bg-white/[0.075]' : 'hover:bg-white/[0.035]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 min-w-0">
-                        <span className="text-[13px] font-medium text-[#e5e5ee] truncate">
-                          {item.title}
-                        </span>
-                        <span
-                          className={`text-[11px] font-mono shrink-0 ${
-                            item.tone === 'rose' ? 'text-[#e57373]' : 'text-[#e59325]'
-                          }`}
-                        >
-                          {item.metaRight}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 mt-1 min-w-0">
-                        {renderToneIcon(item.tone, item.group)}
-                        <span className="text-[12px] text-[#9a9aa2] truncate">
-                          {item.code} · {item.subtitle}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-
-          {(inboxFilter === 'all' || inboxFilter === 'updates') && (
-            <section className="space-y-0.5">
-              <div className="py-1 text-[12px] font-medium text-[#9a9aa2]">
-                近期平台与血缘动态 ({recentUpdates.length})
-              </div>
-
-              <div>
-                {recentUpdates.map(item => {
-                  const selected = selectedEntry?.kind === 'item' && selectedEntry.id === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => openEntry({ kind: 'item', id: item.id })}
-                      className={`w-full px-2 py-2 rounded-[6px] text-left transition-colors cursor-pointer ${
-                        selected ? 'bg-white/[0.075]' : 'hover:bg-white/[0.035]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2 min-w-0">
-                        <span className="text-[13px] font-medium text-[#e5e5ee] truncate">
-                          {item.title}
-                        </span>
-                        <span className="text-[11px] font-mono text-[#5e636e] shrink-0">
-                          {item.metaRight}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 mt-1 min-w-0">
-                        {renderToneIcon(item.tone, item.group)}
-                        <span className="text-[12px] text-[#9a9aa2] truncate">
-                          {item.code} · {item.subtitle}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-          </div>
-        </aside>
-
-        {/* Right detail pane follows the left selection */}
         {renderDetailPane()}
       </div>
     </div>

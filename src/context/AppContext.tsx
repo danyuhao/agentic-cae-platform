@@ -28,7 +28,13 @@ import {
   WorkspaceFunctionBackend,
   WorkspaceFunctionItem,
   ExternalApiAuthMode,
-  GitPrReviewItem
+  GitPrReviewItem,
+  CheckItem,
+  RequirementTicket,
+  DefectTicket,
+  InterventionRecord,
+  LeadItem,
+  DocumentsSubTab
 } from '../types';
 import { AgentSession, createInitialSessions } from '../utils/agentSessionUtils';
 import {
@@ -45,6 +51,11 @@ import {
   INITIAL_TOOL_HEALTH,
   INITIAL_DIGITAL_EMPLOYEES,
   INITIAL_DIGITAL_TASKS,
+  INITIAL_CHECK_ITEMS,
+  INITIAL_REQUIREMENT_TICKETS,
+  INITIAL_DEFECT_TICKETS,
+  INITIAL_INTERVENTION_RECORDS,
+  INITIAL_LEAD_ITEMS,
   INITIAL_WORKSPACES,
   INITIAL_WORKSPACE_FUNCTIONS,
   INITIAL_WORKSPACE_EXTERNAL_APIS,
@@ -56,6 +67,7 @@ import {
   evaluateWorkflowConvergence,
   generateStepLogEntries
 } from '../utils/workflowDebugUtils';
+import { toggleReviewer } from '../utils/gitPrUtils';
 import {
   connectWorkspaceDatabase,
   createWorkspaceExternalApi,
@@ -139,18 +151,43 @@ interface AppContextType {
   setIsCommandPaletteOpen: React.Dispatch<React.SetStateAction<boolean>>;
   digitalEmployees: DigitalEmployee[];
   digitalTasks: DigitalTask[];
+  // ===== 数字团队模型：检查项册 / 三类单据 / 需求线索（IA-Design §3/§6）=====
+  checkItems: CheckItem[];
+  requirementTickets: RequirementTicket[];
+  setRequirementTickets: React.Dispatch<React.SetStateAction<RequirementTicket[]>>;
+  defectTickets: DefectTicket[];
+  interventionRecords: InterventionRecord[];
+  leadItems: LeadItem[];
+  signTaskG1: (taskId: string) => void;
+  approveTaskG2: (taskId: string) => void;
+  rejectTaskG2: (taskId: string) => void;
+  unblockTask: (taskId: string) => void;
+  cancelTask: (taskId: string) => void;
+  convertLead: (leadId: string) => void;
+  closeRequirementTicket: (ticketId: string) => void;
+  addRequirementTicket: (input: Omit<RequirementTicket, 'id' | 'status' | 'createdLabel'>) => void;
   selectedTaskId: string | null;
   setSelectedTaskId: React.Dispatch<React.SetStateAction<string | null>>;
+  /** Inbox master-detail 全局选中态（12-11 拍板：侧栏 panel = 唯一 master 列表，
+      主区 = 详情，两处列表冗余合并后选中态全局共享） */
+  selectedEntry: { kind: 'pr' | 'task' | 'item'; id: string } | null;
+  setSelectedEntry: React.Dispatch<React.SetStateAction<{ kind: 'pr' | 'task' | 'item'; id: string } | null>>;
+  /** Review Gate：选中 PR 全局态（12-16 Linear 对齐：侧栏 panel master 列表 ↔ 主区详情共享） */
+  selectedGitPrId: string | null;
+  setSelectedGitPrId: React.Dispatch<React.SetStateAction<string | null>>;
+  /** 侧栏 Reviews 聚类 filter（Linear：To review 默认 / Created） */
+  gitPrPanelFilter: 'to_review' | 'created';
+  setGitPrPanelFilter: React.Dispatch<React.SetStateAction<'to_review' | 'created'>>;
   sidebarMode: 'main' | 'settings';
   setSidebarMode: React.Dispatch<React.SetStateAction<'main' | 'settings'>>;
   activeNavId: string | null;
   setActiveNavId: React.Dispatch<React.SetStateAction<string | null>>;
-  apisSubTab: 'pivot' | 'workflows' | 'tools' | 'functions';
-  setApisSubTab: React.Dispatch<React.SetStateAction<'pivot' | 'workflows' | 'tools' | 'functions'>>;
+  apisSubTab: 'pivot' | 'workflows' | 'tools' | 'functions' | 'checkitems';
+  setApisSubTab: React.Dispatch<React.SetStateAction<'pivot' | 'workflows' | 'tools' | 'functions' | 'checkitems'>>;
   knowledgeSubTab: 'manuals' | 'modules' | 'skills' | 'blueprint';
   setKnowledgeSubTab: React.Dispatch<React.SetStateAction<'manuals' | 'modules' | 'skills' | 'blueprint'>>;
-  documentsSubTab: 'apis' | 'manuals' | 'skills';
-  setDocumentsSubTab: React.Dispatch<React.SetStateAction<'apis' | 'manuals' | 'skills'>>;
+  documentsSubTab: DocumentsSubTab;
+  setDocumentsSubTab: React.Dispatch<React.SetStateAction<DocumentsSubTab>>;
   agentSessions: AgentSession[];
   setAgentSessions: React.Dispatch<React.SetStateAction<AgentSession[]>>;
   activeAgentSessionId: string | null;
@@ -208,6 +245,12 @@ interface AppContextType {
   gitPrs: GitPrReviewItem[];
   approveGitPr: (prId: string) => void;
   requestChangesGitPr: (prId: string) => void;
+  /** 在 PR 概览发评论（Linear 底部评论框实测同款）——评论作为 commented 事件进 Activity 时间线 */
+  addGitPrComment: (prId: string, body: string) => void;
+  /** 指定/移除检视人（Linear Reviewers 行实测可交互——右栏高频操作，overview 不进 Diff 完成检视准备） */
+  toggleGitPrReviewer: (prId: string, name: string) => void;
+  /** 关联/取消关联 issue（Linear「+ Link issue」实测同款——overview 卡片内交互） */
+  setGitPrLinkedIssue: (prId: string, label: string | null) => void;
   triggerAgentGitPrSync: () => GitPrReviewItem;
 }
 
@@ -243,12 +286,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [digitalEmployees] = useState<DigitalEmployee[]>(INITIAL_DIGITAL_EMPLOYEES);
   const [digitalTasks, setDigitalTasks] = useState<DigitalTask[]>(INITIAL_DIGITAL_TASKS);
+  const [checkItems] = useState<CheckItem[]>(INITIAL_CHECK_ITEMS);
+  const [requirementTickets, setRequirementTickets] = useState<RequirementTicket[]>(
+    INITIAL_REQUIREMENT_TICKETS
+  );
+  const [defectTickets] = useState<DefectTicket[]>(INITIAL_DEFECT_TICKETS);
+  const [interventionRecords] = useState<InterventionRecord[]>(INITIAL_INTERVENTION_RECORDS);
+  const [leadItems, setLeadItems] = useState<LeadItem[]>(INITIAL_LEAD_ITEMS);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [selectedEntry, setSelectedEntry] = useState<{ kind: 'pr' | 'task' | 'item'; id: string } | null>(null);
   const [sidebarMode, setSidebarMode] = useState<'main' | 'settings'>('main');
   const [activeNavId, setActiveNavId] = useState<string | null>(null);
-  const [apisSubTab, setApisSubTab] = useState<'pivot' | 'workflows' | 'tools' | 'functions'>('pivot');
+  const [apisSubTab, setApisSubTab] = useState<'pivot' | 'workflows' | 'tools' | 'functions' | 'checkitems'>('pivot');
   const [knowledgeSubTab, setKnowledgeSubTab] = useState<'manuals' | 'modules' | 'skills' | 'blueprint'>('manuals');
-  const [documentsSubTab, setDocumentsSubTab] = useState<'apis' | 'manuals' | 'skills'>('apis');
+  const [documentsSubTab, setDocumentsSubTab] = useState<DocumentsSubTab>('overview');
   // Workbench 会话提升到全局：Sidebar Workbench 聚类 panel 直接渲染会话管理列表（12-10 拍板）
   const [agentSessions, setAgentSessions] = useState<AgentSession[]>(() => createInitialSessions());
   const [activeAgentSessionId, setActiveAgentSessionId] = useState<string | null>(null);
@@ -265,6 +316,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     'invite' | 'database' | 'git' | 'create-ws' | 'external-api' | null
   >(null);
   const [gitPrs, setGitPrs] = useState<GitPrReviewItem[]>(INITIAL_GIT_PRS);
+  // Review Gate 全局选中态：默认落在第一个待检视 PR（Linear To review 默认语义）
+  const [selectedGitPrId, setSelectedGitPrId] = useState<string | null>(
+    INITIAL_GIT_PRS.find(p => p.status === 'pending_review')?.id ?? INITIAL_GIT_PRS[0]?.id ?? null
+  );
+  const [gitPrPanelFilter, setGitPrPanelFilter] = useState<'to_review' | 'created'>('to_review');
 
   const currentWorkspace =
     workspaces.find(w => w.id === currentWorkspaceId) || workspaces[0];
@@ -1301,7 +1357,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               }
             ]
           : [])
-      ]
+      ],
+      github: {
+        repo: 'cae/business-apps',
+        number: nextNum,
+        url: `https://github.com/cae/business-apps/issues/${nextNum}`,
+        state: 'open'
+      },
+      state7: isDelegated ? 'executing' : 'draft',
+      tier: 'light',
+      reworkCount: 0,
+      quota: { machineHours: 10, tokens: 500_000, usedMachineHours: 0, usedTokens: 0 },
+      baseline: 'none'
     };
 
     setDigitalTasks(prev => [newTask, ...prev]);
@@ -1318,6 +1385,128 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         : `创建待委派任务 ${code}`
     });
     return newTask;
+  };
+
+  // ===== 门禁与生命周期动作（IA-Design §3/§5，七态迁移走 utils/requirementUtils 判定）=====
+  const transitionTaskState7 = (taskId: string, fn: (t: DigitalTask) => DigitalTask) => {
+    setDigitalTasks(prev => prev.map(t => (t.id === taskId ? fn(t) : t)));
+  };
+
+  /** G1 签字：草稿/待签 → 执行中（未关闭澄清单的阻塞由视图层 checkG1Signable 提示） */
+  const signTaskG1 = (taskId: string) => {
+    transitionTaskState7(taskId, t =>
+      t.state7 === 'draft' || t.state7 === 'pending-sign'
+        ? { ...t, state7: 'executing', status: 'in_progress' }
+        : t
+    );
+  };
+
+  /** G2 放行：待批 → 已交付（正式基线未补签由视图层 checkG2Approvable 拦截） */
+  const approveTaskG2 = (taskId: string) => {
+    transitionTaskState7(taskId, t =>
+      t.state7 === 'pending-approval'
+        ? { ...t, state7: 'delivered', status: 'done', github: { ...t.github, state: 'closed' } }
+        : t
+    );
+  };
+
+  /** G2 退回：待批 → 执行中 */
+  const rejectTaskG2 = (taskId: string) => {
+    transitionTaskState7(taskId, t =>
+      t.state7 === 'pending-approval' ? { ...t, state7: 'executing' } : t
+    );
+  };
+
+  /** 解除阻塞 → 执行中，返工计数清零（核心任务解冻需人执行，轻量由 Intake 重置） */
+  const unblockTask = (taskId: string) => {
+    transitionTaskState7(taskId, t =>
+      t.state7 === 'blocked' ? { ...t, state7: 'executing', reworkCount: 0 } : t
+    );
+  };
+
+  /** 终止：任意活跃态 → 取消 */
+  const cancelTask = (taskId: string) => {
+    transitionTaskState7(taskId, t =>
+      t.state7 !== 'delivered' && t.state7 !== 'cancelled'
+        ? { ...t, state7: 'cancelled', github: { ...t.github, state: 'closed' } }
+        : t
+    );
+  };
+
+  /** 需求线索转化：生成草稿态需求线（gh#N 血缘），材料作为来源挂进追溯链 */
+  const convertLead = (leadId: string) => {
+    const lead = leadItems.find(l => l.id === leadId);
+    if (!lead || lead.status !== 'pending') return;
+    const nextNum = 105 + digitalTasks.length - INITIAL_DIGITAL_TASKS.length;
+    const newTask: DigitalTask = {
+      id: `task-${Date.now().toString(36)}`,
+      code: `CAE-${nextNum}`,
+      title: lead.summary.length > 30 ? `${lead.summary.slice(0, 30)}…` : lead.summary,
+      description: lead.draft,
+      status: 'backlog',
+      category: 'workflow_edit',
+      priority: 'medium',
+      ownerName: 'CAE Lead',
+      delegateAgentId: null,
+      departmentId: 'platform-core',
+      departmentLabel: '平台核心部',
+      labels: ['需求线索转化'],
+      createdMinutesAgo: 0,
+      updatedMinutesAgo: 0,
+      updatedLabel: 'just now',
+      createdLabel: 'just now',
+      sessionTitle: '待委派数字员工',
+      sessionState: 'waiting',
+      executionSummary: `来源渠道：${lead.sourceChannel}。Intake 草案待收敛规格后发起 G1。`,
+      executionProgress: 0,
+      agentPlanSteps: [{ label: '等待 Intake 收敛规格', done: false }],
+      activities: [
+        {
+          id: `act-${Date.now()}-lead`,
+          actor: 'Intake',
+          actorType: 'agent',
+          action: `converted lead from ${lead.sourceChannel}`,
+          timestampLabel: 'just now'
+        }
+      ],
+      github: {
+        repo: 'cae/business-apps',
+        number: nextNum,
+        url: `https://github.com/cae/business-apps/issues/${nextNum}`,
+        state: 'open'
+      },
+      state7: 'draft',
+      tier: 'light',
+      reworkCount: 0,
+      quota: { machineHours: 10, tokens: 500_000, usedMachineHours: 0, usedTokens: 0 },
+      baseline: 'none'
+    };
+    setDigitalTasks(prev => [newTask, ...prev]);
+    setLeadItems(prev =>
+      prev.map(l => (l.id === leadId ? { ...l, status: 'converted', convertedTaskId: newTask.id } : l))
+    );
+  };
+
+  const closeRequirementTicket = (ticketId: string) => {
+    setRequirementTickets(prev => prev.map(t => (t.id === ticketId ? { ...t, status: 'closed' } : t)));
+  };
+
+  /** 登记需求单；变更型影响验收 → 退回待签重走 G1 */
+  const addRequirementTicket = (input: Omit<RequirementTicket, 'id' | 'status' | 'createdLabel'>) => {
+    const ticket: RequirementTicket = {
+      ...input,
+      id: `rt-${Date.now().toString(36)}`,
+      status: 'open',
+      createdLabel: 'just now'
+    };
+    setRequirementTickets(prev => [ticket, ...prev]);
+    if (input.kind === 'change' && input.affectsAcceptance) {
+      transitionTaskState7(input.taskId, t =>
+        t.state7 === 'executing' || t.state7 === 'blocked' || t.state7 === 'pending-approval'
+          ? { ...t, state7: 'pending-sign' }
+          : t
+      );
+    }
   };
 
   const updateTaskStatus = (taskId: string, status: TaskStatus) => {
@@ -1701,6 +1890,91 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   };
 
+  /** 在 PR 概览发评论——评论作为 commented 事件进 Activity 时间线（Linear 底部评论框实测同款） */
+  const addGitPrComment = (prId: string, body: string) => {
+    const text = body.trim();
+    if (!text) return;
+    const pr = gitPrs.find(p => p.id === prId);
+    if (!pr) return;
+    setGitPrs(prev =>
+      prev.map(p =>
+        p.id === prId
+          ? {
+              ...p,
+              updatedLabel: 'just now',
+              activity: [
+                ...p.activity,
+                {
+                  id: `${p.id}-c${p.activity.length + 1}`,
+                  actor: '余浩',
+                  action: 'commented',
+                  detail: text,
+                  timeLabel: 'just now'
+                }
+              ]
+            }
+          : p
+      )
+    );
+    addAuditLog({
+      subject: 'user:y67655@gmail.com',
+      role: 'Tech-Lead-Reviewer',
+      action: `git:comment_pr:#${pr.prNumber}`,
+      resource: `repo:${pr.repo}`,
+      decision: 'ALLOW',
+      decisionTimeMs: 0.9,
+      failMode: 'normal',
+      details: `已在 PR #${pr.prNumber} 发表检视评论（${text.length} 字）`
+    });
+  };
+
+  /** 指定/移除检视人（右栏 Reviewers 行高频交互；空态回退 Linear 实测 Not requested） */
+  const toggleGitPrReviewer = (prId: string, name: string) => {
+    const pr = gitPrs.find(p => p.id === prId);
+    if (!pr) return;
+    setGitPrs(prev =>
+      prev.map(p => (p.id === prId ? { ...p, reviewers: toggleReviewer(p.reviewers, name) } : p))
+    );
+    addAuditLog({
+      subject: 'user:y67655@gmail.com',
+      role: 'Tech-Lead-Reviewer',
+      action: `git:toggle_reviewer:#${pr.prNumber}`,
+      resource: `repo:${pr.repo}`,
+      decision: 'ALLOW',
+      decisionTimeMs: 0.6,
+      failMode: 'normal',
+      details: pr.reviewers.includes(name)
+        ? `已移除 PR #${pr.prNumber} 检视人 ${name}`
+        : `已指定 PR #${pr.prNumber} 检视人 ${name}`
+    });
+  };
+
+  /** 关联/取消关联 issue（overview Link issue 卡片交互；候选池 = mock 已有 issue 号） */
+  const setGitPrLinkedIssue = (prId: string, label: string | null) => {
+    const pr = gitPrs.find(p => p.id === prId);
+    if (!pr) return;
+    setGitPrs(prev =>
+      prev.map(p =>
+        p.id === prId
+          ? { ...p, linkedIssueLabel: label === null ? undefined : label, updatedLabel: 'just now' }
+          : p
+      )
+    );
+    addAuditLog({
+      subject: 'user:y67655@gmail.com',
+      role: 'Tech-Lead-Reviewer',
+      action: label === null ? `git:unlink_issue:#${pr.prNumber}` : `git:link_issue:#${pr.prNumber}`,
+      resource: `repo:${pr.repo}`,
+      decision: 'ALLOW',
+      decisionTimeMs: 0.5,
+      failMode: 'normal',
+      details:
+        label === null
+          ? `已取消 PR #${pr.prNumber} 的关联 issue`
+          : `已将 PR #${pr.prNumber} 关联至 issue ${label}`
+    });
+  };
+
   const triggerAgentGitPrSync = () => {
     const nextNum = Math.max(...gitPrs.map(p => p.prNumber), 145) + 1;
     const newPr: GitPrReviewItem = {
@@ -1716,6 +1990,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       diffStats: { filesChanged: 3, additions: 142, deletions: 9 },
       updatedLabel: 'just now',
       summary: `${currentWorkspace.gitRepo.syncAgent} 已自动拉取 ${currentWorkspace.gitRepo.repoName} 最新提交，生成 6-Hook 契约并完成后台单测，等待研发检视。`,
+      baseBranch: 'master',
+      author: '余浩',
+      hasConflicts: false,
+      reviewers: ['余浩'],
+      files: [
+        { path: 'capabilities/starccm-multiphase.yaml', additions: 9, deletions: 0, category: 'implementation' },
+        { path: 'shims/starccm_multiphase/driver.py', additions: 108, deletions: 9, category: 'implementation' },
+        { path: 'tests/test_starccm_multiphase.py', additions: 25, deletions: 0, category: 'tests' }
+      ],
+      activity: [
+        { id: `pr${nextNum}-e1`, actor: '余浩', action: 'Opened this review', timeLabel: 'just now' },
+        { id: `pr${nextNum}-e2`, actor: currentWorkspace.gitRepo.syncAgent, action: 'pushed 1 commit', detail: '生成 6-Hook 契约', timeLabel: 'just now' }
+      ],
       diffHunk: `--- a/capabilities/starccm-multiphase.yaml\n+++ b/capabilities/starccm-multiphase.yaml\n@@ -1,4 +1,9 @@\n service: starccm-multiphase-service\n+lifecycle:\n+  prepare: /v1/prepare\n+  run: /v1/run\n+  status: /v1/status\n+  collect: /v1/collect`
     };
     setGitPrs(prev => [newPr, ...prev]);
@@ -1803,8 +2090,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setIsCommandPaletteOpen,
         digitalEmployees,
         digitalTasks,
+        checkItems,
+        requirementTickets,
+        setRequirementTickets,
+        defectTickets,
+        interventionRecords,
+        leadItems,
+        signTaskG1,
+        approveTaskG2,
+        rejectTaskG2,
+        unblockTask,
+        cancelTask,
+        convertLead,
+        closeRequirementTicket,
+        addRequirementTicket,
         selectedTaskId,
         setSelectedTaskId,
+        selectedEntry,
+        selectedGitPrId,
+        setSelectedGitPrId,
+        gitPrPanelFilter,
+        setGitPrPanelFilter,
+        setSelectedEntry,
         sidebarMode,
         setSidebarMode,
         activeNavId,
@@ -1848,6 +2155,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         gitPrs,
         approveGitPr,
         requestChangesGitPr,
+        addGitPrComment,
+        toggleGitPrReviewer,
+        setGitPrLinkedIssue,
         triggerAgentGitPrSync
       }}
     >

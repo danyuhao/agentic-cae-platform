@@ -5,9 +5,22 @@ import {
   filterAndSortTasks,
   resolveLiveTaskExecution,
   TaskDelegateFilter,
+  TaskGateFilter,
   TaskStatusTab,
   TaskTimeSort
 } from '../../utils/taskUtils';
+import {
+  checkG1Signable,
+  checkG2Approvable,
+  gateWaitingLabel,
+  ghRefLabel,
+  ghShortLabel,
+  isQuotaWarning,
+  quotaPercent,
+  reworkLimit,
+  state7BadgeColor,
+  state7Label
+} from '../../utils/requirementUtils';
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -19,15 +32,77 @@ import {
   CircleDot,
   Clock,
   CornerDownRight,
+  ExternalLink,
+  FileWarning,
   GitBranch,
+  GitPullRequest,
   Layers,
   PackageCheck,
   Plus,
   Search,
+  ShieldAlert,
   Sparkles,
   User,
   X
 } from 'lucide-react';
+
+/** 基线状态显示（IA-Design §3.3 头部徽章区） */
+const BASELINE_META: Record<DigitalTask['baseline'], { label: string; tone: string }> = {
+  none: { label: '无基线', tone: 'text-[#5e636e]' },
+  provisional: { label: '准基线 · 待补签', tone: 'text-[#f2c94c]' },
+  official: { label: '正式基线 · 已补签', tone: 'text-[#4cb782]' }
+};
+
+/** 仓侧 issue 评论流 mock（IA-Design §3.3：issue 即真实代码仓 issue，评论区双向同步） */
+interface RepoComment {
+  id: string;
+  author: string;
+  role: string;
+  timeLabel: string;
+  body: string;
+  source: 'repo' | 'platform';
+}
+
+const REPO_COMMENTS: Record<string, RepoComment[]> = {
+  'task-104': [
+    {
+      id: 'rc-104-1',
+      author: 'Committer Li',
+      role: 'committer',
+      timeLabel: '20h ago',
+      body: 'rt-001 容差带已确认为 ±2%，澄清关闭。等 G2 放行，正式基线已补签。',
+      source: 'repo'
+    },
+    {
+      id: 'rc-104-2',
+      author: 'CAE Lead',
+      role: '需求拍板',
+      timeLabel: '6h ago',
+      body: 'iv-002 的直通改动被 CHK-001 拦了一次，回滚后按检查项重提，已计入度量。',
+      source: 'repo'
+    }
+  ],
+  'task-103': [
+    {
+      id: 'rc-103-1',
+      author: 'Committer Wang',
+      role: 'committer',
+      timeLabel: '2h ago',
+      body: '准基线已在 ④ 阶段生成，补签后 G2 才放行。rt-003 的验收收紧如果确认，要退回待签重走 G1。',
+      source: 'repo'
+    }
+  ],
+  'task-102': [
+    {
+      id: 'rc-102-1',
+      author: 'Intake',
+      role: 'agent',
+      timeLabel: '3h ago',
+      body: '本需求由需求线索 lead-003（企业微信 · 航空气动部）转化，规格草案待收敛。rt-002 未关闭前 G1 不可签。',
+      source: 'repo'
+    }
+  ]
+};
 
 const STATUS_META: Record<TaskStatus, { label: string; short: string }> = {
   backlog: { label: '待委派 Backlog', short: '待委派' },
@@ -63,12 +138,24 @@ export const MyIssuesView: React.FC = () => {
     delegateTaskToAgent,
     setActiveTab,
     setSelectedWorkflow,
-    setSelectedModuleId
+    setSelectedModuleId,
+    requirementTickets,
+    defectTickets,
+    interventionRecords,
+    signTaskG1,
+    approveTaskG2,
+    rejectTaskG2,
+    unblockTask,
+    cancelTask,
+    closeRequirementTicket,
+    addRequirementTicket
   } = useApp();
 
   const [statusTab, setStatusTab] = useState<TaskStatusTab>('all');
   const [timeSort, setTimeSort] = useState<TaskTimeSort>('updated_desc');
   const [delegateFilter, setDelegateFilter] = useState<TaskDelegateFilter>('all');
+  /** 门禁队列过滤（12-16 拍板：G1/G2 队列自 Review Gate 并入 Issues——state7 过滤） */
+  const [gateFilter, setGateFilter] = useState<TaskGateFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [resourcesExpanded, setResourcesExpanded] = useState(true);
 
@@ -82,6 +169,16 @@ export const MyIssuesView: React.FC = () => {
   const [newDept, setNewDept] = useState<'ev-powertrain' | 'aero-research' | 'platform-core'>('ev-powertrain');
   const [formError, setFormError] = useState('');
 
+  // 评论区本地状态（仓侧双向同步 mock：平台发表的评论标注来源并「回写仓侧」）
+  const [commentDraft, setCommentDraft] = useState('');
+  const [postedComments, setPostedComments] = useState<Array<RepoComment & { taskId: string }>>([]);
+
+  // 侧栏「登记需求单」小表单（IA-Design §6：变更型从 issue 详情发起）
+  const [isAddingTicket, setIsAddingTicket] = useState(false);
+  const [ticketKind, setTicketKind] = useState<'clarify' | 'change'>('clarify');
+  const [ticketTitle, setTicketTitle] = useState('');
+  const [ticketAffects, setTicketAffects] = useState(false);
+
   const visibleTasks = useMemo(
     () =>
       filterAndSortTasks({
@@ -89,9 +186,10 @@ export const MyIssuesView: React.FC = () => {
         statusTab,
         timeSort,
         delegateFilter,
-        searchQuery
+        searchQuery,
+        gateFilter
       }),
-    [digitalTasks, statusTab, timeSort, delegateFilter, searchQuery]
+    [digitalTasks, statusTab, timeSort, delegateFilter, searchQuery, gateFilter]
   );
 
   const counts = useMemo(
@@ -100,7 +198,9 @@ export const MyIssuesView: React.FC = () => {
       backlog: digitalTasks.filter(t => t.status === 'backlog').length,
       in_progress: digitalTasks.filter(t => t.status === 'in_progress').length,
       in_review: digitalTasks.filter(t => t.status === 'in_review').length,
-      done: digitalTasks.filter(t => t.status === 'done').length
+      done: digitalTasks.filter(t => t.status === 'done').length,
+      g1: digitalTasks.filter(t => t.state7 === 'pending-sign').length,
+      g2: digitalTasks.filter(t => t.state7 === 'pending-approval').length
     }),
     [digitalTasks]
   );
@@ -197,6 +297,56 @@ export const MyIssuesView: React.FC = () => {
     const liveExec = resolveLiveTaskExecution(selectedTask, workflows);
     const linkedMod = modules.find(m => m.id === selectedTask.moduleId);
 
+    // ===== 需求线派生数据（IA-Design §3：七态 / 门禁前置 / 配额 / 三类单据）=====
+    const taskTickets = requirementTickets.filter(t => t.taskId === selectedTask.id);
+    const taskDefects = defectTickets.filter(d => d.taskId === selectedTask.id);
+    const taskInterventions = interventionRecords.filter(i => i.taskId === selectedTask.id);
+    const g1Check = checkG1Signable(requirementTickets, selectedTask.id);
+    const g2Check = checkG2Approvable(selectedTask.baseline);
+    const quotaPct = quotaPercent(selectedTask.quota);
+    const quotaWarn = isQuotaWarning(selectedTask.quota);
+    const waitingLabel = gateWaitingLabel(selectedTask.state7);
+    const taskComments: RepoComment[] = [
+      ...(REPO_COMMENTS[selectedTask.id] || []),
+      ...postedComments.filter(c => c.taskId === selectedTask.id)
+    ];
+
+    // 发表评论 → 回写代码仓 issue（mock，带来源标注）
+    const postComment = (e: React.FormEvent) => {
+      e.preventDefault();
+      const body = commentDraft.trim();
+      if (!body) return;
+      setPostedComments(prev => [
+        ...prev,
+        {
+          id: `pc-${Date.now()}`,
+          taskId: selectedTask.id,
+          author: 'CAE Lead',
+          role: '需求拍板',
+          timeLabel: 'just now',
+          body,
+          source: 'platform'
+        }
+      ]);
+      setCommentDraft('');
+    };
+
+    // 登记需求单（变更型影响验收 → AppContext 内退回待签重走 G1）
+    const submitTicket = () => {
+      const title = ticketTitle.trim();
+      if (!title) return;
+      addRequirementTicket({
+        kind: ticketKind,
+        taskId: selectedTask.id,
+        title,
+        detail: '',
+        ...(ticketKind === 'change' ? { affectsAcceptance: ticketAffects } : {})
+      });
+      setTicketTitle('');
+      setTicketAffects(false);
+      setIsAddingTicket(false);
+    };
+
     return (
       <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
         {/* Top Breadcrumb Bar */}
@@ -211,7 +361,15 @@ export const MyIssuesView: React.FC = () => {
               <span>My Issues</span>
             </button>
             <span className="text-[#5e636e]">›</span>
-            <span className="font-mono text-[12px] text-[#9a9aa2] shrink-0">{selectedTask.code}</span>
+            <a
+              href={selectedTask.github.url}
+              target="_blank"
+              rel="noreferrer"
+              className="font-mono text-[12px] text-[#9a9aa2] hover:text-[#8b95e8] shrink-0 flex items-center gap-1 transition-colors"
+            >
+              {ghRefLabel(selectedTask.github)}
+              <ExternalLink className="w-3 h-3" />
+            </a>
             <span className="text-[13px] text-[#e5e5ee] truncate">{selectedTask.title}</span>
           </div>
 
@@ -241,6 +399,163 @@ export const MyIssuesView: React.FC = () => {
                   {selectedTask.description}
                 </p>
               </div>
+
+              {/* 需求卡头部徽章区（IA-Design §3.3：七态 / 分级 / 轮次 / 配额 / 基线） */}
+              <section className="rounded-[8px] border border-white/[0.07] bg-[#191a23]/70 px-4 py-3.5 space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[5px] bg-white/[0.04] border border-white/[0.06] text-[12px] text-[#e5e5ee]">
+                    <span
+                      className="w-1.5 h-1.5 rounded-full"
+                      style={{ backgroundColor: state7BadgeColor(selectedTask.state7) }}
+                    />
+                    {state7Label(selectedTask.state7)}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-[5px] bg-white/[0.04] border border-white/[0.06] text-[12px] text-[#9a9aa2]">
+                    {selectedTask.tier === 'light' ? '轻量迭代' : '核心组件'}
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-[5px] bg-white/[0.04] border border-white/[0.06] text-[12px] ${
+                      selectedTask.reworkCount >= reworkLimit(selectedTask.tier)
+                        ? 'text-[#e5484d]'
+                        : 'text-[#9a9aa2]'
+                    }`}
+                  >
+                    返工 {selectedTask.reworkCount}/{reworkLimit(selectedTask.tier)} 轮
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-[5px] bg-white/[0.04] border border-white/[0.06] text-[12px] ${BASELINE_META[selectedTask.baseline].tone}`}
+                  >
+                    {BASELINE_META[selectedTask.baseline].label}
+                  </span>
+                </div>
+
+                {/* 配额进度（80% 预警线） */}
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3 text-[12px]">
+                    <span className="text-[#5e636e] w-14 shrink-0">机时配额</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                      <div
+                        className={`h-full ${quotaWarn ? 'bg-[#f2994a]' : 'bg-[#5e6ad2]'}`}
+                        style={{ width: `${Math.min(quotaPct.machine, 100)}%` }}
+                      />
+                    </div>
+                    <span className="font-mono tabular-nums text-[#9a9aa2] shrink-0">
+                      {selectedTask.quota.usedMachineHours}/{selectedTask.quota.machineHours}h · {quotaPct.machine}%
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3 text-[12px]">
+                    <span className="text-[#5e636e] w-14 shrink-0">Token 配额</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                      <div
+                        className={`h-full ${quotaWarn ? 'bg-[#f2994a]' : 'bg-[#5e6ad2]'}`}
+                        style={{ width: `${Math.min(quotaPct.token, 100)}%` }}
+                      />
+                    </div>
+                    <span className="font-mono tabular-nums text-[#9a9aa2] shrink-0">
+                      {(selectedTask.quota.usedTokens / 10000).toFixed(1)}/
+                      {(selectedTask.quota.tokens / 10000).toFixed(1)}万 · {quotaPct.token}%
+                    </span>
+                  </div>
+                  {quotaWarn && (
+                    <div className="flex items-center gap-1.5 text-[12px] text-[#f2994a]">
+                      <ShieldAlert className="w-3.5 h-3.5" />
+                      <span>配额已达 80% 预警线，Intake 与执行 agent 已收到小额追加评估通知</span>
+                    </div>
+                  )}
+                </div>
+              </section>
+
+              {/* 门禁等待指示（Devin 等待形态，IA-Design §3.4：人可在本处或 Inbox 决策点处理） */}
+              {waitingLabel && (
+                <section className="rounded-[8px] border border-[#f2c94c]/25 bg-[#f2c94c]/[0.045] px-4 py-3.5 space-y-2.5">
+                  <div className="flex items-center gap-2 text-[13px]">
+                    <Clock className="w-3.5 h-3.5 text-[#f2c94c]" />
+                    <span className="font-medium text-[#f2c94c]">{waitingLabel}</span>
+                    <span className="text-[12px] text-[#9a9aa2]">· agent 等待下一步指示</span>
+                  </div>
+                  {selectedTask.state7 === 'pending-sign' && !g1Check.ok && (
+                    <div className="flex items-center gap-1.5 text-[12px] text-[#9a9aa2]">
+                      <FileWarning className="w-3.5 h-3.5 text-[#f2c94c]" />
+                      <span>{g1Check.reasons.join('；')}，关闭后才能签字</span>
+                    </div>
+                  )}
+                  {selectedTask.state7 === 'pending-approval' && !g2Check.ok && (
+                    <div className="flex items-center gap-1.5 text-[12px] text-[#9a9aa2]">
+                      <FileWarning className="w-3.5 h-3.5 text-[#f2c94c]" />
+                      <span>{g2Check.reasons.join('；')}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2 pt-0.5">
+                    {selectedTask.state7 === 'pending-sign' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => signTaskG1(selectedTask.id)}
+                          disabled={!g1Check.ok}
+                          className="linear-btn-primary px-3 py-1 rounded-[6px] text-[12px] font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          G1 需求签字
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => cancelTask(selectedTask.id)}
+                          className="linear-btn-ghost px-3 py-1 rounded-[6px] text-[12px] cursor-pointer"
+                        >
+                          终止需求
+                        </button>
+                      </>
+                    )}
+                    {selectedTask.state7 === 'pending-approval' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => approveTaskG2(selectedTask.id)}
+                          disabled={!g2Check.ok}
+                          className="linear-btn-primary px-3 py-1 rounded-[6px] text-[12px] font-medium cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        >
+                          G2 发布放行
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => rejectTaskG2(selectedTask.id)}
+                          className="linear-btn-secondary px-3 py-1 rounded-[6px] text-[12px] cursor-pointer"
+                        >
+                          G2 退回返工
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </section>
+              )}
+
+              {/* 阻塞态处理（核心任务须人解除，轻量由 Intake 重置，IA-Design §4 状态机） */}
+              {selectedTask.state7 === 'blocked' && (
+                <section className="rounded-[8px] border border-[#e5484d]/25 bg-[#e5484d]/[0.045] px-4 py-3.5 space-y-2.5">
+                  <div className="flex items-center gap-2 text-[13px]">
+                    <ShieldAlert className="w-3.5 h-3.5 text-[#e5484d]" />
+                    <span className="font-medium text-[#e5484d]">任务阻塞</span>
+                    <span className="text-[12px] text-[#9a9aa2]">
+                      返工超限或配额耗尽 · 已生成排查材料上报
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 pt-0.5">
+                    <button
+                      type="button"
+                      onClick={() => unblockTask(selectedTask.id)}
+                      className="linear-btn-primary px-3 py-1 rounded-[6px] text-[12px] font-medium cursor-pointer"
+                    >
+                      {selectedTask.tier === 'core' ? '人类负责人解除阻塞' : 'Intake 重置轮次'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => cancelTask(selectedTask.id)}
+                      className="linear-btn-ghost px-3 py-1 rounded-[6px] text-[12px] cursor-pointer"
+                    >
+                      终止需求
+                    </button>
+                  </div>
+                </section>
+              )}
 
               {/* Resources Section (Matches Linear Devin Session row) */}
               <section className="space-y-2.5">
@@ -413,6 +728,64 @@ export const MyIssuesView: React.FC = () => {
                 </div>
               </div>
             </section>
+
+              {/* 评论区：仓侧 issue 原生评论流双向同步（IA-Design §3.3，mock） */}
+              <section className="space-y-4 pt-4 border-t border-white/[0.06]">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-[15px] font-medium text-[#e5e5ee]">评论区</h2>
+                  <span className="text-[12px] text-[#9a9aa2] flex items-center gap-1">
+                    <GitPullRequest className="w-3 h-3" />
+                    与 {ghRefLabel(selectedTask.github)} 双向同步
+                  </span>
+                </div>
+
+                <div className="space-y-3">
+                  {taskComments.length === 0 && (
+                    <div className="text-[12px] text-[#5e636e]">
+                      暂无评论，平台发表的评论将回写代码仓 issue。
+                    </div>
+                  )}
+                  {taskComments.map(c => (
+                    <div key={c.id} className="flex items-start gap-2.5">
+                      <span className="w-6 h-6 rounded-full bg-white/[0.075] flex items-center justify-center text-[11px] text-[#e5e5ee] shrink-0">
+                        {c.author.slice(0, 1)}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 text-[12px] flex-wrap">
+                          <span className="text-[#e5e5ee] font-medium">{c.author}</span>
+                          <span className="px-1.5 py-0.5 rounded-[4px] bg-white/[0.04] text-[10px] text-[#9a9aa2]">
+                            {c.role}
+                          </span>
+                          <span className="text-[#5e636e]">{c.timeLabel}</span>
+                          <span
+                            className={`text-[10px] ${c.source === 'platform' ? 'text-[#8b95e8]' : 'text-[#5e636e]'}`}
+                          >
+                            {c.source === 'platform' ? '来自平台 · 已回写仓侧' : '仓侧'}
+                          </span>
+                        </div>
+                        <p className="text-[13px] text-[#e5e5ee]/85 mt-0.5">{c.body}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <form onSubmit={postComment} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={commentDraft}
+                    onChange={e => setCommentDraft(e.target.value)}
+                    placeholder={`评论将回写至 ${ghRefLabel(selectedTask.github)}…`}
+                    aria-label="发表评论"
+                    className="flex-1 bg-[#191a23] border border-white/[0.08] rounded-[6px] px-3 py-1.5 text-[13px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none focus:border-[#5e6ad2]"
+                  />
+                  <button
+                    type="submit"
+                    className="linear-btn-secondary px-3 py-1.5 rounded-[6px] text-[12px] cursor-pointer shrink-0"
+                  >
+                    发表评论（回写仓侧）
+                  </button>
+                </form>
+              </section>
             </div>
           </div>
 
@@ -499,6 +872,155 @@ export const MyIssuesView: React.FC = () => {
                 ))}
               </div>
             </div>
+
+            {/* 三类单据（IA-Design §3.3 侧栏：需求单 / 缺陷单 / 介入记录） */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="text-[11px] text-[#5e636e]">需求单 ({taskTickets.length})</div>
+                <button
+                  type="button"
+                  onClick={() => setIsAddingTicket(prev => !prev)}
+                  className="text-[11px] text-[#9a9aa2] hover:text-[#e5e5ee] flex items-center gap-0.5 cursor-pointer transition-colors"
+                >
+                  <Plus className="w-3 h-3" />
+                  登记
+                </button>
+              </div>
+
+              {isAddingTicket && (
+                <div className="rounded-[6px] border border-white/[0.08] p-2 space-y-1.5 bg-white/[0.02]">
+                  <div className="flex items-center gap-1">
+                    {(['clarify', 'change'] as const).map(k => (
+                      <button
+                        key={k}
+                        type="button"
+                        onClick={() => setTicketKind(k)}
+                        className={`px-2 py-0.5 rounded-[4px] text-[11px] cursor-pointer transition-colors ${
+                          ticketKind === k
+                            ? 'bg-white/[0.1] text-[#e5e5ee]'
+                            : 'text-[#9a9aa2] hover:text-[#e5e5ee]'
+                        }`}
+                      >
+                        {k === 'clarify' ? '澄清' : '变更'}
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    value={ticketTitle}
+                    onChange={e => setTicketTitle(e.target.value)}
+                    placeholder="一句话说明要点"
+                    aria-label="需求单标题"
+                    className="w-full bg-[#191a23] border border-white/[0.08] rounded-[5px] px-2 py-1 text-[12px] text-[#e5e5ee] placeholder-[#5e636e] focus:outline-none"
+                  />
+                  {ticketKind === 'change' && (
+                    <label className="flex items-center gap-1.5 text-[11px] text-[#9a9aa2] cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={ticketAffects}
+                        onChange={e => setTicketAffects(e.target.checked)}
+                      />
+                      影响验收标准（退回待签重走 G1）
+                    </label>
+                  )}
+                  <button
+                    type="button"
+                    onClick={submitTicket}
+                    className="linear-btn-primary px-2.5 py-1 rounded-[5px] text-[11px] cursor-pointer"
+                  >
+                    提交登记
+                  </button>
+                </div>
+              )}
+
+              {taskTickets.map(t => (
+                <div key={t.id} className="flex items-start gap-2 text-[12px]">
+                  <span
+                    className={`px-1.5 py-0.5 rounded-[4px] text-[10px] shrink-0 ${
+                      t.kind === 'clarify'
+                        ? 'bg-[#5e6ad2]/20 text-[#8b95e8]'
+                        : 'bg-[#f2994a]/20 text-[#f2994a]'
+                    }`}
+                  >
+                    {t.kind === 'clarify' ? '澄清' : '变更'}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="text-[#e5e5ee]">{t.title}</span>
+                    {t.status === 'closed' && <span className="text-[#5e636e] ml-1.5">已关闭</span>}
+                  </div>
+                  {t.status === 'open' && (
+                    <button
+                      type="button"
+                      onClick={() => closeRequirementTicket(t.id)}
+                      title="关闭需求单"
+                      aria-label="关闭需求单"
+                      className="text-[#5e636e] hover:text-[#e5e5ee] cursor-pointer shrink-0 transition-colors"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* 缺陷单 */}
+            {taskDefects.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[11px] text-[#5e636e]">缺陷单 ({taskDefects.length})</div>
+                {taskDefects.map(d => (
+                  <div key={d.id} className="text-[12px] space-y-0.5">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`px-1.5 py-0.5 rounded-[4px] text-[10px] font-medium shrink-0 ${
+                          d.severity === 'P0' || d.severity === 'P1'
+                            ? 'bg-[#e5484d]/20 text-[#e5484d]'
+                            : 'bg-[#f2994a]/20 text-[#f2994a]'
+                        }`}
+                      >
+                        {d.severity}
+                      </span>
+                      <span className="text-[#e5e5ee] truncate">{d.summary}</span>
+                    </div>
+                    <div className="text-[11px] text-[#5e636e]">
+                      返工 {d.reworkCount} 轮 · {d.status === 'open' ? '未修复' : '已修复'}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* 介入记录（含 baseVersion 乐观锁与门禁结果） */}
+            {taskInterventions.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[11px] text-[#5e636e]">介入记录 ({taskInterventions.length})</div>
+                {taskInterventions.map(iv => (
+                  <div key={iv.id} className="text-[12px] space-y-0.5">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={`px-1.5 py-0.5 rounded-[4px] text-[10px] shrink-0 ${
+                          iv.kind === 'correction'
+                            ? 'bg-[#5e6ad2]/20 text-[#8b95e8]'
+                            : 'bg-[#f2c94c]/20 text-[#f2c94c]'
+                        }`}
+                      >
+                        {iv.kind === 'correction' ? '纠错' : '改判'}
+                      </span>
+                      <span className="font-mono text-[11px] text-[#9a9aa2]">base={iv.baseVersion}</span>
+                      {iv.gateResult && (
+                        <span
+                          className={`text-[10px] ${
+                            iv.gateResult === 'passed' ? 'text-[#4cb782]' : 'text-[#e5484d]'
+                          }`}
+                        >
+                          门禁{iv.gateResult === 'passed' ? '通过' : '失败'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#9a9aa2]">{iv.note}</div>
+                  </div>
+                ))}
+              </div>
+            )}
 
             {/* Department & Module */}
             <div className="space-y-1.5">
@@ -636,6 +1158,18 @@ export const MyIssuesView: React.FC = () => {
               <option value="all" className="bg-[#191a23]">全部任务归属</option>
               <option value="delegated" className="bg-[#191a23]">已委派数字员工</option>
               <option value="unassigned" className="bg-[#191a23]">待指派</option>
+            </select>
+
+            {/* Gate Filter（12-16 拍板：G1/G2 队列自 Review Gate 并入——state7 过滤） */}
+            <select
+              aria-label="按门禁队列筛选"
+              value={gateFilter}
+              onChange={e => setGateFilter(e.target.value as TaskGateFilter)}
+              className="hidden lg:block bg-white/[0.03] border border-white/[0.07] rounded-[6px] px-2.5 py-1 text-[12px] text-[#e5e5ee] focus:outline-none cursor-pointer"
+            >
+              <option value="all" className="bg-[#191a23]">门禁: 全部</option>
+              <option value="g1" className="bg-[#191a23]">G1 待签 ({counts.g1})</option>
+              <option value="g2" className="bg-[#191a23]">G2 待批 ({counts.g2})</option>
             </select>
           </div>
         </div>
@@ -777,13 +1311,36 @@ export const MyIssuesView: React.FC = () => {
 
                       {renderStatusIcon(task.status)}
 
+                      <span
+                        className="px-1.5 py-0.5 rounded-[4px] text-[10px] shrink-0 hidden lg:inline-flex items-center gap-1"
+                        style={{
+                          backgroundColor: `${state7BadgeColor(task.state7)}18`,
+                          color: state7BadgeColor(task.state7)
+                        }}
+                      >
+                        {state7Label(task.state7)}
+                      </span>
+
                       <span className="text-[15px] font-medium text-[#e5e5ee] group-hover:text-[#e5e5ee] truncate transition-colors">
                         {task.title}
                       </span>
                     </div>
 
-                    {/* Right Group: 4. Category + Digital Employee Delegate + 5. Time */}
+                    {/* Right Group: 血缘徽标 + 分级 + Category + Digital Employee Delegate + Time */}
                     <div className="flex items-center gap-4 shrink-0">
+                      <a
+                        href={task.github.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={e => e.stopPropagation()}
+                        title={`仓侧血缘 ${task.github.repo}#${task.github.number} · ${task.github.state}`}
+                        className="font-mono tabular-nums text-[10px] px-1.5 py-0.5 rounded-[4px] bg-white/[0.04] border border-white/[0.06] text-[#9a9aa2] hover:text-[#8b95e8] transition-colors"
+                      >
+                        {ghShortLabel(task.github)}
+                      </a>
+                      <span className="px-1.5 py-0.5 rounded-[4px] bg-white/[0.04] border border-white/[0.06] text-[10px] text-[#9a9aa2]">
+                        {task.tier === 'light' ? '轻量' : '核心'}
+                      </span>
                       <span className="hidden md:inline text-[12px] text-[#9a9aa2]">
                         {CATEGORY_META[task.category]}
                       </span>

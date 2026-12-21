@@ -35,6 +35,40 @@ test('filterAndSortTasks filters by status tab, time window, and sorts chronolog
   assert.equal(unassigned[0].code, 'CAE-101');
 });
 
+test('filterAndSortTasks gateFilter：G1 待签 / G2 待批 = state7 过滤（12-16 队列并入 Issues）', () => {
+  const g1 = filterAndSortTasks({
+    tasks: INITIAL_DIGITAL_TASKS,
+    statusTab: 'all',
+    timeSort: 'updated_desc',
+    delegateFilter: 'all',
+    searchQuery: '',
+    gateFilter: 'g1'
+  });
+  assert.ok(g1.length > 0);
+  assert.ok(g1.every(t => t.state7 === 'pending-sign'));
+
+  const g2 = filterAndSortTasks({
+    tasks: INITIAL_DIGITAL_TASKS,
+    statusTab: 'all',
+    timeSort: 'updated_desc',
+    delegateFilter: 'all',
+    searchQuery: '',
+    gateFilter: 'g2'
+  });
+  assert.ok(g2.length > 0);
+  assert.ok(g2.every(t => t.state7 === 'pending-approval'));
+
+  // 缺省 gateFilter = 'all'，不过滤（向后兼容既有调用）
+  const all = filterAndSortTasks({
+    tasks: INITIAL_DIGITAL_TASKS,
+    statusTab: 'all',
+    timeSort: 'updated_desc',
+    delegateFilter: 'all',
+    searchQuery: ''
+  });
+  assert.equal(all.length, INITIAL_DIGITAL_TASKS.length);
+});
+
 test('resolveLiveTaskExecution reads live Temporal workflow node progress for simulation task detail', () => {
   const simTask = INITIAL_DIGITAL_TASKS.find(t => t.code === 'CAE-103');
   assert.ok(simTask);

@@ -8,14 +8,12 @@ import { KnowledgeView } from './components/knowledge/KnowledgeView';
 import { DocumentsView } from './components/documents/DocumentsView';
 import { AgentHubView } from './components/agent/AgentHubView';
 import { ModuleWorkspace } from './components/module/ModuleWorkspace';
-import { ArchitectureMap } from './components/architecture/ArchitectureMap';
 import { WorkflowStudio } from './components/workflow/WorkflowStudio';
 import { RegistryView } from './components/registry/RegistryView';
 import { CapacityScheduler } from './components/capacity/CapacityScheduler';
 import { HostsView } from './components/capacity/HostsView';
 import { SidecarMeshView } from './components/mesh/SidecarMeshView';
 import { ProvisionView } from './components/provision/ProvisionView';
-import { DatabaseConsole } from './components/database/DatabaseConsole';
 import { ServiceLifecycleManager } from './components/lifecycle/ServiceLifecycleManager';
 import { ArtifactViewerModal } from './components/artifacts/ArtifactViewerModal';
 import { GeminiAgentAssistant } from './components/agent/GeminiAgentAssistant';
@@ -42,10 +40,8 @@ const MainLayout: React.FC = () => {
             {activeTab === 'module-view' && <ModuleWorkspace />}
             {activeTab === 'ws-overview' && <WorkspaceOverview />}
             {activeTab === 'ws-functions' && <WorkspaceFunctionsView />}
-            {activeTab === 'architecture' && <ArchitectureMap />}
             {activeTab === 'workflows' && <WorkflowStudio />}
             {(activeTab === 'service-lifecycle' || activeTab === 'agent-gate') && <ServiceLifecycleManager />}
-            {activeTab === 'database' && <DatabaseConsole />}
             {activeTab === 'registry' && <RegistryView />}
             {activeTab === 'capacity' && <CapacityScheduler />}
             {activeTab === 'hosts' && <HostsView />}

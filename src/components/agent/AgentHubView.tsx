@@ -4,6 +4,7 @@ import {
   AgentSession,
   MentionDraftState,
   SessionMessage,
+  appendInterventionMessage,
   appendUserMessage,
   branchSession,
   buildAgentReplyText,
@@ -14,8 +15,14 @@ import {
   formatWorkedLabel,
   insertMentionHandle,
   parseAgentMention,
-  resolveAgentRoute
+  resolveAgentRoute,
+  validateInterventionRoute
 } from '../../utils/agentSessionUtils';
+import {
+  isQuotaWarning,
+  quotaPercent,
+  state7Label
+} from '../../utils/requirementUtils';
 import {
   ArrowRight,
   ArrowUp,
@@ -92,6 +99,7 @@ function renderInlineCode(text: string): React.ReactNode[] {
 export const AgentHubView: React.FC = () => {
   const {
     digitalEmployees,
+    digitalTasks,
     currentWorkspace,
     selectedModule,
     setWorkspaceModalMode,
@@ -122,6 +130,17 @@ export const AgentHubView: React.FC = () => {
   const activeSession = useMemo(
     () => sessions.find(s => s.id === activeSessionId) || null,
     [sessions, activeSessionId]
+  );
+
+  // 会话绑定的需求线任务（IA-Design §4：配额/冻结显示在 chat 直通现场）
+  const boundTask = useMemo(
+    () =>
+      activeSession
+        ? digitalTasks.find(
+            t => t.id === activeSession.issueCode || t.code === activeSession.issueCode
+          ) || null
+        : null,
+    [activeSession, digitalTasks]
   );
 
   const visibleMessages = useMemo(
@@ -182,23 +201,30 @@ export const AgentHubView: React.FC = () => {
       composerMode === 'code' && !route.mentioned
         ? { agentId: 'agent-shim-builder', agentName: 'Shim-Agent', category: 'service_edit' as TaskCategory }
         : route;
+
+    // 直通校验（IA-Design §4：Review 只读禁直通，降级为 Intake 转派检视请求）
+    const routeCheck = validateInterventionRoute(finalRoute.agentId);
+    const effectiveRoute = routeCheck.allowed
+      ? finalRoute
+      : { agentId: 'agent-intake', agentName: 'Intake-Agent', category: finalRoute.category };
+
     const task = createDigitalTask({
       title: content.length > 36 ? `${content.slice(0, 36)}...` : content,
       description: content,
-      category: finalRoute.category,
+      category: effectiveRoute.category,
       priority: 'high',
-      delegateAgentId: finalRoute.agentId,
+      delegateAgentId: effectiveRoute.agentId,
       departmentId: currentWorkspace.id.includes('aero')
         ? 'aero-research'
         : 'ev-powertrain',
       departmentLabel: currentWorkspace.name,
       moduleId: selectedModule.id,
       linkedWorkflowId:
-        finalRoute.category === 'service_edit' ? undefined : 'wf-motor-thermal-stress'
+        effectiveRoute.category === 'service_edit' ? undefined : 'wf-motor-thermal-stress'
     });
 
     const replyText = buildAgentReplyText({
-      agentName: finalRoute.agentName,
+      agentName: effectiveRoute.agentName,
       workspaceName: currentWorkspace.name,
       gitRepo: currentWorkspace.gitRepo.repoName,
       dbSchema: currentWorkspace.dataSource.schemaNamespace,
@@ -207,12 +233,15 @@ export const AgentHubView: React.FC = () => {
     });
 
     const nowLabel = formatFullTimestamp(new Date());
-    const userMsg = appendUserMessage(content);
+    // 介入消息：「纠错：/改判：」前缀自动挂类型徽章 + baseVersion（锁定任务当前基线）
+    const userMsg =
+      appendInterventionMessage(content, task.baseline === 'official' ? 'v-official' : task.baseline === 'provisional' ? 'v-provisional' : 'v0') ??
+      appendUserMessage(content);
     const agentMsg: SessionMessage = {
       id: `msg-a-${Date.now().toString(36)}`,
       role: 'agent',
-      authorName: finalRoute.agentName,
-      text: replyText,
+      authorName: effectiveRoute.agentName,
+      text: routeCheck.allowed ? replyText : `${routeCheck.degradeReason}。\n\n${replyText}`,
       createdTaskCode: task.code,
       createdTaskId: task.id,
       timestampLabel: 'just now',
@@ -232,10 +261,10 @@ export const AgentHubView: React.FC = () => {
         id: `session-${Date.now().toString(36)}`,
         issueCode: task.code,
         title: content.length > 42 ? `${content.slice(0, 42)}...` : content,
-        category: CATEGORY_LABEL[finalRoute.category],
+        category: CATEGORY_LABEL[effectiveRoute.category],
         status: 'working',
-        delegatedTo: finalRoute.agentName,
-        agentId: finalRoute.agentId,
+        delegatedTo: effectiveRoute.agentName,
+        agentId: effectiveRoute.agentId,
         ageLabel: 'just now',
         messages: [userMsg, agentMsg]
       };
@@ -362,6 +391,20 @@ export const AgentHubView: React.FC = () => {
           >
             {msg.timestampLabel}
           </time>
+          {/* 直通介入类型徽章（IA-Design §4：纠错 / 改判 + baseVersion 乐观锁） */}
+          {msg.intervention && (
+            <span
+              title={`直通介入 · baseVersion=${msg.intervention.baseVersion} 乐观锁`}
+              className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] text-[10px] shrink-0 ${
+                msg.intervention.kind === 'correction'
+                  ? 'bg-[#5e6ad2]/20 text-[#8b95e8]'
+                  : 'bg-[#f2c94c]/20 text-[#f2c94c]'
+              }`}
+            >
+              {msg.intervention.kind === 'correction' ? '纠错' : '改判'}
+              <span className="font-mono">base={msg.intervention.baseVersion}</span>
+            </span>
+          )}
         </div>
 
         {/* 逐消息 hover 操作行（Linear: Copy / Edit / Reply / Branch） */}
@@ -701,6 +744,14 @@ export const AgentHubView: React.FC = () => {
             </span>
           )}
 
+          {/* 直通校验降级提示（IA-Design §4：Review 只读禁直通派活） */}
+          {mode === 'draft' && mention && !validateInterventionRoute(mention.agentId).allowed && (
+            <span className="h-6 px-2 rounded-full bg-[#f2c94c]/10 border border-[#f2c94c]/25 text-[11px] text-[#f2c94c] inline-flex items-center gap-1 shrink-0">
+              <ShieldCheck className="w-3 h-3" />
+              将降级为 Intake 转派
+            </span>
+          )}
+
           {/* Project chip（Linear 实测三连 chips 之末：Project ⌄ → 我们这里映射当前工作空间） */}
           <span
             title={currentWorkspace.name}
@@ -852,6 +903,42 @@ export const AgentHubView: React.FC = () => {
           {/* 底部 composer */}
           <div className="shrink-0 border-t border-white/[0.06] px-6 py-3">
             <div className="max-w-[821px] mx-auto w-full">
+              {/* 配额 / 冻结显示（IA-Design §4：直通现场展示绑定任务的配额与 80% 预警） */}
+              {boundTask && (
+                <div className="mb-3 rounded-[8px] border border-white/[0.07] bg-[#191a23]/70 px-3 py-2 flex items-center gap-4 text-[11px]">
+                  <span className="text-[#5e636e] shrink-0">{boundTask.code} · {state7Label(boundTask.state7)}</span>
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span className="text-[#9a9aa2] shrink-0">机时</span>
+                    <div className="w-16 h-1 rounded-full bg-white/[0.06] overflow-hidden shrink-0">
+                      <div
+                        className={`h-full ${isQuotaWarning(boundTask.quota) ? 'bg-[#f2994a]' : 'bg-[#5e6ad2]'}`}
+                        style={{ width: `${Math.min(quotaPercent(boundTask.quota).machine, 100)}%` }}
+                      />
+                    </div>
+                    <span className="font-mono tabular-nums text-[#9a9aa2]">
+                      {quotaPercent(boundTask.quota).machine}%
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[#9a9aa2] shrink-0">Token</span>
+                    <div className="w-16 h-1 rounded-full bg-white/[0.06] overflow-hidden shrink-0">
+                      <div
+                        className={`h-full ${isQuotaWarning(boundTask.quota) ? 'bg-[#f2994a]' : 'bg-[#5e6ad2]'}`}
+                        style={{ width: `${Math.min(quotaPercent(boundTask.quota).token, 100)}%` }}
+                      />
+                    </div>
+                    <span className="font-mono tabular-nums text-[#9a9aa2]">
+                      {quotaPercent(boundTask.quota).token}%
+                    </span>
+                  </div>
+                  {isQuotaWarning(boundTask.quota) && (
+                    <span className="text-[#f2994a] shrink-0">已达 80% 预警线</span>
+                  )}
+                  {boundTask.state7 === 'blocked' && (
+                    <span className="text-[#e5484d] shrink-0">任务已冻结 · 等待解除阻塞</span>
+                  )}
+                </div>
+              )}
               {renderComposer('session')}
             </div>
           </div>
