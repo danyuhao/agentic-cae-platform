@@ -24,13 +24,14 @@ import { WorkspaceOverview } from './components/workspace/WorkspaceOverview';
 
 const MainLayout: React.FC = () => {
   const { activeTab } = useApp();
+  const isReviewWorkspace = activeTab === 'service-lifecycle' || activeTab === 'agent-gate';
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-[#13131c] font-sans text-[#e5e5ee] selection:bg-[#5e6ad2]/30 selection:text-white">
       <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden p-2 pl-0">
-        <div className="flex-1 flex flex-col overflow-hidden rounded-xl bg-[#13131c] border border-white/[0.06]">
-          <Header />
+      <div className={`flex-1 flex flex-col overflow-hidden ${isReviewWorkspace ? 'p-0' : 'p-2 pl-0'}`}>
+        <div className={`flex-1 flex flex-col overflow-hidden bg-[#13131c] ${isReviewWorkspace ? '' : 'rounded-xl border border-white/[0.06]'}`}>
+          {!isReviewWorkspace && <Header />}
           <main className="flex-1 flex flex-col overflow-hidden relative">
             {(activeTab === 'inbox' || activeTab === 'home') && <HomeWorkstation />}
             {activeTab === 'my-issues' && <MyIssuesView />}
@@ -41,7 +42,7 @@ const MainLayout: React.FC = () => {
             {activeTab === 'ws-overview' && <WorkspaceOverview />}
             {activeTab === 'ws-functions' && <WorkspaceFunctionsView />}
             {activeTab === 'workflows' && <WorkflowStudio />}
-            {(activeTab === 'service-lifecycle' || activeTab === 'agent-gate') && <ServiceLifecycleManager />}
+            {isReviewWorkspace && <ServiceLifecycleManager />}
             {activeTab === 'registry' && <RegistryView />}
             {activeTab === 'capacity' && <CapacityScheduler />}
             {activeTab === 'hosts' && <HostsView />}
