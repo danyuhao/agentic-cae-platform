@@ -293,7 +293,7 @@ export const ServiceLifecycleManager: React.FC = () => {
           <>
           <div className="flex-1 min-w-0 flex flex-col overflow-hidden">
             {/* Row 1：细面包屑条（Linear review-status.html 实测：issue › + PR icon + 标题 + diff stat + ⋯） */}
-            <div className="px-4 py-2 border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 py-1.5 border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0 min-h-10">
               <div className="flex items-center gap-2 min-w-0 text-[13px]">
                 {selectedPr.linkedIssueLabel ? (
                   <span className="text-[#8b95e8] shrink-0">{selectedPr.linkedIssueLabel} ›</span>
@@ -342,7 +342,7 @@ export const ServiceLifecycleManager: React.FC = () => {
             </div>
 
             {/* Row 2：胶囊 pill tabs + 右侧动作（Linear：Overview/Diff pills + Resolve conflicts 实测） */}
-            <div className="px-4 py-1.5 border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0">
+            <div className="px-4 py-1 border-b border-white/[0.06] flex items-center justify-between gap-3 shrink-0 min-h-10">
               <div className="flex items-center gap-1 text-[13px]">
                 {[
                   { id: 'overview' as const, label: 'Overview' },
@@ -404,9 +404,9 @@ export const ServiceLifecycleManager: React.FC = () => {
             </div>
 
             {/* Tab Content */}
-            <div className="flex-1 overflow-y-auto px-8 lg:px-12 py-7 space-y-7">
+            <div className="flex-1 overflow-y-auto px-7 sm:px-9 lg:px-12 py-6 space-y-6">
               {detailTab === 'overview' && (
-                <div className="max-w-[820px] space-y-6">
+                <div className="max-w-[760px] space-y-5">
                   {/* Linear 实测骨架：内容列顶部 = 24px semibold 大标题（无 PR icon——icon 已在面包屑条） */}
                   <h2 className="text-[24px] font-semibold text-[#e5e5ee] leading-snug tracking-tight">
                     {selectedPr.title}
@@ -760,8 +760,8 @@ export const ServiceLifecycleManager: React.FC = () => {
           </div>
 
           {/* 365px Properties rail（Linear Review Properties 实测：Status/Reviewers/Changes/Branch/Conflicts/Files 分类统计） */}
-          <aside className="w-[365px] shrink-0 border-l border-white/[0.06] overflow-y-auto">
-            <div className="px-5 py-4 space-y-4">
+          <aside className="w-[320px] xl:w-[340px] shrink-0 border-l border-white/[0.06] overflow-y-auto">
+            <div className="px-4 xl:px-5 py-4 space-y-4">
               <span className="text-[11px] font-medium text-[#5e636e]">Properties</span>
 
               <div className="space-y-3 border-t border-white/[0.06] pt-3">
