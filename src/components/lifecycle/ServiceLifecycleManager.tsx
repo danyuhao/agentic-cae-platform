@@ -241,8 +241,8 @@ export const ServiceLifecycleManager: React.FC = () => {
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-[#13131c]">
-      {/* Top Bar：Linear 实测减重——单行紧凑页头（标题 + 计数 + tabs + 动作），无说明行 */}
-      <div className="px-5 py-2.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-3 shrink-0">
+      {/* Review workspace controls: compact contextual row; global app header is intentionally omitted here. */}
+      <div className="px-4 py-1.5 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 shrink-0 min-h-10">
         <div className="flex items-center gap-2.5 min-w-0">
           <h1 className="text-[14px] font-medium text-[#e5e5ee] tracking-tight">Review Gate</h1>
           <span className="text-[11px] font-mono text-[#5e636e] tabular-nums">
